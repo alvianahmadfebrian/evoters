@@ -83,6 +83,21 @@
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                         {{ $event->description ?: 'Pilih tim atau peserta favorit Anda di bawah ini dan salurkan dukungan suara Anda.' }}
                     </p>
+
+                    @if($event->start_time || $event->end_time)
+                        <div
+                            data-event-countdown
+                            data-start="{{ $event->start_time ? $event->start_time->toIso8601String() : '' }}"
+                            data-end="{{ $event->end_time ? $event->end_time->toIso8601String() : '' }}"
+                            class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs max-w-md"
+                        >
+                            <span class="inline-flex items-center gap-1.5 font-bold text-slate-700">
+                                <span data-cd-dot class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span data-cd-label>Memuat timer...</span>
+                            </span>
+                            <span data-cd-time class="font-mono font-extrabold text-slate-950">--j --m --d</span>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Schedule & Results Link -->

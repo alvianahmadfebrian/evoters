@@ -420,7 +420,9 @@
                             <div class="flex items-center gap-1.5">
                                 <button
                                     type="button"
-                                    onclick="copyTeamLink(@json($teamVoteUrl), @json($candidate->name))"
+                                    data-url="{{ $teamVoteUrl }}"
+                                    data-name="{{ $candidate->name }}"
+                                    onclick="copyTeamLinkBtn(this)"
                                     title="Salin Link Voting Tim"
                                     class="h-7 px-2 rounded-lg bg-white border border-slate-200 hover:bg-gold-50 hover:border-gold-300 text-slate-700 hover:text-gold-800 inline-flex items-center gap-1 text-[11px] font-bold transition-colors cursor-pointer"
                                 >
@@ -429,7 +431,11 @@
                                 </button>
                                 <button
                                     type="button"
-                                    onclick="openTeamQrModal(@json($teamVoteUrl), @json($candidate->name), @json(sprintf('%02d', $candidate->candidate_number)), @json($candidate->category->name ?? ''))"
+                                    data-url="{{ $teamVoteUrl }}"
+                                    data-name="{{ $candidate->name }}"
+                                    data-num="{{ sprintf('%02d', $candidate->candidate_number) }}"
+                                    data-cat="{{ $candidate->category->name ?? '' }}"
+                                    onclick="openTeamQrBtn(this)"
                                     title="Lihat & Unduh QR Code Tim"
                                     class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-gold-300 flex items-center justify-center transition-colors cursor-pointer"
                                 >
@@ -629,12 +635,43 @@
     teamQrLogoImg.onload = () => { teamQrLogoReady = true; };
     teamQrLogoImg.src = @json(asset('images/logo2.png'));
 
+    function copyTeamLinkBtn(btn) {
+        copyTeamLink(btn.dataset.url || '', btn.dataset.name || 'Tim');
+    }
+
+    function openTeamQrBtn(btn) {
+        openTeamQrModal(
+            btn.dataset.url || '',
+            btn.dataset.name || 'Tim',
+            btn.dataset.num || '01',
+            btn.dataset.cat || ''
+        );
+    }
+
     function copyTeamLink(url, name) {
-        navigator.clipboard.writeText(url).then(() => {
+        const done = () => {
             if (window.showAppToast) {
                 window.showAppToast(`Link voting "${name}" berhasil disalin!`, 'success');
             }
-        });
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopyText(url, done));
+        } else {
+            fallbackCopyText(url, done);
+        }
+    }
+
+    function fallbackCopyText(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        if (cb) cb();
     }
 
     function drawTeamQrCanvas(url) {

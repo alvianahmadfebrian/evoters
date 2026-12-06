@@ -14,7 +14,7 @@ class QrGeneratorController extends Controller
     {
         $events = Event::with([
             'categories' => fn($q) => $q->orderBy('sort_order')->orderBy('name'),
-            'candidates' => fn($q) => $q->with('category:id,name,slug')->orderBy('category_id')->orderBy('candidate_number'),
+            'candidates' => fn($q) => $q->with('category:id,name,slug'),
         ])->orderByDesc('created_at')->get();
 
         $eventsPayload = $events->map(function (Event $event) {

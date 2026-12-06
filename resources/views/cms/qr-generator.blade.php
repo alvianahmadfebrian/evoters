@@ -82,7 +82,9 @@
                         @foreach($staticPages as $sp)
                             <button
                                 type="button"
-                                onclick="fillCustomUrl(@json($sp['url']), @json($sp['label']))"
+                                data-url="{{ $sp['url'] }}"
+                                data-label="{{ $sp['label'] }}"
+                                onclick="fillCustomUrl(this.dataset.url, this.dataset.label)"
                                 class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-gold-50 border border-slate-200 hover:border-gold-300 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
                             >
                                 {{ $sp['label'] }}

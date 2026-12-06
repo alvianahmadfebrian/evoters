@@ -98,6 +98,69 @@ document.addEventListener('DOMContentLoaded', () => {
             bootWebGL();
         }
     }
+
+    // 6. Live Event Countdown Timers (before start -> countdown to start; once started -> countdown to end)
+    const countdownEls = document.querySelectorAll('[data-event-countdown]');
+    if (countdownEls.length > 0) {
+        const pad2 = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+        const formatDiff = (ms) => {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            return days > 0
+                ? `${days}h ${pad2(hours)}j ${pad2(mins)}m ${pad2(secs)}d`
+                : `${pad2(hours)}j ${pad2(mins)}m ${pad2(secs)}d`;
+        };
+
+        const tickCountdowns = () => {
+            const now = Date.now();
+            countdownEls.forEach((el) => {
+                const startStr = el.getAttribute('data-start');
+                const endStr = el.getAttribute('data-end');
+                const startMs = startStr ? Date.parse(startStr) : NaN;
+                const endMs = endStr ? Date.parse(endStr) : NaN;
+                const labelEl = el.querySelector('[data-cd-label]');
+                const timeEl = el.querySelector('[data-cd-time]');
+                const dotEl = el.querySelector('[data-cd-dot]');
+                if (!labelEl || !timeEl) return;
+
+                if (!Number.isNaN(startMs) && now < startMs) {
+                    labelEl.textContent = 'Mulai dalam';
+                    timeEl.textContent = formatDiff(startMs - now);
+                    el.className = 'flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-amber-50/90 border border-amber-200/80 text-xs';
+                    labelEl.className = 'font-bold text-amber-800 inline-flex items-center gap-1.5';
+                    timeEl.className = 'font-mono font-extrabold text-amber-900 tracking-tight';
+                    if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+                } else if (!Number.isNaN(endMs) && now < endMs) {
+                    labelEl.textContent = 'Berakhir dalam';
+                    timeEl.textContent = formatDiff(endMs - now);
+                    el.className = 'flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#162750]/[0.05] border border-[#162750]/15 text-xs';
+                    labelEl.className = 'font-bold text-[#162750] inline-flex items-center gap-1.5';
+                    timeEl.className = 'font-mono font-extrabold text-slate-950 tracking-tight';
+                    if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+                } else if (!Number.isNaN(endMs) && now >= endMs) {
+                    labelEl.textContent = 'Voting Berakhir';
+                    timeEl.textContent = 'Selesai';
+                    el.className = 'flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200/80 text-xs';
+                    labelEl.className = 'font-bold text-slate-500 inline-flex items-center gap-1.5';
+                    timeEl.className = 'font-mono font-bold text-slate-500';
+                    if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+                } else {
+                    labelEl.textContent = 'Voting Sedang Dibuka';
+                    timeEl.textContent = 'LIVE';
+                    el.className = 'flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-xs';
+                    labelEl.className = 'font-bold text-emerald-800 inline-flex items-center gap-1.5';
+                    timeEl.className = 'font-mono font-extrabold text-emerald-700';
+                    if (dotEl) dotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+                }
+            });
+        };
+
+        tickCountdowns();
+        setInterval(tickCountdowns, 1000);
+    }
 });
 
 // Global modern toast notification helper (replaces jarring alert() popups)

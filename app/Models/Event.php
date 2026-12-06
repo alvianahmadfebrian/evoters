@@ -42,11 +42,14 @@ class Event extends Model
     }
 
     /**
-     * Get the candidates for the event.
+     * Get the candidates for the event (ordered by category sort_order, then ballot number).
      */
     public function candidates(): HasMany
     {
-        return $this->hasMany(Candidate::class)->orderBy('candidate_number', 'asc');
+        return $this->hasMany(Candidate::class)
+            ->orderByRaw('COALESCE((SELECT sort_order FROM event_categories WHERE event_categories.id = candidates.category_id), 999999) ASC')
+            ->orderByRaw('COALESCE(candidates.category_id, 999999) ASC')
+            ->orderBy('candidates.candidate_number', 'asc');
     }
 
     /**

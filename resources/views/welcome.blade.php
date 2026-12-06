@@ -240,6 +240,22 @@
                                     </div>
                                 </div>
 
+                                @if($event->start_time || $event->end_time)
+                                    <!-- Live Countdown Timer -->
+                                    <div
+                                        data-event-countdown
+                                        data-start="{{ $event->start_time ? $event->start_time->toIso8601String() : '' }}"
+                                        data-end="{{ $event->end_time ? $event->end_time->toIso8601String() : '' }}"
+                                        class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs"
+                                    >
+                                        <span class="inline-flex items-center gap-1.5 font-bold text-slate-700">
+                                            <span data-cd-dot class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                            <span data-cd-label>Memuat timer...</span>
+                                        </span>
+                                        <span data-cd-time class="font-mono font-extrabold text-slate-950">--j --m --d</span>
+                                    </div>
+                                @endif
+
                                 <!-- Action Buttons -->
                                 <div class="flex items-center gap-2.5">
                                     <a href="{{ route('event.show', $event->slug) }}" class="btn-gold flex-grow py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
