@@ -78,6 +78,7 @@
                         $isDashboard = request()->routeIs('cms.dashboard');
                         $isEventsManage = (request()->routeIs('cms.events.*') && !request()->routeIs('cms.events.create')) || request()->routeIs('cms.candidates.*');
                         $isEventsCreate = request()->routeIs('cms.events.create');
+                        $isQrGenerator = request()->routeIs('cms.qr.*');
                         $isArticlesManage = request()->routeIs('cms.articles.*') && !request()->routeIs('cms.articles.create');
                         $isArticlesCreate = request()->routeIs('cms.articles.create');
                     @endphp
@@ -106,6 +107,14 @@
                             <span class="flex items-center gap-3">
                                 <i class="fa-solid fa-circle-plus w-4 text-center text-xs {{ $isEventsCreate ? 'text-gold-300' : 'text-white/60' }}"></i>
                                 <span>Buat Event Baru</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right text-[10px] text-white/40"></i>
+                        </a>
+
+                        <a href="{{ route('cms.qr.index') }}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] transition-colors {{ $isQrGenerator ? 'bg-white/15 text-white font-semibold shadow-2xs' : 'text-white/75 hover:text-white hover:bg-white/10 font-medium' }}">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-qrcode w-4 text-center text-xs {{ $isQrGenerator ? 'text-gold-300' : 'text-white/60' }}"></i>
+                                <span>Generator QR Code</span>
                             </span>
                             <i class="fa-solid fa-chevron-right text-[10px] text-white/40"></i>
                         </a>

@@ -10,6 +10,7 @@ use App\Http\Controllers\Cms\CandidateController;
 use App\Http\Controllers\Cms\EventAccountController;
 use App\Http\Controllers\Cms\TokenController;
 use App\Http\Controllers\Cms\CmsArticleController;
+use App\Http\Controllers\Cms\QrGeneratorController;
 
 /*
 |--------------------------------------------------------------------------
@@ -85,6 +86,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
         Route::post('/events/{event}/tokens/generate', [TokenController::class, 'generate'])->name('cms.tokens.generate');
         Route::post('/events/{event}/tokens/clear', [TokenController::class, 'clear'])->name('cms.tokens.clear');
         Route::get('/events/{event}/tokens/export', [TokenController::class, 'export'])->name('cms.tokens.export');
+
+        // Branded QR Code Generator
+        Route::get('/qr-generator', [QrGeneratorController::class, 'index'])->name('cms.qr.index');
 
         // Articles / News CRUD
         Route::get('/articles', [CmsArticleController::class, 'index'])->name('cms.articles.index');

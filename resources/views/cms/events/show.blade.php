@@ -592,7 +592,8 @@
         </div>
 
         <div class="inline-block p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-xs mx-auto">
-            <div id="team-qr-canvas" class="w-52 h-52 flex items-center justify-center"></div>
+            <canvas id="team-qr-canvas" class="w-52 h-52 block rounded-lg"></canvas>
+            <div id="team-qr-work" class="hidden"></div>
         </div>
 
         <div class="space-y-2">
@@ -604,7 +605,7 @@
             </div>
             <button type="button" onclick="downloadTeamQr()" class="btn-gold w-full py-2.5 px-4 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-download"></i>
-                <span>Unduh QR Code (PNG)</span>
+                <span>Unduh QR Code (PNG HD)</span>
             </button>
         </div>
     </div>
@@ -615,6 +616,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     let currentQrFileName = 'QR-Tim.png';
+    const teamQrLogoImg = new Image();
+    let teamQrLogoReady = false;
+    teamQrLogoImg.crossOrigin = 'anonymous';
+    teamQrLogoImg.onload = () => { teamQrLogoReady = true; };
+    teamQrLogoImg.src = @json(asset('images/logo2.png'));
 
     function copyTeamLink(url, name) {
         navigator.clipboard.writeText(url).then(() => {
@@ -622,6 +628,62 @@
                 window.showAppToast(`Link voting "${name}" berhasil disalin!`, 'success');
             }
         });
+    }
+
+    function drawTeamQrCanvas(url) {
+        const work = document.getElementById('team-qr-work');
+        work.innerHTML = '';
+        const qrSize = 720;
+        new QRCode(work, {
+            text: url,
+            width: qrSize,
+            height: qrSize,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        const src = work.querySelector('canvas');
+        const out = document.getElementById('team-qr-canvas');
+        if (!src || !out) return;
+
+        const pad = 48;
+        const total = qrSize + pad * 2;
+        out.width = total;
+        out.height = total;
+        const ctx = out.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, total, total);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(src, pad, pad, qrSize, qrSize);
+        ctx.imageSmoothingEnabled = true;
+
+        if (teamQrLogoReady) {
+            const badge = Math.round(qrSize * 0.23);
+            const bx = pad + (qrSize - badge) / 2;
+            const by = pad + (qrSize - badge) / 2;
+            const r = 24;
+
+            ctx.beginPath();
+            ctx.moveTo(bx + r, by);
+            ctx.arcTo(bx + badge, by, bx + badge, by + badge, r);
+            ctx.arcTo(bx + badge, by + badge, bx, by + badge, r);
+            ctx.arcTo(bx, by + badge, bx, by, r);
+            ctx.arcTo(bx, by, bx + badge, by, r);
+            ctx.closePath();
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            const inner = 16;
+            const ratio = Math.min((badge - inner * 2) / teamQrLogoImg.naturalWidth, (badge - inner * 2) / teamQrLogoImg.naturalHeight);
+            const dw = teamQrLogoImg.naturalWidth * ratio;
+            const dh = teamQrLogoImg.naturalHeight * ratio;
+            ctx.drawImage(teamQrLogoImg, bx + (badge - dw) / 2, by + (badge - dh) / 2, dw, dh);
+        }
     }
 
     function openTeamQrModal(url, name, num, category) {
@@ -640,16 +702,7 @@
         const safeName = name.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-|-$/g, '');
         currentQrFileName = `QR-No${num}-${safeName}.png`;
 
-        const container = document.getElementById('team-qr-canvas');
-        container.innerHTML = '';
-        new QRCode(container, {
-            text: url,
-            width: 208,
-            height: 208,
-            colorDark: '#0f172a',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.H
-        });
+        drawTeamQrCanvas(url);
 
         const modal = document.getElementById('team-qr-modal');
         modal.classList.remove('hidden');
@@ -669,13 +722,10 @@
     }
 
     function downloadTeamQr() {
-        const canvas = document.querySelector('#team-qr-canvas canvas');
-        const img = document.querySelector('#team-qr-canvas img');
-        const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
-        if (!dataUrl) return;
-
+        const canvas = document.getElementById('team-qr-canvas');
+        if (!canvas) return;
         const link = document.createElement('a');
-        link.href = dataUrl;
+        link.href = canvas.toDataURL('image/png');
         link.download = currentQrFileName;
         document.body.appendChild(link);
         link.click();
