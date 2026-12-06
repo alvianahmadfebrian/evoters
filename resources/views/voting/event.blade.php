@@ -355,11 +355,18 @@
 
                 <!-- Selected Team Row -->
                 <div class="flex items-center gap-3.5 mt-3.5 pr-6">
-                    <div class="w-16 h-14 rounded-2xl overflow-hidden border-2 border-gold-400/70 bg-white/10 flex-shrink-0 flex items-center justify-center shadow-md">
+                    <div class="w-16 h-14 rounded-2xl overflow-hidden border-2 border-gold-400/70 bg-white/95 flex-shrink-0 flex items-center justify-center shadow-md">
                         <img id="modal-candidate-img" src="" alt="Foto Tim" class="w-full h-full object-cover hidden">
-                        <div id="modal-candidate-placeholder" class="w-full h-full flex items-center justify-center text-center px-1.5 bg-gradient-to-br from-gold-500/30 to-white/10 text-white font-extrabold text-[9px] leading-tight">
-                            <span id="modal-candidate-initials" class="line-clamp-3">Tim</span>
-                        </div>
+                        @if($event->banner_image)
+                            <div id="modal-candidate-placeholder" class="w-full h-full flex items-center justify-center p-1.5 bg-white">
+                                <img src="{{ asset($event->banner_image) }}" alt="{{ $event->title }}" class="w-full h-full object-contain">
+                                <span id="modal-candidate-initials" class="hidden"></span>
+                            </div>
+                        @else
+                            <div id="modal-candidate-placeholder" class="w-full h-full flex items-center justify-center text-center px-1.5 bg-gradient-to-br from-[#162750] to-[#1e3a8a] text-white font-extrabold text-[9px] leading-tight">
+                                <span id="modal-candidate-initials" class="line-clamp-3">Tim</span>
+                            </div>
+                        @endif
                     </div>
                     <div class="min-w-0 flex-grow">
                         <div class="flex items-center gap-1.5 mb-1 flex-wrap">
