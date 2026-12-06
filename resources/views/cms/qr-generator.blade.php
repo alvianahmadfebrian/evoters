@@ -309,7 +309,7 @@
 @section('scripts')
 <script>
     const qrEventsData = @json($eventsPayload);
-    const evotersLogoSrc = @json(asset('images/logo2.png'));
+    const evotersLogoSrc = @json(asset('images/logo2.png') . '?v=20261207');
 
     let currentQrMode = 'team';
     let currentCardStyle = 'horizontal'; // 'horizontal' | 'vertical' | 'qr_only'

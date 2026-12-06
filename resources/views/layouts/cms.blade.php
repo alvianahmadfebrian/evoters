@@ -45,7 +45,7 @@
             <!-- Brand Logo -->
             <div class="h-20 px-5 flex items-center justify-between lg:justify-center flex-shrink-0">
                 <a href="{{ $isEventAdmin ? route('cms.events.show', $cmsUser->event_id) : route('cms.dashboard') }}" class="inline-flex items-center justify-center">
-                    <img src="{{ asset('images/logo2-light.png') }}?v=20261205" alt="eVoters.id" decoding="async" class="h-10 w-auto object-contain">
+                    <img src="{{ asset('images/logo2-light.png') }}?v=20261207" alt="eVoters.id" decoding="async" class="h-10 w-auto object-contain">
                 </a>
                 <button type="button" onclick="toggleCmsSidebar()" class="lg:hidden w-8 h-8 rounded-lg text-white/70 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark text-sm"></i>

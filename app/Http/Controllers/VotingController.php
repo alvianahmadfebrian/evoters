@@ -638,7 +638,7 @@ class VotingController extends Controller
                     'rank' => $index + 1,
                     'candidate_number' => sprintf('%02d', $c->candidate_number),
                     'name' => $c->name,
-                    'photo' => $c->photo ? asset($c->photo) : null,
+                    'photo' => $c->photo ? asset($c->photo) : ($event->banner_image ? asset($event->banner_image) : null),
                     'category_name' => $c->category?->name,
                     'votes' => $votes,
                     'percent' => $totalVotes > 0 ? round(($votes / $totalVotes) * 100, 1) : 0,

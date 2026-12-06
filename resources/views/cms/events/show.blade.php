@@ -383,11 +383,17 @@
                                 @else
                                     @php $theme = $candidate->card_theme; @endphp
                                     <div
-                                        class="w-full h-full flex flex-col items-center justify-center text-center px-2 py-1 relative overflow-hidden"
+                                        class="w-full h-full flex flex-col items-center justify-center text-center px-1.5 py-1 relative overflow-hidden gap-0.5"
                                         style="background: linear-gradient(135deg, {{ $theme['from'] }} 0%, {{ $theme['to'] }} 100%);"
                                     >
-                                        <span class="w-4 h-0.5 rounded-full mb-1 flex-shrink-0" style="background-color: {{ $theme['accent'] }};"></span>
-                                        <span class="text-[9px] font-extrabold text-white leading-tight line-clamp-3 break-words">{{ $candidate->name }}</span>
+                                        @if($event->banner_image)
+                                            <div class="bg-white/95 rounded px-1.5 py-0.5 max-w-[90%]">
+                                                <img src="{{ asset($event->banner_image) }}" alt="{{ $event->title }}" class="max-h-6 w-auto mx-auto object-contain">
+                                            </div>
+                                        @else
+                                            <span class="w-4 h-0.5 rounded-full flex-shrink-0" style="background-color: {{ $theme['accent'] }};"></span>
+                                        @endif
+                                        <span class="text-[8px] font-extrabold text-white leading-tight line-clamp-2 break-words">{{ $candidate->name }}</span>
                                     </div>
                                 @endif
                             </div>
@@ -632,7 +638,7 @@
     let teamQrLogoReady = false;
     teamQrLogoImg.crossOrigin = 'anonymous';
     teamQrLogoImg.onload = () => { teamQrLogoReady = true; };
-    teamQrLogoImg.src = @json(asset('images/logo2.png'));
+    teamQrLogoImg.src = @json(asset('images/logo2.png') . '?v=20261207');
 
     function copyTeamLinkBtn(btn) {
         copyTeamLink(btn.dataset.url || '', btn.dataset.name || 'Tim');

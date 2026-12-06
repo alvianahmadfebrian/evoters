@@ -23,7 +23,7 @@
             <!-- Brand & Title -->
             <div class="space-y-4">
                 <a href="{{ route('home') }}" class="inline-block">
-                    <img src="{{ asset('images/logo2.png') }}?v=20261205" alt="eVoters.id" decoding="async" class="h-10 w-auto object-contain">
+                    <img src="{{ asset('images/logo2.png') }}?v=20261207" alt="eVoters.id" decoding="async" class="h-10 w-auto object-contain">
                 </a>
                 <div>
                     <h1 class="text-xl font-bold text-slate-900 tracking-tight">Masuk Admin</h1>

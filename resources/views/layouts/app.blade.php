@@ -56,7 +56,7 @@
                 <!-- Brand Logo -->
                 <a href="{{ route('home') }}" class="flex items-center group focus:outline-none flex-shrink-0">
                     <img
-                        src="{{ asset('images/logo2.png') }}?v=20261205"
+                        src="{{ asset('images/logo2.png') }}?v=20261207"
                         alt="eVoters.id Logo"
                         decoding="async"
                         class="h-12 sm:h-[52px] w-auto object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.02]"
@@ -275,7 +275,7 @@
                 <div class="lg:col-span-4 space-y-4">
                     <a href="{{ route('home') }}" class="inline-block">
                         <img
-                            src="{{ asset('images/logo2.png') }}?v=20261205"
+                            src="{{ asset('images/logo2.png') }}?v=20261207"
                             alt="eVoters.id Logo"
                             loading="lazy"
                             decoding="async"

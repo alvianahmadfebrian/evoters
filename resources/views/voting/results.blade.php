@@ -167,7 +167,11 @@
 
                 <div class="relative z-10 flex items-center gap-4 pt-3">
                     @if($leader && $totalVotes > 0 && $leader->photo)
-                        <img src="{{ asset($leader->photo) }}" alt="{{ $leader->name }}" class="w-14 h-14 rounded-2xl object-cover object-top border-2 border-gold-400/70 flex-shrink-0">
+                        <img src="{{ asset($leader->photo) }}" alt="{{ $leader->name }}" class="w-14 h-14 rounded-2xl object-cover object-center border-2 border-gold-400/70 flex-shrink-0">
+                    @elseif($event->banner_image)
+                        <div class="w-14 h-14 rounded-2xl bg-white/95 border-2 border-gold-400/70 p-1.5 flex items-center justify-center flex-shrink-0">
+                            <img src="{{ asset($event->banner_image) }}" alt="{{ $event->title }}" class="w-full h-full object-contain">
+                        </div>
                     @else
                         <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 text-gold-300 flex items-center justify-center text-xl flex-shrink-0">
                             <i class="fa-solid fa-trophy"></i>
@@ -291,6 +295,8 @@
                                 <span class="flex items-center gap-2 min-w-0">
                                     @if($c->photo)
                                         <img src="{{ asset($c->photo) }}" alt="{{ $c->name }}" loading="lazy" decoding="async" class="w-5 h-5 rounded-full object-cover flex-shrink-0 border-2" style="border-color: {{ $dotColor }}">
+                                    @elseif($event->banner_image)
+                                        <img src="{{ asset($event->banner_image) }}" alt="{{ $c->name }}" loading="lazy" decoding="async" class="w-5 h-5 rounded-full object-contain bg-white flex-shrink-0 border-2 p-0.5" style="border-color: {{ $dotColor }}">
                                     @else
                                         <span class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white flex-shrink-0" style="background-color: {{ $dotColor }}">
                                             {{ sprintf('%02d', $c->candidate_number) }}
@@ -387,11 +393,15 @@
                 @php
                     $candCount = $candidates->count();
                     $gridClasses = $candCount === 1
-                        ? 'max-w-md mx-auto grid-cols-1'
-                        : ($candCount === 2 ? 'max-w-4xl mx-auto grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3');
+                        ? 'max-w-sm mx-auto grid-cols-1'
+                        : ($candCount === 2
+                            ? 'max-w-3xl mx-auto grid-cols-1 sm:grid-cols-2'
+                            : ($candCount === 3
+                                ? 'max-w-5xl mx-auto grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'));
                 @endphp
 
-                <div id="candidates-grid" class="grid {{ $gridClasses }} gap-7">
+                <div id="candidates-grid" class="grid {{ $gridClasses }} gap-5">
                     @foreach($candidates as $index => $candidate)
                         @php
                             $votes = (int) ($candidate->votes_sum_quantity ?? 0);
@@ -401,19 +411,49 @@
                         @endphp
 
                         <div data-candidate-card="{{ $candidate->id }}" class="bg-white border border-slate-200/90 hover:border-gold-300 rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-lg transition-all duration-300 group {{ $rank === 1 && $votes > 0 ? 'ring-2 ring-gold-400/70' : '' }}">
-                            <!-- Photo -->
-                            <div class="relative aspect-[16/11] w-full bg-slate-100 overflow-hidden flex-shrink-0">
+                            <!-- Photo / Auto Event Logo + Team Name Cover -->
+                            <div class="relative aspect-square w-full bg-slate-100 overflow-hidden flex-shrink-0">
                                 @if($candidate->photo)
                                     <img
                                         src="{{ asset($candidate->photo) }}"
                                         alt="{{ $candidate->name }}"
                                         loading="lazy"
                                         decoding="async"
-                                        class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                                        class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                                     >
                                 @else
-                                    <div class="w-full h-full bg-gradient-to-tr from-slate-100 via-white to-gold-50 flex items-center justify-center">
-                                        <i class="fa-solid fa-user-tie text-5xl text-slate-300"></i>
+                                    @php $theme = $candidate->card_theme; @endphp
+                                    <div
+                                        class="w-full h-full relative flex flex-col items-center justify-center text-center px-4 pt-12 pb-5 overflow-hidden transition-transform duration-500 group-hover:scale-[1.02]"
+                                        style="background: linear-gradient(135deg, {{ $theme['from'] }} 0%, {{ $theme['to'] }} 100%);"
+                                    >
+                                        <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full border border-white/15 pointer-events-none"></div>
+                                        <div class="absolute -bottom-14 -left-10 w-44 h-44 rounded-full bg-white/[0.06] pointer-events-none"></div>
+                                        <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(rgba(255,255,255,0.65) 1px, transparent 1px); background-size: 16px 16px;"></div>
+
+                                        @if($event->banner_image)
+                                            <div class="relative z-10 w-full flex items-center justify-center mb-3 px-2">
+                                                <div class="bg-white/95 rounded-2xl px-3 py-2 shadow-md border border-white/60 max-w-[88%]">
+                                                    <img
+                                                        src="{{ asset($event->banner_image) }}"
+                                                        alt="{{ $event->title }}"
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        class="max-h-20 sm:max-h-24 w-auto mx-auto object-contain"
+                                                    >
+                                                </div>
+                                            </div>
+                                            <div class="relative z-10 w-full max-w-[92%] px-3 py-1.5 rounded-xl bg-slate-950/35 border border-white/25">
+                                                <p class="text-white font-extrabold text-xs sm:text-sm leading-snug tracking-tight line-clamp-2">
+                                                    {{ $candidate->name }}
+                                                </p>
+                                            </div>
+                                        @else
+                                            <span class="w-10 h-1 rounded-full mb-3 relative z-10" style="background-color: {{ $theme['accent'] }};"></span>
+                                            <p class="relative z-10 text-white font-extrabold text-base sm:text-lg leading-tight tracking-tight line-clamp-3">
+                                                {{ $candidate->name }}
+                                            </p>
+                                        @endif
                                     </div>
                                 @endif
 
@@ -593,7 +633,7 @@
         const pubPalette = @json($chartPalette);
         let pubCandLabels = @json($candidates->map(fn($c) => '#' . sprintf('%02d', $c->candidate_number) . ' ' . $c->name)->values());
         let pubCandNums = @json($candidates->map(fn($c) => sprintf('%02d', $c->candidate_number))->values());
-        let pubCandPhotos = @json($candidates->map(fn($c) => $c->photo ? asset($c->photo) : null)->values());
+        let pubCandPhotos = @json($candidates->map(fn($c) => $c->photo ? asset($c->photo) : ($event->banner_image ? asset($event->banner_image) : null))->values());
         let pubCandData = @json($candidates->map(fn($c) => (int) ($c->votes_sum_quantity ?? 0))->values());
         let pubTotalVotes = {{ (int) $totalVotes }};
         const pubTrend7d = @json($chart7d);

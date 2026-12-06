@@ -49,8 +49,13 @@
                 <div class="w-12 h-12 rounded-xl overflow-hidden bg-white border border-slate-200 flex-shrink-0 flex items-center justify-center">
                     @if($candidate->photo)
                         <img src="{{ asset($candidate->photo) }}" alt="{{ $candidate->name }}" class="w-full h-full object-cover">
+                    @elseif($event->banner_image)
+                        <img src="{{ asset($event->banner_image) }}" alt="{{ $candidate->name }}" class="w-full h-full object-contain p-1">
                     @else
-                        <i class="fa-solid fa-user-tie text-slate-400"></i>
+                        @php $theme = $candidate->card_theme; @endphp
+                        <div class="w-full h-full flex items-center justify-center text-center px-1" style="background: linear-gradient(135deg, {{ $theme['from'] }}, {{ $theme['to'] }});">
+                            <span class="text-[8px] font-extrabold text-white leading-tight line-clamp-2">{{ $candidate->name }}</span>
+                        </div>
                     @endif
                 </div>
                 <div class="min-w-0">
