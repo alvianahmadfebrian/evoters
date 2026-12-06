@@ -197,7 +197,7 @@
                         data-reveal
                         data-reveal-delay="{{ ($idx % 3) * 70 }}"
                     >
-                        <!-- Candidate Photo -->
+                        <!-- Candidate Photo / Auto Typographic Cover -->
                         <div class="relative aspect-[16/11] w-full bg-slate-100 overflow-hidden flex-shrink-0">
                             @if($candidate->photo)
                                 <img
@@ -207,13 +207,27 @@
                                     decoding="async"
                                     class="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
                                 >
+                                <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent pointer-events-none"></div>
                             @else
-                                <div class="w-full h-full bg-gradient-to-tr from-slate-100 via-white to-gold-50 flex items-center justify-center">
-                                    <i class="fa-solid fa-user-tie text-6xl text-slate-300"></i>
+                                @php $theme = $candidate->card_theme; @endphp
+                                <div
+                                    class="w-full h-full relative flex flex-col items-center justify-center text-center px-6 pt-12 pb-6 overflow-hidden transition-transform duration-500 group-hover:scale-[1.02]"
+                                    style="background: linear-gradient(135deg, {{ $theme['from'] }} 0%, {{ $theme['to'] }} 100%);"
+                                >
+                                    <!-- Subtle geometric rings & texture (no logo/icon) -->
+                                    <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full border border-white/15 pointer-events-none"></div>
+                                    <div class="absolute -bottom-14 -left-10 w-44 h-44 rounded-full bg-white/[0.06] pointer-events-none"></div>
+                                    <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(rgba(255,255,255,0.65) 1px, transparent 1px); background-size: 16px 16px;"></div>
+
+                                    <!-- Accent Bar -->
+                                    <span class="w-10 h-1 rounded-full mb-3 relative z-10" style="background-color: {{ $theme['accent'] }};"></span>
+
+                                    <!-- Bold School / Team Name -->
+                                    <p class="relative z-10 text-white font-extrabold text-xl sm:text-2xl leading-tight tracking-tight drop-shadow-xs line-clamp-3">
+                                        {{ $candidate->name }}
+                                    </p>
                                 </div>
                             @endif
-
-                            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent pointer-events-none"></div>
 
                             <!-- Ballot Number Emblem -->
                             <div class="absolute top-4 left-4">
@@ -304,8 +318,8 @@
                 <div class="flex items-center gap-3.5 mt-3.5 pr-6">
                     <div class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-gold-400/70 bg-white/10 flex-shrink-0 flex items-center justify-center shadow-md">
                         <img id="modal-candidate-img" src="" alt="Foto Tim" class="w-full h-full object-cover hidden">
-                        <div id="modal-candidate-placeholder" class="w-full h-full flex items-center justify-center bg-white/10 text-gold-300">
-                            <i class="fa-solid fa-users text-lg"></i>
+                        <div id="modal-candidate-placeholder" class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gold-500/30 to-white/10 text-white font-extrabold text-base tracking-wide font-mono">
+                            <span id="modal-candidate-initials">01</span>
                         </div>
                     </div>
                     <div class="min-w-0 flex-grow">
@@ -607,6 +621,12 @@
 
         const imgEl = document.getElementById('modal-candidate-img');
         const placeholderEl = document.getElementById('modal-candidate-placeholder');
+        const initialsEl = document.getElementById('modal-candidate-initials');
+        if (initialsEl) {
+            const words = (candidateName || '').trim().split(/\s+/).filter(Boolean);
+            const init = words.slice(0, 2).map(w => w.replace(/[^A-Za-z0-9]/g, '')[0] || '').join('').toUpperCase();
+            initialsEl.textContent = init || candidateNum;
+        }
         if (candidatePhoto && candidatePhoto.trim() !== '') {
             imgEl.src = candidatePhoto;
             imgEl.classList.remove('hidden');

@@ -210,10 +210,10 @@
                                         </a>
                                         <a
                                             href="{{ route('event.results', $event->slug) }}"
-                                            title="Lihat Klasemen Real-Time"
-                                            class="btn-soft w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 text-slate-700 hover:text-gold-700"
+                                            class="btn-soft py-3 px-3.5 rounded-xl flex items-center justify-center gap-1.5 flex-shrink-0 text-xs font-bold text-slate-800 hover:text-gold-700 whitespace-nowrap"
                                         >
-                                            <i class="fa-solid fa-chart-simple text-sm"></i>
+                                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                            <span>Hasil Live</span>
                                         </a>
                                     @else
                                         <a href="{{ route('event.results', $event->slug) }}" class="btn-soft flex-grow py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
