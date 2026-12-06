@@ -377,17 +377,17 @@
                 @forelse($event->candidates as $candidate)
                     <div class="surface-card rounded-2xl overflow-hidden flex flex-col justify-between">
                         <div class="p-5 flex items-start gap-4">
-                            <div class="w-16 h-16 rounded-xl border border-slate-200/80 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                            <div class="w-24 h-16 rounded-xl border border-slate-200/80 overflow-hidden flex-shrink-0 flex items-center justify-center">
                                 @if($candidate->photo)
                                     <img src="{{ asset($candidate->photo) }}" alt="{{ $candidate->name }}" class="w-full h-full object-cover">
                                 @else
                                     @php $theme = $candidate->card_theme; @endphp
                                     <div
-                                        class="w-full h-full flex flex-col items-center justify-center text-center px-1.5 relative overflow-hidden"
+                                        class="w-full h-full flex flex-col items-center justify-center text-center px-2 py-1 relative overflow-hidden"
                                         style="background: linear-gradient(135deg, {{ $theme['from'] }} 0%, {{ $theme['to'] }} 100%);"
                                     >
-                                        <span class="w-4 h-0.5 rounded-full mb-1" style="background-color: {{ $theme['accent'] }};"></span>
-                                        <span class="text-[11px] font-extrabold text-white leading-tight line-clamp-2 tracking-tight">{{ $candidate->initials }}</span>
+                                        <span class="w-4 h-0.5 rounded-full mb-1 flex-shrink-0" style="background-color: {{ $theme['accent'] }};"></span>
+                                        <span class="text-[9px] font-extrabold text-white leading-tight line-clamp-3 break-words">{{ $candidate->name }}</span>
                                     </div>
                                 @endif
                             </div>

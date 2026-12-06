@@ -316,10 +316,10 @@
 
                 <!-- Selected Team Row -->
                 <div class="flex items-center gap-3.5 mt-3.5 pr-6">
-                    <div class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-gold-400/70 bg-white/10 flex-shrink-0 flex items-center justify-center shadow-md">
+                    <div class="w-16 h-14 rounded-2xl overflow-hidden border-2 border-gold-400/70 bg-white/10 flex-shrink-0 flex items-center justify-center shadow-md">
                         <img id="modal-candidate-img" src="" alt="Foto Tim" class="w-full h-full object-cover hidden">
-                        <div id="modal-candidate-placeholder" class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gold-500/30 to-white/10 text-white font-extrabold text-base tracking-wide font-mono">
-                            <span id="modal-candidate-initials">01</span>
+                        <div id="modal-candidate-placeholder" class="w-full h-full flex items-center justify-center text-center px-1.5 bg-gradient-to-br from-gold-500/30 to-white/10 text-white font-extrabold text-[9px] leading-tight">
+                            <span id="modal-candidate-initials" class="line-clamp-3">Tim</span>
                         </div>
                     </div>
                     <div class="min-w-0 flex-grow">
@@ -623,9 +623,7 @@
         const placeholderEl = document.getElementById('modal-candidate-placeholder');
         const initialsEl = document.getElementById('modal-candidate-initials');
         if (initialsEl) {
-            const words = (candidateName || '').trim().split(/\s+/).filter(Boolean);
-            const init = words.slice(0, 2).map(w => w.replace(/[^A-Za-z0-9]/g, '')[0] || '').join('').toUpperCase();
-            initialsEl.textContent = init || candidateNum;
+            initialsEl.textContent = (candidateName || '').trim() || candidateNum;
         }
         if (candidatePhoto && candidatePhoto.trim() !== '') {
             imgEl.src = candidatePhoto;
