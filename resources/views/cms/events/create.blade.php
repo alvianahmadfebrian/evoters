@@ -100,7 +100,7 @@
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="banner_image" class="block text-xs font-bold text-slate-700">Banner Event (Maks. 2MB)</label>
+                    <label for="banner_image" class="block text-xs font-bold text-slate-700">Banner Event (Maks. 10MB)</label>
                     <input
                         type="file"
                         name="banner_image"

@@ -25,7 +25,7 @@ class CandidateController extends Controller
                 'integer',
                 Rule::exists('event_categories', 'id')->where('event_id', $event->id),
             ],
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'description' => 'nullable|string',
         ]);
 
@@ -71,7 +71,7 @@ class CandidateController extends Controller
                 'integer',
                 Rule::exists('event_categories', 'id')->where('event_id', $candidate->event_id),
             ],
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'description' => 'nullable|string',
         ]);
 

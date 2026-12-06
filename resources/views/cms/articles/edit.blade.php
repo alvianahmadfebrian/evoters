@@ -84,7 +84,7 @@
                 </div>
 
                 <div class="md:col-span-2 space-y-2">
-                    <label class="block text-xs font-bold text-slate-700">Ganti Gambar Utama (Maks. 3MB)</label>
+                    <label class="block text-xs font-bold text-slate-700">Ganti Gambar Utama (Maks. 10MB)</label>
                     <div class="flex flex-col sm:flex-row sm:items-center gap-4">
                         <div id="image-preview" class="w-36 h-24 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center overflow-hidden flex-shrink-0 text-slate-400">
                             @if($article->image)

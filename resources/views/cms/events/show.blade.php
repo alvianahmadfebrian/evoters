@@ -361,7 +361,7 @@
                     @endif
 
                     <div class="space-y-1">
-                        <label for="c_photo" class="block text-xs font-bold text-slate-700">Foto / Logo Tim (Opsional, Maks. 2MB)</label>
+                        <label for="c_photo" class="block text-xs font-bold text-slate-700">Foto / Logo Tim (Opsional, Maks. 10MB)</label>
                         <input type="file" name="photo" id="c_photo" accept="image/*" class="input-modern w-full px-3 py-2 rounded-xl text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white cursor-pointer">
                     </div>
 

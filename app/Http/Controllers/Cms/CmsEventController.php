@@ -58,7 +58,7 @@ class CmsEventController extends Controller
             'status' => 'required|in:draft,active,paused,closed',
             'start_time' => 'nullable|date',
             'end_time' => 'nullable|date|after_or_equal:start_time',
-            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         $data = $request->except('banner_image');
@@ -386,7 +386,7 @@ class CmsEventController extends Controller
             'status' => 'required|in:draft,active,paused,closed',
             'start_time' => 'nullable|date',
             'end_time' => 'nullable|date|after_or_equal:start_time',
-            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         $data = $request->except('banner_image');

@@ -68,7 +68,7 @@ class CmsArticleController extends Controller
             'content' => 'required|string',
             'status' => 'required|in:published,draft',
             'published_at' => 'nullable|date',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         $data = $request->except('image');
@@ -132,7 +132,7 @@ class CmsArticleController extends Controller
             'content' => 'required|string',
             'status' => 'required|in:published,draft',
             'published_at' => 'nullable|date',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         $data = $request->except('image');

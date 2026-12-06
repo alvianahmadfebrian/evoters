@@ -64,7 +64,7 @@
             @endif
 
             <div class="space-y-2">
-                <label for="photo" class="block text-xs font-bold text-slate-700">Ganti Foto / Logo Tim (Opsional, Maks. 2MB)</label>
+                <label for="photo" class="block text-xs font-bold text-slate-700">Ganti Foto / Logo Tim (Opsional, Maks. 10MB)</label>
                 <input
                     type="file"
                     name="photo"
