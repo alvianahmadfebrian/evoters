@@ -357,18 +357,19 @@
                 <input type="hidden" name="voting_type" value="{{ $event->voting_type }}">
 
                 @if($event->price > 0)
-                    <!-- Voter Name -->
+                    <!-- Voter Name (Optional) -->
                     <div class="space-y-1.5">
-                        <label for="voter-name" class="block text-xs font-bold text-slate-700">Nama Pendukung</label>
+                        <label for="voter-name" class="block text-xs font-bold text-slate-700">
+                            Nama Pendukung <span class="font-normal text-slate-400">(Opsional)</span>
+                        </label>
                         <div class="relative">
                             <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                             <input
                                 type="text"
                                 name="name"
                                 id="voter-name"
-                                required
                                 value="{{ auth()->check() ? auth()->user()->name : old('name') }}"
-                                placeholder="Masukkan nama Anda..."
+                                placeholder="Opsional — boleh dikosongkan"
                                 class="input-modern w-full pl-9 pr-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-900"
                             >
                         </div>

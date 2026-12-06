@@ -281,13 +281,13 @@ class VotingController extends Controller
         // 1. Paid Voting Flow (Direct Payment with Quantity)
         if ($event->price > 0) {
             $request->validate([
-                'name' => 'required|string|max:120',
+                'name' => 'nullable|string|max:120',
                 'quantity' => 'required|integer|min:1|max:10000',
             ]);
 
-            $name = trim(strip_tags($request->input('name')));
+            $name = trim(strip_tags((string) $request->input('name', '')));
             if ($name === '') {
-                return back()->withErrors(['name' => 'Nama pendukung wajib diisi.'])->withInput();
+                $name = 'Pendukung Anonim';
             }
 
             $quantity = (int) $request->input('quantity');
