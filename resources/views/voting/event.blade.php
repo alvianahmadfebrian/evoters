@@ -212,9 +212,7 @@
                     <article
                         data-candidate-category="{{ $candidate->category ? $candidate->category->slug : 'uncategorized' }}"
                         data-candidate-search="{{ strtolower($candidate->name . ' ' . sprintf('%02d', $candidate->candidate_number) . ' ' . $candidate->candidate_number) }}"
-                        class="candidate-ballot-card bg-white border border-slate-200/90 hover:border-gold-300 rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-slate-900/[0.06] hover:-translate-y-1 transition-all duration-300 group"
-                        data-reveal
-                        data-reveal-delay="{{ ($idx % 3) * 70 }}"
+                        class="candidate-ballot-card bg-white border border-slate-200/90 hover:border-gold-300 rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-transform duration-200 group"
                     >
                         <!-- Candidate Photo / Auto Typographic Cover -->
                         <div class="relative aspect-square w-full bg-slate-100 overflow-hidden flex-shrink-0">
@@ -334,7 +332,7 @@
 <!-- ==================== SMOOTH VOTING CONFIRMATION MODAL ==================== -->
 <div
     id="voting-modal"
-    class="modal-backdrop fixed inset-0 z-[100] overflow-y-auto bg-slate-950/70 backdrop-blur-sm"
+    class="modal-backdrop fixed inset-0 z-[100] overflow-y-auto bg-slate-950/65"
 >
     <div class="min-h-full flex items-center justify-center p-4" onclick="if(event.target === this) closeVotingModal()">
         <div class="modal-panel w-full max-w-[440px] bg-white rounded-[26px] overflow-hidden shadow-2xl border border-slate-200/80 relative">

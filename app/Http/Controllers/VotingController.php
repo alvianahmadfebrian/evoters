@@ -32,6 +32,7 @@ class VotingController extends Controller
     public function index(Request $request)
     {
         $query = Event::where('status', 'active')
+            ->select(['id', 'title', 'slug', 'description', 'banner_image', 'status', 'price', 'start_time', 'end_time', 'created_at'])
             ->withCount(['candidates', 'votes'])
             ->withSum('votes', 'quantity');
 
@@ -185,8 +186,12 @@ class VotingController extends Controller
     {
         $event = Event::where('slug', $slug)->firstOrFail();
 
-        // Load categories and candidates with their category
-        $event->load(['categories', 'candidates.category']);
+        // Load only needed columns for categories and candidates
+        $event->load([
+            'categories:id,event_id,name,slug,sort_order',
+            'candidates:id,event_id,category_id,name,candidate_number,photo',
+            'candidates.category:id,name,slug',
+        ]);
 
         $preselectedCandidate = null;
         if ($candidate !== null) {

@@ -28,13 +28,15 @@ export function initHeroVotingWebGL(canvasId = 'hero-voting-webgl') {
         return;
     }
 
-    const maxPixelRatio = isSmallViewport || isLowCoreDevice ? 1.25 : 1.5;
+    const maxPixelRatio = isSmallViewport ? 1.0 : (isLowCoreDevice ? 1.15 : 1.5);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.02;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.enabled = !isSmallViewport && !isLowCoreDevice;
+    if (renderer.shadowMap.enabled) {
+        renderer.shadowMap.type = THREE.PCFShadowMap;
+    }
 
     const scene = new THREE.Scene();
 
@@ -1486,13 +1488,19 @@ export function initHeroVotingWebGL(canvasId = 'hero-voting-webgl') {
         renderer.render(scene, camera);
     }
 
+    const minFrameMs = isSmallViewport || isLowCoreDevice ? 33 : 0;
+
     function animate(now) {
         if (!isCanvasVisible || !isTabVisible) {
             rafId = null;
             return;
         }
         rafId = requestAnimationFrame(animate);
-        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+        const elapsedMs = now - lastTime;
+        if (minFrameMs > 0 && elapsedMs < minFrameMs) {
+            return;
+        }
+        const dt = Math.min(0.05, Math.max(0, elapsedMs / 1000));
         lastTime = now;
         stepScene(now, dt);
     }

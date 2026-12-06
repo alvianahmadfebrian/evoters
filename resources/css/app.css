@@ -1,5 +1,21 @@
 @import 'tailwindcss';
 
+/* Lock light mode strictly across all browsers & mobile auto-dark engines */
+@custom-variant dark (&:where(.never-dark, .never-dark *));
+
+:root,
+html,
+body {
+    color-scheme: light only;
+}
+
+/* Skip offscreen layout & paint work for large candidate grids (buttery 60fps scrolling on mobile) */
+.candidate-ballot-card,
+[data-candidate-card] {
+    content-visibility: auto;
+    contain-intrinsic-size: 280px 390px;
+}
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../../resources/views/**/*.blade.php';

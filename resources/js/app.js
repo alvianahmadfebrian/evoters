@@ -215,3 +215,44 @@ window.renderEvotersQrToCanvas = async function (canvas, text, opts = {}) {
     });
 };
 window.dispatchEvent(new Event('evoters-qr-ready'));
+
+// Anti-Inspect & DevTools Deterrent (active on production domains; skipped on localhost for dev convenience)
+(function initAntiInspect() {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.test')) {
+        return;
+    }
+
+    // Block right-click context menu except inside editable inputs/textareas
+    document.addEventListener('contextmenu', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) {
+            return;
+        }
+        e.preventDefault();
+    });
+
+    // Prevent dragging images out of the page
+    document.addEventListener('dragstart', (e) => {
+        if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'img') {
+            e.preventDefault();
+        }
+    });
+
+    // Block DevTools, View Source, and Save Page shortcuts
+    document.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toUpperCase();
+        const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+        if (
+            e.key === 'F12' ||
+            (ctrlOrMeta && e.shiftKey && ['I', 'J', 'C', 'K'].includes(key)) ||
+            (e.metaKey && e.altKey && ['I', 'J', 'C', 'U'].includes(key)) ||
+            (ctrlOrMeta && ['U', 'S'].includes(key))
+        ) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+    }, true);
+})();

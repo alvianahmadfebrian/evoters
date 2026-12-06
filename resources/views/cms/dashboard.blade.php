@@ -54,15 +54,10 @@
                 </div>
             </div>
 
-            <div class="relative z-10 flex flex-wrap items-center gap-2.5 pt-5">
-                <a href="{{ route('cms.events.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#162750] text-xs font-bold shadow-xs transition-colors">
-                    <i class="fa-solid fa-plus text-[11px] text-gold-600"></i>
-                    <span>Buat Event</span>
-                </a>
-                <a href="https://my.ipaymu.com" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold transition-colors">
-                    <i class="fa-solid fa-list-ul text-[11px] text-gold-300"></i>
-                    <span>Portal iPaymu</span>
-                </a>
+            <div class="relative z-10 pt-5">
+                <p class="text-[11px] font-medium text-white/65">
+                    Akumulasi seluruh transaksi voting terverifikasi
+                </p>
             </div>
         </div>
 
