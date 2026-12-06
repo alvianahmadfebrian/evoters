@@ -52,7 +52,7 @@ class CmsEventController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'voting_type' => 'required|in:public_email,token_only',
+            'voting_type' => 'nullable|in:public_email,token_only',
             'show_results' => 'required|in:always,after_voting,after_closed,secret',
             'price' => 'nullable|integer|min:0',
             'status' => 'required|in:draft,active,paused,closed',
@@ -62,6 +62,7 @@ class CmsEventController extends Controller
         ]);
 
         $data = $request->except('banner_image');
+        $data['voting_type'] = $request->input('voting_type', 'public_email');
         $data['price'] = $request->input('price') ?? 0;
         
         // Generate unique slug
@@ -379,7 +380,7 @@ class CmsEventController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'voting_type' => 'required|in:public_email,token_only',
+            'voting_type' => 'nullable|in:public_email,token_only',
             'show_results' => 'required|in:always,after_voting,after_closed,secret',
             'price' => 'nullable|integer|min:0',
             'status' => 'required|in:draft,active,paused,closed',
@@ -389,6 +390,7 @@ class CmsEventController extends Controller
         ]);
 
         $data = $request->except('banner_image');
+        $data['voting_type'] = $request->input('voting_type', $event->voting_type ?? 'public_email');
         $data['price'] = $request->input('price') ?? 0;
 
         // Regenerate slug if title changes

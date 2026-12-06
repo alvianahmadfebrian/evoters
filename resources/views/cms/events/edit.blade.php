@@ -41,15 +41,7 @@
                 >{{ old('description', $event->description) }}</textarea>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div class="space-y-1.5">
-                    <label for="voting_type" class="block text-xs font-bold text-slate-700">Metode Verifikasi</label>
-                    <select name="voting_type" id="voting_type" required class="input-modern w-full px-3.5 py-3 rounded-xl text-xs font-semibold">
-                        <option value="public_email" {{ old('voting_type', $event->voting_type) === 'public_email' ? 'selected' : '' }}>Email Terbuka (OTP Email)</option>
-                        <option value="token_only" {{ old('voting_type', $event->voting_type) === 'token_only' ? 'selected' : '' }}>Token Privat (Kode Unik)</option>
-                    </select>
-                </div>
-
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div class="space-y-1.5">
                     <label for="show_results" class="block text-xs font-bold text-slate-700">Visibilitas Hasil</label>
                     <select name="show_results" id="show_results" required class="input-modern w-full px-3.5 py-3 rounded-xl text-xs font-semibold">
