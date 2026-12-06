@@ -118,14 +118,14 @@
                 @foreach($events as $idx => $event)
                     <div class="surface-card surface-card-hover rounded-3xl overflow-hidden flex flex-col group" data-reveal data-reveal-delay="{{ ($idx % 3) * 70 }}">
                         <!-- Banner -->
-                        <a href="{{ route('event.show', $event->slug) }}" class="relative h-52 w-full bg-slate-100 overflow-hidden block flex-shrink-0">
+                        <a href="{{ route('event.show', $event->slug) }}" class="relative h-52 w-full bg-slate-50 border-b border-slate-100 overflow-hidden flex items-center justify-center flex-shrink-0">
                             @if($event->banner_image)
                                 <img
                                     src="{{ asset($event->banner_image) }}"
                                     alt="{{ $event->title }}"
                                     loading="lazy"
                                     decoding="async"
-                                    class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 {{ $event->status !== 'active' ? 'grayscale-[25%]' : '' }}"
+                                    class="w-full h-full object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-105 {{ $event->status !== 'active' ? 'grayscale-[25%]' : '' }}"
                                 >
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-gold-900 flex items-center justify-center relative">
@@ -133,7 +133,7 @@
                                     <i class="fa-solid fa-check-to-slot text-4xl text-gold-400/50"></i>
                                 </div>
                             @endif
-                            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/65 via-slate-950/20 to-transparent pointer-events-none"></div>
+                            <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-900/20 via-transparent to-transparent pointer-events-none"></div>
 
                             <!-- Status Badge -->
                             <div class="absolute top-3.5 right-3.5">

@@ -18,11 +18,11 @@
     <section class="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-sm">
         <div class="grid grid-cols-1 lg:grid-cols-12">
             <!-- Left Banner -->
-            <div class="lg:col-span-5 aspect-[16/10] lg:aspect-auto lg:min-h-[280px] relative bg-slate-100 overflow-hidden">
+            <div class="lg:col-span-5 min-h-[240px] lg:min-h-[300px] relative bg-slate-50/90 border-b lg:border-b-0 lg:border-r border-slate-100 flex items-center justify-center p-5 sm:p-7 overflow-hidden">
                 @if($event->banner_image)
-                    <img src="{{ asset($event->banner_image) }}" alt="{{ $event->title }}" decoding="async" class="w-full h-full object-cover">
+                    <img src="{{ asset($event->banner_image) }}" alt="{{ $event->title }}" decoding="async" class="w-full h-full max-h-[320px] object-contain">
                 @else
-                    <div class="w-full h-full bg-gradient-to-br from-[#162750] to-[#0f1b38] flex items-center justify-center relative">
+                    <div class="w-full h-full rounded-2xl bg-gradient-to-br from-[#162750] to-[#0f1b38] flex items-center justify-center relative min-h-[220px]">
                         <i class="fa-solid fa-check-to-slot text-5xl text-gold-400/50"></i>
                     </div>
                 @endif
@@ -213,14 +213,14 @@
                         data-reveal-delay="{{ ($idx % 3) * 70 }}"
                     >
                         <!-- Candidate Photo / Auto Typographic Cover -->
-                        <div class="relative aspect-[16/11] w-full bg-slate-100 overflow-hidden flex-shrink-0">
+                        <div class="relative aspect-square w-full bg-slate-100 overflow-hidden flex-shrink-0">
                             @if($candidate->photo)
                                 <img
                                     src="{{ asset($candidate->photo) }}"
                                     alt="{{ $candidate->name }}"
                                     loading="lazy"
                                     decoding="async"
-                                    class="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                                    class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                                 >
                                 <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent pointer-events-none"></div>
                             @else
