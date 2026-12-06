@@ -372,19 +372,8 @@
             </div>
 
             <!-- Bottom Bar -->
-            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="pt-6 text-center text-xs text-slate-500">
                 <p>&copy; {{ date('Y') }} <strong class="font-semibold text-slate-700">eVoters.id</strong> &mdash; {{ config('company.name') }}. Seluruh hak cipta dilindungi.</p>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                        <i class="fa-solid fa-lock text-[10px]"></i>
-                        <span>SSL 256-Bit Encrypted</span>
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-gold-50 text-gold-800 border border-gold-200/80">
-                        <i class="fa-solid fa-qrcode text-[10px] text-gold-600"></i>
-                        <span>QRIS Resmi Terverifikasi</span>
-                    </span>
-                </div>
             </div>
         </div>
     </footer>
