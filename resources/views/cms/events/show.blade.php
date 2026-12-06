@@ -339,8 +339,8 @@
                     @csrf
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="sm:col-span-2 space-y-1">
-                            <label for="c_name" class="block text-xs font-bold text-slate-700">Nama Kandidat</label>
-                            <input type="text" name="name" id="c_name" required placeholder="Nama Lengkap Kandidat" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm font-medium">
+                            <label for="c_name" class="block text-xs font-bold text-slate-700">Nama Tim / Sekolah</label>
+                            <input type="text" name="name" id="c_name" required placeholder="Contoh: SDN Cigombong 02 Lido" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm font-medium">
                         </div>
                         <div class="space-y-1">
                             <label for="c_num" class="block text-xs font-bold text-slate-700">Nomor Urut</label>
@@ -361,12 +361,7 @@
                     @endif
 
                     <div class="space-y-1">
-                        <label for="c_desc" class="block text-xs font-bold text-slate-700">Visi, Misi & Profil Singkat</label>
-                        <textarea name="description" id="c_desc" rows="3" placeholder="Tuliskan visi, misi, atau gagasan utama..." class="input-modern w-full px-3.5 py-2.5 rounded-xl text-xs leading-relaxed"></textarea>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label for="c_photo" class="block text-xs font-bold text-slate-700">Foto Kandidat (Maks. 2MB)</label>
+                        <label for="c_photo" class="block text-xs font-bold text-slate-700">Foto / Logo Tim (Opsional, Maks. 2MB)</label>
                         <input type="file" name="photo" id="c_photo" accept="image/*" class="input-modern w-full px-3 py-2 rounded-xl text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white cursor-pointer">
                     </div>
 
@@ -403,9 +398,6 @@
                                         <span>{{ $candidate->category->name }}</span>
                                     </span>
                                 @endif
-                                <p class="text-xs text-slate-500 mt-1.5 line-clamp-3 leading-relaxed">
-                                    {{ $candidate->description ?: 'Tidak ada deskripsi visi/misi.' }}
-                                </p>
                             </div>
                         </div>
 
@@ -415,14 +407,34 @@
                                 <strong class="text-slate-900 font-mono">{{ number_format($candidate->votes_sum_quantity ?? 0, 0, ',', '.') }}</strong> Suara
                             </span>
 
+                            @php
+                                $teamVoteUrl = route('event.candidate.vote', ['slug' => $event->slug, 'candidate' => $candidate->id]);
+                            @endphp
                             <div class="flex items-center gap-1.5">
-                                <a href="{{ route('cms.candidates.edit', $candidate->id) }}" title="Edit Kandidat" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors">
+                                <button
+                                    type="button"
+                                    onclick="copyTeamLink(@json($teamVoteUrl), @json($candidate->name))"
+                                    title="Salin Link Voting Tim"
+                                    class="h-7 px-2 rounded-lg bg-white border border-slate-200 hover:bg-gold-50 hover:border-gold-300 text-slate-700 hover:text-gold-800 inline-flex items-center gap-1 text-[11px] font-bold transition-colors cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-link text-[10px] text-gold-600"></i>
+                                    <span class="hidden sm:inline">Link</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="openTeamQrModal(@json($teamVoteUrl), @json($candidate->name), @json(sprintf('%02d', $candidate->candidate_number)), @json($candidate->category->name ?? ''))"
+                                    title="Lihat & Unduh QR Code Tim"
+                                    class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-gold-300 flex items-center justify-center transition-colors cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-qrcode text-[11px]"></i>
+                                </button>
+                                <a href="{{ route('cms.candidates.edit', $candidate->id) }}" title="Edit Tim" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors">
                                     <i class="fa-solid fa-pen text-[11px]"></i>
                                 </a>
                                 <form action="{{ route('cms.candidates.destroy', $candidate->id) }}" method="POST" onsubmit="return confirm('Hapus kandidat ini?')" class="inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" title="Hapus Kandidat" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors cursor-pointer">
+                                    <button type="submit" title="Hapus Tim" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors cursor-pointer">
                                         <i class="fa-solid fa-trash text-[11px]"></i>
                                     </button>
                                 </form>
@@ -562,10 +574,113 @@
     @endif
 
 </div>
+
+<!-- Team QR Code & Direct Link Modal -->
+<div id="team-qr-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4" onclick="if(event.target === this) closeTeamQrModal()">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-5 text-center">
+        <div class="flex items-start justify-between gap-2 text-left">
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5 mb-1">
+                    <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-extrabold">NO. <span id="qr-modal-num">01</span></span>
+                    <span id="qr-modal-cat" class="hidden px-2 py-0.5 rounded bg-gold-50 text-gold-800 border border-gold-200 text-[10px] font-bold"></span>
+                </div>
+                <h3 id="qr-modal-name" class="text-base font-extrabold text-slate-950 truncate">Nama Tim</h3>
+            </div>
+            <button type="button" onclick="closeTeamQrModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer flex-shrink-0">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+
+        <div class="inline-block p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-xs mx-auto">
+            <div id="team-qr-canvas" class="w-52 h-52 flex items-center justify-center"></div>
+        </div>
+
+        <div class="space-y-2">
+            <div class="flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200 text-left">
+                <input type="text" id="qr-modal-url" readonly class="w-full bg-transparent text-[11px] font-mono text-slate-700 focus:outline-none truncate">
+                <button type="button" onclick="copyCurrentModalUrl()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-800 cursor-pointer flex-shrink-0">
+                    Salin
+                </button>
+            </div>
+            <button type="button" onclick="downloadTeamQr()" class="btn-gold w-full py-2.5 px-4 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-download"></i>
+                <span>Unduh QR Code (PNG)</span>
+            </button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+    let currentQrFileName = 'QR-Tim.png';
+
+    function copyTeamLink(url, name) {
+        navigator.clipboard.writeText(url).then(() => {
+            if (window.showAppToast) {
+                window.showAppToast(`Link voting "${name}" berhasil disalin!`, 'success');
+            }
+        });
+    }
+
+    function openTeamQrModal(url, name, num, category) {
+        document.getElementById('qr-modal-name').textContent = name;
+        document.getElementById('qr-modal-num').textContent = num;
+        document.getElementById('qr-modal-url').value = url;
+
+        const catEl = document.getElementById('qr-modal-cat');
+        if (category) {
+            catEl.textContent = category;
+            catEl.classList.remove('hidden');
+        } else {
+            catEl.classList.add('hidden');
+        }
+
+        const safeName = name.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-|-$/g, '');
+        currentQrFileName = `QR-No${num}-${safeName}.png`;
+
+        const container = document.getElementById('team-qr-canvas');
+        container.innerHTML = '';
+        new QRCode(container, {
+            text: url,
+            width: 208,
+            height: 208,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        const modal = document.getElementById('team-qr-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeTeamQrModal() {
+        const modal = document.getElementById('team-qr-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function copyCurrentModalUrl() {
+        const url = document.getElementById('qr-modal-url').value;
+        const name = document.getElementById('qr-modal-name').textContent;
+        copyTeamLink(url, name);
+    }
+
+    function downloadTeamQr() {
+        const canvas = document.querySelector('#team-qr-canvas canvas');
+        const img = document.querySelector('#team-qr-canvas img');
+        const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+        if (!dataUrl) return;
+
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = currentQrFileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
     function toggleCandidateForm() {
         const card = document.getElementById('add-candidate-card');
         card.classList.toggle('hidden');

@@ -28,6 +28,7 @@ Route::get('/syarat-ketentuan', [VotingController::class, 'terms'])->name('terms
 Route::get('/refund-policy', [VotingController::class, 'refundPolicy'])->name('refund');
 Route::get('/kontak', [VotingController::class, 'contact'])->name('contact');
 Route::get('/event/{slug}', [VotingController::class, 'showEvent'])->name('event.show');
+Route::get('/event/{slug}/tim/{candidate}', [VotingController::class, 'showEvent'])->whereNumber('candidate')->name('event.candidate.vote');
 Route::post('/event/{slug}/otp', [VotingController::class, 'requestOtp'])->middleware('throttle:5,1')->name('event.otp');
 Route::post('/event/{slug}/vote', [VotingController::class, 'submitVote'])->middleware('throttle:15,1')->name('event.vote');
 Route::get('/event/{slug}/results', [VotingController::class, 'showResults'])->name('event.results');

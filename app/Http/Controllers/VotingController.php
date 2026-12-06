@@ -179,16 +179,24 @@ class VotingController extends Controller
     }
 
     /**
-     * Show the event voting ballot.
+     * Show the event voting ballot (optionally pre-selecting a specific team/candidate via direct QR link).
      */
-    public function showEvent($slug)
+    public function showEvent($slug, $candidate = null)
     {
         $event = Event::where('slug', $slug)->firstOrFail();
 
         // Load categories and candidates with their category
         $event->load(['categories', 'candidates.category']);
 
-        return view('voting.event', compact('event'));
+        $preselectedCandidate = null;
+        if ($candidate !== null) {
+            $preselectedCandidate = $event->candidates->firstWhere('id', (int) $candidate);
+            if (!$preselectedCandidate) {
+                abort(404);
+            }
+        }
+
+        return view('voting.event', compact('event', 'preselectedCandidate'));
     }
 
     /**

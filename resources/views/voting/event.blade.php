@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $event->title . ' — Kertas Suara eVoters.id')
+@section('title', (isset($preselectedCandidate) && $preselectedCandidate ? 'Vote ' . $preselectedCandidate->name . ' — ' : '') . $event->title . ' — eVoters.id')
 
 @section('content')
 <div class="space-y-10 pb-14">
@@ -81,7 +81,7 @@
                     </h1>
 
                     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        {{ $event->description ?: 'Silakan pelajari profil masing-masing kandidat di bawah ini dan berikan hak suara Anda secara bijak.' }}
+                        {{ $event->description ?: 'Pilih tim atau peserta favorit Anda di bawah ini dan salurkan dukungan suara Anda.' }}
                     </p>
                 </div>
 
@@ -117,8 +117,8 @@
             <span class="inline-block px-3 py-1 rounded-full bg-gold-50 border border-gold-200/80 text-[11px] font-bold uppercase tracking-widest text-gold-800">
                 Surat Suara Digital
             </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">Pilih Kandidat Favorit Anda</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Pelajari profil kandidat dan klik tombol pilih untuk menyalurkan hak suara Anda.</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">Pilih Tim Favorit Anda</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Pilih kategori atau cari nama tim, lalu klik tombol pilih untuk menyalurkan dukungan suara Anda.</p>
         </div>
 
         @if($event->categories->isNotEmpty() || $event->candidates->count() > 3)
@@ -234,47 +234,32 @@
                         </div>
 
                         <!-- Candidate Details -->
-                        <div class="p-6 flex-grow flex flex-col justify-between gap-5">
-                            <div class="space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-gold-700">
-                                        Kandidat {{ sprintf('%02d', $candidate->candidate_number) }}
-                                    </span>
-                                    @if($candidate->description && strlen($candidate->description) > 110)
-                                        <button
-                                            type="button"
-                                            onclick="openProfileModal({{ $candidate->id }}, '{{ addslashes($candidate->name) }}', '{{ sprintf('%02d', $candidate->candidate_number) }}', '{{ $candidate->photo ? asset($candidate->photo) : '' }}', '{{ addslashes($candidate->category->name ?? '') }}', {{ json_encode($candidate->description) }})"
-                                            class="text-[11px] font-bold text-[#162750] hover:text-gold-700 transition-colors cursor-pointer"
-                                        >
-                                            Detail profil &rarr;
-                                        </button>
-                                    @endif
-                                </div>
+                        <div class="p-5 flex-grow flex flex-col justify-between gap-4">
+                            <div class="space-y-1.5">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-gold-700 block">
+                                    Nomor Urut {{ sprintf('%02d', $candidate->candidate_number) }}
+                                </span>
 
-                                <h3 class="text-lg sm:text-xl font-extrabold text-slate-950 leading-snug group-hover:text-[#162750] transition-colors">
+                                <h3 class="text-base sm:text-lg font-extrabold text-slate-950 leading-snug group-hover:text-[#162750] transition-colors">
                                     {{ $candidate->name }}
                                 </h3>
-
-                                <p class="text-xs sm:text-[13px] text-slate-600 line-clamp-3 leading-relaxed whitespace-pre-line">
-                                    {{ $candidate->description ?: 'Kandidat resmi peserta pemilihan.' }}
-                                </p>
                             </div>
 
-                            <div class="pt-4 border-t border-slate-100">
+                            <div class="pt-3.5 border-t border-slate-100">
                                 @if($event->isOpen())
                                     <button
                                         type="button"
                                         onclick="openVotingModal({{ $candidate->id }}, '{{ addslashes($candidate->name) }}', '{{ sprintf('%02d', $candidate->candidate_number) }}', '{{ $candidate->photo ? asset($candidate->photo) : '' }}', '{{ addslashes($candidate->category->name ?? '') }}')"
-                                        class="btn-gold w-full py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                                        class="btn-gold w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
                                     >
                                         <i class="fa-solid fa-check-to-slot"></i>
-                                        <span>Pilih Kandidat {{ sprintf('%02d', $candidate->candidate_number) }}</span>
+                                        <span>Pilih No. {{ sprintf('%02d', $candidate->candidate_number) }}</span>
                                     </button>
                                 @else
                                     <button
                                         type="button"
                                         disabled
-                                        class="w-full py-3.5 px-5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed"
+                                        class="w-full py-3 px-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed"
                                     >
                                         Pemungutan Suara Ditutup
                                     </button>
@@ -291,54 +276,6 @@
 @endsection
 
 @push('modals')
-<!-- ==================== CANDIDATE FULL PROFILE MODAL ==================== -->
-<div
-    id="profile-modal"
-    class="modal-backdrop fixed inset-0 z-[95] overflow-y-auto bg-slate-950/60"
->
-    <div class="min-h-full flex items-center justify-center p-4" onclick="if(event.target === this) closeProfileModal()">
-        <div class="modal-panel w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
-            <div class="relative h-56 bg-slate-100 overflow-hidden">
-                <img id="profile-modal-img" src="" alt="Foto Kandidat" class="w-full h-full object-cover object-top hidden">
-                <div id="profile-modal-placeholder" class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-300">
-                    <i class="fa-solid fa-user-tie text-5xl"></i>
-                </div>
-                <button
-                    type="button"
-                    onclick="closeProfileModal()"
-                    aria-label="Tutup profil"
-                    class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-700 flex items-center justify-center shadow-md cursor-pointer"
-                >
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
-                <div class="absolute bottom-3.5 left-4 flex items-center gap-2">
-                    <span class="px-3 py-1 rounded-lg bg-[#162750] text-white text-xs font-extrabold font-mono">
-                        NO. <span id="profile-modal-num">01</span>
-                    </span>
-                    <span id="profile-modal-cat" class="hidden px-2.5 py-1 rounded-lg bg-white/95 text-gold-800 text-[11px] font-bold"></span>
-                </div>
-            </div>
-
-            <div class="p-6 space-y-4">
-                <h3 id="profile-modal-name" class="text-xl font-extrabold text-slate-950">Nama Kandidat</h3>
-                <div id="profile-modal-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto pr-1"></div>
-
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
-                    <button type="button" onclick="closeProfileModal()" class="btn-soft px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
-                        Tutup
-                    </button>
-                    @if($event->isOpen())
-                        <button type="button" id="profile-modal-vote-btn" class="btn-gold px-5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-check-to-slot"></i>
-                            <span>Pilih Kandidat Ini</span>
-                        </button>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- ==================== SMOOTH VOTING CONFIRMATION MODAL ==================== -->
 <div
     id="voting-modal"
@@ -624,57 +561,29 @@
         }
     }
 
-    function openProfileModal(candidateId, candidateName, candidateNum, candidatePhoto, candidateCategory, description) {
-        document.getElementById('profile-modal-name').textContent = candidateName;
-        document.getElementById('profile-modal-num').textContent = candidateNum;
-        document.getElementById('profile-modal-desc').textContent = description || 'Kandidat resmi peserta pemilihan.';
-
-        const catEl = document.getElementById('profile-modal-cat');
-        if (catEl) {
-            if (candidateCategory) {
-                catEl.textContent = candidateCategory;
-                catEl.classList.remove('hidden');
-            } else {
-                catEl.classList.add('hidden');
-            }
-        }
-
-        const imgEl = document.getElementById('profile-modal-img');
-        const placeholderEl = document.getElementById('profile-modal-placeholder');
-        if (candidatePhoto) {
-            imgEl.src = candidatePhoto;
-            imgEl.classList.remove('hidden');
-            placeholderEl.classList.add('hidden');
-        } else {
-            imgEl.src = '';
-            imgEl.classList.add('hidden');
-            placeholderEl.classList.remove('hidden');
-        }
-
-        const voteBtn = document.getElementById('profile-modal-vote-btn');
-        if (voteBtn) {
-            voteBtn.onclick = () => {
-                closeProfileModal();
-                openVotingModal(candidateId, candidateName, candidateNum, candidatePhoto, candidateCategory);
-            };
-        }
-
-        document.getElementById('profile-modal').classList.add('is-open');
-        document.body.style.overflow = 'hidden';
-    }
-
-    function closeProfileModal() {
-        const modal = document.getElementById('profile-modal');
-        if (modal) modal.classList.remove('is-open');
-        document.body.style.overflow = '';
-    }
-
     document.addEventListener('DOMContentLoaded', () => {
         const initialCat = new URLSearchParams(window.location.search).get('category');
         if (initialCat) {
             const matchingBtn = document.querySelector(`.cat-tab-btn[data-cat-tab="${CSS.escape(initialCat)}"]`);
             if (matchingBtn) matchingBtn.click();
         }
+
+        @if(isset($preselectedCandidate) && $preselectedCandidate)
+            @if($preselectedCandidate->category)
+                const preCatBtn = document.querySelector(`.cat-tab-btn[data-cat-tab="{{ $preselectedCandidate->category->slug }}"]`);
+                if (preCatBtn) preCatBtn.click();
+            @endif
+
+            @if($event->isOpen())
+                openVotingModal(
+                    {{ $preselectedCandidate->id }},
+                    @json($preselectedCandidate->name),
+                    @json(sprintf('%02d', $preselectedCandidate->candidate_number)),
+                    @json($preselectedCandidate->photo ? asset($preselectedCandidate->photo) : ''),
+                    @json($preselectedCandidate->category->name ?? '')
+                );
+            @endif
+        @endif
     });
 
     function openVotingModal(candidateId, candidateName, candidateNum, candidatePhoto, candidateCategory = '') {
@@ -739,7 +648,6 @@
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             closeVotingModal();
-            closeProfileModal();
         }
     });
 

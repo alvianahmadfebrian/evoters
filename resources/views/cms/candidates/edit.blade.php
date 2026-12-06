@@ -21,7 +21,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div class="sm:col-span-2 space-y-1.5">
-                    <label for="name" class="block text-xs font-bold text-slate-700">Nama Lengkap Kandidat <span class="text-rose-500">*</span></label>
+                    <label for="name" class="block text-xs font-bold text-slate-700">Nama Tim / Sekolah <span class="text-rose-500">*</span></label>
                     <input
                         type="text"
                         name="name"
@@ -33,7 +33,7 @@
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="candidate_number" class="block text-xs font-bold text-slate-700">Nomor Urut Ballot <span class="text-rose-500">*</span></label>
+                    <label for="candidate_number" class="block text-xs font-bold text-slate-700">Nomor Urut <span class="text-rose-500">*</span></label>
                     <input
                         type="number"
                         name="candidate_number"
@@ -63,19 +63,8 @@
                 </div>
             @endif
 
-            <div class="space-y-1.5">
-                <label for="description" class="block text-xs font-bold text-slate-700">Visi, Misi & Program Kerja</label>
-                <textarea
-                    name="description"
-                    id="description"
-                    rows="5"
-                    placeholder="Tuliskan visi, misi, serta profil singkat kandidat..."
-                    class="input-modern w-full px-4 py-3 rounded-xl text-sm leading-relaxed"
-                >{{ old('description', $candidate->description) }}</textarea>
-            </div>
-
             <div class="space-y-2">
-                <label for="photo" class="block text-xs font-bold text-slate-700">Ganti Foto Kandidat (Maks. 2MB)</label>
+                <label for="photo" class="block text-xs font-bold text-slate-700">Ganti Foto / Logo Tim (Opsional, Maks. 2MB)</label>
                 <input
                     type="file"
                     name="photo"
