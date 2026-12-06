@@ -199,11 +199,15 @@
             @php
                 $candCount = $event->candidates->count();
                 $gridClasses = $candCount === 1
-                    ? 'max-w-md mx-auto grid-cols-1'
-                    : ($candCount === 2 ? 'max-w-4xl mx-auto grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3');
+                    ? 'max-w-sm mx-auto grid-cols-1'
+                    : ($candCount === 2
+                        ? 'max-w-3xl mx-auto grid-cols-1 sm:grid-cols-2'
+                        : ($candCount === 3
+                            ? 'max-w-5xl mx-auto grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                            : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'));
             @endphp
 
-            <div id="event-candidates-grid" class="grid {{ $gridClasses }} gap-7">
+            <div id="event-candidates-grid" class="grid {{ $gridClasses }} gap-5">
                 @foreach($event->candidates as $idx => $candidate)
                     <article
                         data-candidate-category="{{ $candidate->category ? $candidate->category->slug : 'uncategorized' }}"
@@ -263,23 +267,23 @@
                         </div>
 
                         <!-- Candidate Details -->
-                        <div class="p-5 flex-grow flex flex-col justify-between gap-4">
-                            <div class="space-y-1.5">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-gold-700 block">
+                        <div class="p-4 flex-grow flex flex-col justify-between gap-3">
+                            <div class="space-y-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-gold-700 block">
                                     Nomor Urut {{ sprintf('%02d', $candidate->candidate_number) }}
                                 </span>
 
-                                <h3 class="text-base sm:text-lg font-extrabold text-slate-950 leading-snug group-hover:text-[#162750] transition-colors">
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-950 leading-snug group-hover:text-[#162750] transition-colors">
                                     {{ $candidate->name }}
                                 </h3>
                             </div>
 
-                            <div class="pt-3.5 border-t border-slate-100">
+                            <div class="pt-3 border-t border-slate-100">
                                 @if($event->isOpen())
                                     <button
                                         type="button"
                                         onclick="openVotingModal({{ $candidate->id }}, '{{ addslashes($candidate->name) }}', '{{ sprintf('%02d', $candidate->candidate_number) }}', '{{ $candidate->photo ? asset($candidate->photo) : '' }}', '{{ addslashes($candidate->category->name ?? '') }}')"
-                                        class="btn-gold w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                                        class="btn-gold w-full py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                                     >
                                         <i class="fa-solid fa-check-to-slot"></i>
                                         <span>Pilih No. {{ sprintf('%02d', $candidate->candidate_number) }}</span>
@@ -288,7 +292,7 @@
                                     <button
                                         type="button"
                                         disabled
-                                        class="w-full py-3 px-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed"
+                                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed"
                                     >
                                         Pemungutan Suara Ditutup
                                     </button>
