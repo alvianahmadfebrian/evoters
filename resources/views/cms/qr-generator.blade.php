@@ -307,7 +307,7 @@
 @endsection
 
 @section('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script>
     const qrEventsData = @json($eventsPayload);
     const evotersLogoSrc = @json(asset('images/logo2.png'));
@@ -590,25 +590,27 @@
 
     /**
      * Build the standalone QR card (with eVoters center logo + styled horizontal/vertical/plain layout)
-     * as an offscreen canvas so it can be stamped crisply anywhere on a poster or exported standalone.
+     * using spec-compliant ISO/IEC 18004 QRCode.toCanvas so every phone scans it reliably.
      */
-    function buildQrCardCanvas(url, titleText, subText) {
+    async function buildQrCardCanvas(url, titleText, subText) {
         const showLogo = document.getElementById('qr-show-logo')?.checked ?? true;
-        const workEl = document.getElementById('qr-hidden-work');
-        workEl.innerHTML = '';
+        const qrSize = 560;
+        const srcQr = document.createElement('canvas');
 
-        const qrSize = 520;
-        new QRCode(workEl, {
-            text: url,
-            width: qrSize,
-            height: qrSize,
-            colorDark: currentQrColor,
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.H
-        });
-
-        const srcQr = workEl.querySelector('canvas');
-        if (!srcQr) return null;
+        try {
+            await QRCode.toCanvas(srcQr, url, {
+                width: qrSize,
+                margin: 2,
+                errorCorrectionLevel: 'H',
+                color: {
+                    dark: currentQrColor,
+                    light: '#ffffff',
+                },
+            });
+        } catch (err) {
+            console.error('QR generation error:', err);
+            return null;
+        }
 
         const cardCanvas = document.createElement('canvas');
         const ctx = cardCanvas.getContext('2d');
@@ -619,21 +621,18 @@
             ctx.imageSmoothingEnabled = true;
 
             if (showLogo && logoLoaded) {
-                const badge = Math.round(qSize * 0.24);
+                // Keep badge strictly <= 18% of QR width with no shadow bleed so Level-H scans instantly
+                const badge = Math.round(qSize * 0.18);
                 const bx = qx + (qSize - badge) / 2;
                 const by = qy + (qSize - badge) / 2;
-                const br = Math.round(badge * 0.18);
+                const br = Math.round(badge * 0.2);
 
-                ctx.save();
-                ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
-                ctx.shadowBlur = 12;
                 ctx.fillStyle = '#ffffff';
                 drawRoundedRect(ctx, bx, by, badge, badge, br);
                 ctx.fill();
-                ctx.restore();
 
-                ctx.strokeStyle = '#e2e8f0';
-                ctx.lineWidth = Math.max(2, Math.round(qSize * 0.005));
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 6;
                 drawRoundedRect(ctx, bx, by, badge, badge, br);
                 ctx.stroke();
 
@@ -765,8 +764,8 @@
         return cardCanvas;
     }
 
-    function renderToCanvas(outCanvas, url, titleText, subText) {
-        const cardCanvas = buildQrCardCanvas(url, titleText, subText);
+    async function renderToCanvas(outCanvas, url, titleText, subText) {
+        const cardCanvas = await buildQrCardCanvas(url, titleText, subText);
         if (!cardCanvas) return;
 
         const ctx = outCanvas.getContext('2d');
@@ -806,7 +805,7 @@
         }
     }
 
-    function renderBrandedQr() {
+    async function renderBrandedQr() {
         const url = (document.getElementById('qr-target-url')?.value || '').trim() || '{{ route("home") }}';
         const openBtn = document.getElementById('qr-open-url-btn');
         if (openBtn) openBtn.href = url;
@@ -815,7 +814,7 @@
         const subText = (document.getElementById('qr-label-sub')?.value || '').trim();
         const outCanvas = document.getElementById('branded-qr-canvas');
 
-        renderToCanvas(outCanvas, url, titleText, subText);
+        await renderToCanvas(outCanvas, url, titleText, subText);
     }
 
     function downloadBrandedQr() {
@@ -866,7 +865,7 @@
                 ? `SCAN QR UNTUK VOTE (${team.category_name.toUpperCase()})`
                 : 'SCAN QR CODE UNTUK VOTE TIM INI!';
 
-            renderToCanvas(tempCanvas, team.vote_url, title, sub);
+            await renderToCanvas(tempCanvas, team.vote_url, title, sub);
 
             const safeName = team.name.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-|-$/g, '');
             const link = document.createElement('a');

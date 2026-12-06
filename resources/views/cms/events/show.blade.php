@@ -626,7 +626,7 @@
 @endsection
 
 @section('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script>
     let currentQrFileName = 'QR-Tim.png';
     const teamQrLogoImg = new Image();
@@ -674,24 +674,29 @@
         if (cb) cb();
     }
 
-    function drawTeamQrCanvas(url) {
-        const work = document.getElementById('team-qr-work');
-        work.innerHTML = '';
+    async function drawTeamQrCanvas(url) {
         const qrSize = 720;
-        new QRCode(work, {
-            text: url,
-            width: qrSize,
-            height: qrSize,
-            colorDark: '#0f172a',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.H
-        });
+        const src = document.createElement('canvas');
 
-        const src = work.querySelector('canvas');
+        try {
+            await QRCode.toCanvas(src, url, {
+                width: qrSize,
+                margin: 2,
+                errorCorrectionLevel: 'H',
+                color: {
+                    dark: '#0f172a',
+                    light: '#ffffff',
+                },
+            });
+        } catch (err) {
+            console.error('Team QR generation error:', err);
+            return;
+        }
+
         const out = document.getElementById('team-qr-canvas');
-        if (!src || !out) return;
+        if (!out) return;
 
-        const pad = 48;
+        const pad = 36;
         const total = qrSize + pad * 2;
         out.width = total;
         out.height = total;
@@ -704,10 +709,10 @@
         ctx.imageSmoothingEnabled = true;
 
         if (teamQrLogoReady) {
-            const badge = Math.round(qrSize * 0.23);
+            const badge = Math.round(qrSize * 0.18);
             const bx = pad + (qrSize - badge) / 2;
             const by = pad + (qrSize - badge) / 2;
-            const r = 24;
+            const r = Math.round(badge * 0.2);
 
             ctx.beginPath();
             ctx.moveTo(bx + r, by);
@@ -718,11 +723,11 @@
             ctx.closePath();
             ctx.fillStyle = '#ffffff';
             ctx.fill();
-            ctx.strokeStyle = '#e2e8f0';
-            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 6;
             ctx.stroke();
 
-            const inner = 16;
+            const inner = Math.round(badge * 0.12);
             const ratio = Math.min((badge - inner * 2) / teamQrLogoImg.naturalWidth, (badge - inner * 2) / teamQrLogoImg.naturalHeight);
             const dw = teamQrLogoImg.naturalWidth * ratio;
             const dh = teamQrLogoImg.naturalHeight * ratio;
