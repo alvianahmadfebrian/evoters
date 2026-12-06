@@ -279,61 +279,58 @@
 <!-- ==================== SMOOTH VOTING CONFIRMATION MODAL ==================== -->
 <div
     id="voting-modal"
-    class="modal-backdrop fixed inset-0 z-[100] overflow-y-auto bg-slate-950/65 backdrop-blur-sm"
+    class="modal-backdrop fixed inset-0 z-[100] overflow-y-auto bg-slate-950/70 backdrop-blur-sm"
 >
     <div class="min-h-full flex items-center justify-center p-4" onclick="if(event.target === this) closeVotingModal()">
-        <div class="modal-panel w-full max-w-[430px] bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200/90 relative">
+        <div class="modal-panel w-full max-w-[440px] bg-white rounded-[26px] overflow-hidden shadow-2xl border border-slate-200/80 relative">
 
-            <!-- Modal Header -->
-            <div class="flex items-start justify-between gap-3 mb-4">
-                <div>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gold-50 text-gold-800 border border-gold-200">
-                        <i class="fa-solid fa-circle-check text-gold-600"></i>
-                        <span>Konfirmasi Hak Suara</span>
-                    </span>
-                    <h3 class="text-lg font-extrabold text-slate-950 mt-1 tracking-tight">Tentukan Dukungan Anda</h3>
-                </div>
+            <!-- Navy Championship Header Banner -->
+            <div class="bg-gradient-to-br from-[#0f1b38] via-[#162750] to-[#1e3468] px-6 pt-5 pb-5 text-white relative">
                 <button
                     type="button"
                     onclick="closeVotingModal()"
                     aria-label="Tutup dialog"
-                    class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0"
+                    class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
-            </div>
 
-            <!-- Candidate Selected Preview -->
-            <div class="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-gold-50/90 via-gold-50/40 to-white border border-gold-200/80 mb-4">
-                <div class="w-12 h-12 rounded-xl overflow-hidden border-2 border-gold-500/60 bg-white flex-shrink-0 flex items-center justify-center shadow-xs">
-                    <img id="modal-candidate-img" src="" alt="Foto Kandidat" class="w-full h-full object-cover hidden">
-                    <div id="modal-candidate-placeholder" class="w-full h-full flex items-center justify-center bg-gold-50 text-gold-700">
-                        <i class="fa-solid fa-user-tie text-base"></i>
+                <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gold-300/95">
+                    <i class="fa-solid fa-shield-halved text-[10px]"></i>
+                    <span>Konfirmasi Dukungan Suara</span>
+                </span>
+
+                <!-- Selected Team Row -->
+                <div class="flex items-center gap-3.5 mt-3.5 pr-6">
+                    <div class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-gold-400/70 bg-white/10 flex-shrink-0 flex items-center justify-center shadow-md">
+                        <img id="modal-candidate-img" src="" alt="Foto Tim" class="w-full h-full object-cover hidden">
+                        <div id="modal-candidate-placeholder" class="w-full h-full flex items-center justify-center bg-white/10 text-gold-300">
+                            <i class="fa-solid fa-users text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0 flex-grow">
+                        <div class="flex items-center gap-1.5 mb-1 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-md bg-gold-500 text-slate-950 text-[10px] font-extrabold font-mono leading-none">
+                                NO. <span id="modal-candidate-num">01</span>
+                            </span>
+                            <span id="modal-candidate-category" class="hidden px-2 py-0.5 rounded-md bg-white/15 text-white text-[10px] font-bold leading-none"></span>
+                        </div>
+                        <h4 id="modal-candidate-name" class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">Nama Tim</h4>
+                        <p class="text-[11px] text-slate-300/85 truncate mt-0.5">{{ $event->title }}</p>
                     </div>
                 </div>
-                <div class="min-w-0 flex-grow">
-                    <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
-                        <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-extrabold font-mono">
-                            NO. <span id="modal-candidate-num">01</span>
-                        </span>
-                        <span id="modal-candidate-category" class="hidden px-2 py-0.5 rounded-md bg-gold-100 text-gold-800 text-[10px] font-extrabold"></span>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-gold-700">Pilihan Anda</span>
-                    </div>
-                    <h4 id="modal-candidate-name" class="text-sm font-extrabold text-slate-950 truncate">Nama Kandidat</h4>
-                    <p class="text-[11px] text-slate-500 truncate">{{ $event->title }}</p>
-                </div>
             </div>
 
-            <!-- Voting Form -->
-            <form action="{{ route('event.vote', $event->slug) }}" method="POST" id="main-vote-form" class="space-y-3.5">
+            <!-- Voting Form Body -->
+            <form action="{{ route('event.vote', $event->slug) }}" method="POST" id="main-vote-form" class="p-5 sm:p-6 space-y-4">
                 @csrf
                 <input type="hidden" name="candidate_id" id="hidden-candidate-id" value="">
                 <input type="hidden" name="voting_type" value="{{ $event->voting_type }}">
 
                 @if($event->price > 0)
                     <!-- Voter Name -->
-                    <div class="space-y-1">
-                        <label for="voter-name" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Nama Lengkap Pendukung</label>
+                    <div class="space-y-1.5">
+                        <label for="voter-name" class="block text-xs font-bold text-slate-700">Nama Pendukung</label>
                         <div class="relative">
                             <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                             <input
@@ -343,23 +340,24 @@
                                 required
                                 value="{{ auth()->check() ? auth()->user()->name : old('name') }}"
                                 placeholder="Masukkan nama Anda..."
-                                class="input-modern w-full pl-9 pr-3.5 py-2.5 rounded-xl text-sm font-semibold"
+                                class="input-modern w-full pl-9 pr-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-900"
                             >
                         </div>
                     </div>
 
-                    <!-- Price + Quantity Stepper -->
-                    <div class="grid grid-cols-12 gap-2.5 items-stretch">
-                        <div class="col-span-5 p-2 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-center text-center">
-                            <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Harga / Suara</span>
-                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">Rp {{ number_format($event->price, 0, ',', '.') }}</span>
+                    <!-- Unified Quantity Row -->
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <div>
+                            <span class="block text-xs font-bold text-slate-800">Jumlah Suara</span>
+                            <span class="text-[11px] font-semibold text-slate-500">Rp {{ number_format($event->price, 0, ',', '.') }} / suara</span>
                         </div>
 
-                        <div class="col-span-7 flex items-center justify-between p-1.5 rounded-xl bg-slate-50 border border-slate-200/90">
+                        <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs">
                             <button
                                 type="button"
                                 onclick="decrementVotes()"
-                                class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center shadow-2xs transition-colors cursor-pointer"
+                                aria-label="Kurangi suara"
+                                class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center transition cursor-pointer"
                             >
                                 <i class="fa-solid fa-minus text-xs"></i>
                             </button>
@@ -369,15 +367,17 @@
                                 id="vote-quantity"
                                 required
                                 min="1"
+                                max="10000"
                                 value="1"
                                 onchange="updateTotalPayment()"
                                 oninput="updateTotalPayment()"
-                                class="w-14 text-center font-extrabold text-base text-slate-950 bg-transparent focus:outline-none font-mono"
+                                class="w-12 text-center font-extrabold text-sm text-slate-950 bg-transparent focus:outline-none font-mono"
                             >
                             <button
                                 type="button"
                                 onclick="incrementVotes()"
-                                class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center shadow-2xs transition-colors cursor-pointer"
+                                aria-label="Tambah suara"
+                                class="w-8 h-8 rounded-lg bg-[#162750] hover:bg-[#1e3468] active:scale-95 text-white flex items-center justify-center transition cursor-pointer"
                             >
                                 <i class="fa-solid fa-plus text-xs"></i>
                             </button>
@@ -386,32 +386,35 @@
 
                     <!-- Quick Multipliers -->
                     @php $multipliers = [1, 2, 5, 10, 20, 50]; @endphp
-                    <div class="space-y-1">
-                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Paket Dukungan Cepat</label>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">Pilih Cepat Paket Suara</span>
+                            <span class="text-[11px] text-slate-400 font-medium">Klik untuk pilih</span>
+                        </div>
                         <div class="grid grid-cols-3 gap-2">
                             @foreach($multipliers as $mult)
                                 <button
                                     type="button"
                                     onclick="setVotes({{ $mult }})"
                                     data-qty="{{ $mult }}"
-                                    class="quick-vote-btn py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:border-gold-400 text-center transition-all cursor-pointer flex flex-col items-center justify-center"
+                                    class="quick-vote-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:border-[#162750]/40 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5"
                                 >
-                                    <span class="text-xs font-extrabold text-slate-900 leading-tight">
-                                        Rp {{ number_format(($event->price * $mult) / 1000, ($event->price * $mult) % 1000 === 0 ? 0 : 1, ',', '.') }}rb
+                                    <span class="quick-qty-title text-xs font-extrabold text-slate-900 leading-tight">{{ $mult }} Suara</span>
+                                    <span class="quick-qty-tag text-[11px] font-semibold text-slate-500 font-mono">
+                                        Rp {{ number_format($event->price * $mult, 0, ',', '.') }}
                                     </span>
-                                    <span class="quick-qty-tag text-[10px] font-bold text-slate-400">{{ $mult }} Suara</span>
                                 </button>
                             @endforeach
                         </div>
                     </div>
 
-                    <!-- Total Summary -->
-                    <div class="p-3 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+                    <!-- Clean Invoice Total Strip -->
+                    <div class="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-center justify-between">
                         <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total Tagihan QRIS</span>
-                            <span id="summary-qty-text" class="text-xs font-semibold text-gold-300">1 Suara Terpilih</span>
+                            <span class="text-[11px] font-semibold text-slate-500 block">Total Pembayaran QRIS</span>
+                            <span id="summary-qty-text" class="text-xs font-bold text-[#162750]">1 Suara &times; Rp {{ number_format($event->price, 0, ',', '.') }}</span>
                         </div>
-                        <span id="total-payment-display" class="text-lg font-extrabold text-white font-mono">
+                        <span id="total-payment-display" class="text-xl font-extrabold text-slate-950 font-mono tracking-tight">
                             Rp {{ number_format($event->price, 0, ',', '.') }}
                         </span>
                     </div>
@@ -488,11 +491,11 @@
                 <button
                     type="submit"
                     id="vote-submit-btn"
-                    class="btn-gold w-full py-3 px-6 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                    class="btn-gold w-full py-3.5 px-6 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                     @if($event->price > 0)
                         <i class="fa-solid fa-qrcode"></i>
-                        <span>Lanjutkan Pembayaran QRIS</span>
+                        <span>Lanjutkan Bayar QRIS</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     @else
                         <i class="fa-solid fa-check-to-slot"></i>
@@ -501,10 +504,10 @@
                     @endif
                 </button>
 
-                <div class="text-center">
+                <div class="text-center pt-0.5">
                     <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                        <i class="fa-solid fa-shield-halved text-emerald-600 text-[10px]"></i>
-                        <span>Suara dienkripsi & diverifikasi otomatis oleh sistem eVoters.id</span>
+                        <i class="fa-solid fa-lock text-emerald-600 text-[10px]"></i>
+                        <span>QRIS Resmi &bull; Terverifikasi otomatis oleh eVoters.id</span>
                     </span>
                 </div>
             </form>
@@ -674,13 +677,16 @@
         const pills = document.querySelectorAll('.quick-vote-btn');
         pills.forEach(pill => {
             const pillQty = parseInt(pill.getAttribute('data-qty'));
+            const title = pill.querySelector('.quick-qty-title');
             const tag = pill.querySelector('.quick-qty-tag');
             if (pillQty === qty) {
-                pill.className = 'quick-vote-btn py-1.5 px-2 rounded-xl border-2 border-gold-500 bg-gold-50/90 text-center transition-all cursor-pointer flex flex-col items-center justify-center shadow-xs';
-                if (tag) tag.className = 'quick-qty-tag text-[10px] font-extrabold text-gold-700';
+                pill.className = 'quick-vote-btn py-2.5 px-2 rounded-xl border-2 border-[#162750] bg-[#162750] text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 shadow-sm';
+                if (title) title.className = 'quick-qty-title text-xs font-extrabold text-white leading-tight';
+                if (tag) tag.className = 'quick-qty-tag text-[11px] font-bold text-gold-300 font-mono';
             } else {
-                pill.className = 'quick-vote-btn py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:border-gold-400 text-center transition-all cursor-pointer flex flex-col items-center justify-center';
-                if (tag) tag.className = 'quick-qty-tag text-[10px] font-bold text-slate-400';
+                pill.className = 'quick-vote-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:border-[#162750]/40 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5';
+                if (title) title.className = 'quick-qty-title text-xs font-extrabold text-slate-900 leading-tight';
+                if (tag) tag.className = 'quick-qty-tag text-[11px] font-semibold text-slate-500 font-mono';
             }
         });
     }
@@ -701,12 +707,13 @@
         const price = {{ $event->price ?? 0 }};
         const total = val * price;
 
-        const formatted = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
+        const formattedTotal = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
+        const formattedPrice = 'Rp ' + new Intl.NumberFormat('id-ID').format(price);
         const totalEl = document.getElementById('total-payment-display');
-        if (totalEl) totalEl.textContent = formatted;
+        if (totalEl) totalEl.textContent = formattedTotal;
 
         const summaryQty = document.getElementById('summary-qty-text');
-        if (summaryQty) summaryQty.textContent = val + ' Suara Terpilih';
+        if (summaryQty) summaryQty.textContent = `${val} Suara × ${formattedPrice}`;
 
         updateQuickVotePills(val);
     }
