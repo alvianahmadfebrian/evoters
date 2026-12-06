@@ -78,6 +78,14 @@ class CandidateController extends Controller
         $data = $request->only(['name', 'candidate_number', 'category_id', 'description']);
         $data['category_id'] = $request->filled('category_id') ? (int) $request->input('category_id') : null;
 
+        // Remove photo if requested (revert to auto Event Logo + Team Name cover)
+        if ($request->boolean('remove_photo') && !$request->hasFile('photo')) {
+            if ($candidate->photo && file_exists(public_path($candidate->photo))) {
+                @unlink(public_path($candidate->photo));
+            }
+            $data['photo'] = null;
+        }
+
         // Process photo upload
         if ($request->hasFile('photo')) {
             // Delete old file if exists

@@ -230,21 +230,43 @@
                             @else
                                 @php $theme = $candidate->card_theme; @endphp
                                 <div
-                                    class="w-full h-full relative flex flex-col items-center justify-center text-center px-6 pt-12 pb-6 overflow-hidden transition-transform duration-500 group-hover:scale-[1.02]"
+                                    class="w-full h-full relative flex flex-col items-center justify-center text-center px-4 pt-12 pb-5 overflow-hidden transition-transform duration-500 group-hover:scale-[1.02]"
                                     style="background: linear-gradient(135deg, {{ $theme['from'] }} 0%, {{ $theme['to'] }} 100%);"
                                 >
-                                    <!-- Subtle geometric rings & texture (no logo/icon) -->
+                                    <!-- Subtle geometric rings & texture -->
                                     <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full border border-white/15 pointer-events-none"></div>
                                     <div class="absolute -bottom-14 -left-10 w-44 h-44 rounded-full bg-white/[0.06] pointer-events-none"></div>
                                     <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(rgba(255,255,255,0.65) 1px, transparent 1px); background-size: 16px 16px;"></div>
 
-                                    <!-- Accent Bar -->
-                                    <span class="w-10 h-1 rounded-full mb-3 relative z-10" style="background-color: {{ $theme['accent'] }};"></span>
+                                    @if($event->banner_image)
+                                        <!-- Event Logo -->
+                                        <div class="relative z-10 w-full flex items-center justify-center mb-3.5 px-2">
+                                            <div class="bg-white/95 rounded-2xl px-3.5 py-2 shadow-md border border-white/60 max-w-[88%]">
+                                                <img
+                                                    src="{{ asset($event->banner_image) }}"
+                                                    alt="{{ $event->title }}"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    class="max-h-24 sm:max-h-28 w-auto mx-auto object-contain"
+                                                >
+                                            </div>
+                                        </div>
 
-                                    <!-- Bold School / Team Name -->
-                                    <p class="relative z-10 text-white font-extrabold text-xl sm:text-2xl leading-tight tracking-tight drop-shadow-xs line-clamp-3">
-                                        {{ $candidate->name }}
-                                    </p>
+                                        <!-- Team / School Name Pill -->
+                                        <div class="relative z-10 w-full max-w-[92%] px-3 py-2 rounded-xl bg-slate-950/35 border border-white/25 shadow-xs">
+                                            <p class="text-white font-extrabold text-sm sm:text-[15px] leading-snug tracking-tight line-clamp-2">
+                                                {{ $candidate->name }}
+                                            </p>
+                                        </div>
+                                    @else
+                                        <!-- Accent Bar -->
+                                        <span class="w-10 h-1 rounded-full mb-3 relative z-10" style="background-color: {{ $theme['accent'] }};"></span>
+
+                                        <!-- Bold School / Team Name -->
+                                        <p class="relative z-10 text-white font-extrabold text-lg sm:text-xl leading-tight tracking-tight drop-shadow-xs line-clamp-3">
+                                            {{ $candidate->name }}
+                                        </p>
+                                    @endif
                                 </div>
                             @endif
 

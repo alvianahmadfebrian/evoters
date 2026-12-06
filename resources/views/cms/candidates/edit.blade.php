@@ -73,9 +73,15 @@
                     class="input-modern w-full px-3 py-2 rounded-xl text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white cursor-pointer"
                 >
                 @if($candidate->photo)
-                    <div class="flex items-center gap-3 pt-1">
-                        <img src="{{ asset($candidate->photo) }}" alt="{{ $candidate->name }}" class="w-16 h-16 rounded-xl object-cover border border-slate-200">
-                        <span class="text-[11px] text-slate-400">Foto kandidat aktif saat ini</span>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="flex items-center gap-3">
+                            <img src="{{ asset($candidate->photo) }}" alt="{{ $candidate->name }}" class="w-14 h-14 rounded-xl object-cover border border-slate-200">
+                            <span class="text-xs font-semibold text-slate-600">Foto tim aktif saat ini</span>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-xs font-bold text-rose-600 cursor-pointer select-none">
+                            <input type="checkbox" name="remove_photo" value="1" class="w-4 h-4 rounded accent-rose-600">
+                            <span>Hapus foto (pakai Logo Event + Nama Tim)</span>
+                        </label>
                     </div>
                 @endif
             </div>
