@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Cms;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Candidate;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class CandidateController extends Controller
 {
+    public function __construct(protected ImageOptimizerService $imageOptimizer) {}
     /**
      * Store a newly created candidate in storage.
      */
@@ -18,25 +20,28 @@ class CandidateController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'candidate_number' => 'required|integer',
+            'category_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('event_categories', 'id')->where('event_id', $event->id),
+            ],
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'description' => 'nullable|string',
         ]);
 
-        $data = $request->only(['name', 'candidate_number', 'description']);
+        $data = $request->only(['name', 'candidate_number', 'category_id', 'description']);
+        $data['category_id'] = $request->filled('category_id') ? (int) $request->input('category_id') : null;
         $data['event_id'] = $event->id;
 
         // Process photo upload
         if ($request->hasFile('photo')) {
-            $file = $request->file('photo');
-            $filename = time() . '_' . Str::random(5) . '.' . $file->getClientOriginalExtension();
-            
-            // Ensure folder exists
-            if (!file_exists(public_path('uploads/candidates'))) {
-                mkdir(public_path('uploads/candidates'), 0755, true);
-            }
-
-            $file->move(public_path('uploads/candidates'), $filename);
-            $data['photo'] = 'uploads/candidates/' . $filename;
+            $data['photo'] = $this->imageOptimizer->storeOptimized(
+                $request->file('photo'),
+                'uploads/candidates',
+                800,
+                82,
+                5
+            );
         }
 
         Candidate::create($data);
@@ -49,7 +54,7 @@ class CandidateController extends Controller
      */
     public function edit(Candidate $candidate)
     {
-        $candidate->load('event');
+        $candidate->load(['event.categories', 'category']);
         return view('cms.candidates.edit', compact('candidate'));
     }
 
@@ -61,11 +66,17 @@ class CandidateController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'candidate_number' => 'required|integer',
+            'category_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('event_categories', 'id')->where('event_id', $candidate->event_id),
+            ],
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'description' => 'nullable|string',
         ]);
 
-        $data = $request->only(['name', 'candidate_number', 'description']);
+        $data = $request->only(['name', 'candidate_number', 'category_id', 'description']);
+        $data['category_id'] = $request->filled('category_id') ? (int) $request->input('category_id') : null;
 
         // Process photo upload
         if ($request->hasFile('photo')) {
@@ -74,15 +85,13 @@ class CandidateController extends Controller
                 @unlink(public_path($candidate->photo));
             }
 
-            $file = $request->file('photo');
-            $filename = time() . '_' . Str::random(5) . '.' . $file->getClientOriginalExtension();
-            
-            if (!file_exists(public_path('uploads/candidates'))) {
-                mkdir(public_path('uploads/candidates'), 0755, true);
-            }
-
-            $file->move(public_path('uploads/candidates'), $filename);
-            $data['photo'] = 'uploads/candidates/' . $filename;
+            $data['photo'] = $this->imageOptimizer->storeOptimized(
+                $request->file('photo'),
+                'uploads/candidates',
+                800,
+                82,
+                5
+            );
         }
 
         $candidate->update($data);

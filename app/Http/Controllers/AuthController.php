@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -69,6 +71,9 @@ class AuthController extends Controller
             if (Auth::user()->isAdmin()) {
                 return redirect()->route('cms.dashboard');
             }
+            if (Auth::user()->isEventAdmin()) {
+                return redirect()->route('cms.events.show', Auth::user()->event_id);
+            }
             return redirect()->route('home');
         }
         return view('cms.login');
@@ -79,25 +84,35 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
-        $loginInput = $request->input('login_identity');
+        $loginInput = trim((string) $request->input('login_identity'));
         $fieldType = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
-        
+
         $request->merge([$fieldType => $loginInput]);
-        
+
         $request->validate([
-            'login_identity' => ['required'],
-            'password' => ['required'],
+            'login_identity' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'max:255'],
         ], [
             'login_identity.required' => 'Email atau Username wajib diisi.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
+        // Brute-force protection: max 5 failed login attempts per minute per identity + IP
+        $throttleKey = 'login:' . Str::lower($loginInput) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withErrors([
+                'login_identity' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik.",
+            ])->onlyInput('login_identity');
+        }
+
         $credentials = [
-            $fieldType => $loginInput,
+            $fieldType => $fieldType === 'email' ? Str::lower($loginInput) : $loginInput,
             'password' => $request->input('password'),
         ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
             $user = Auth::user();
@@ -106,21 +121,31 @@ class AuthController extends Controller
             if ($request->is('cms-admin/*')) {
                 if ($user->isAdmin()) {
                     return redirect()->intended(route('cms.dashboard'));
-                } else {
-                    Auth::logout();
-                    return back()->withErrors([
-                        'login_identity' => 'Akses ditolak. Akun ini tidak memiliki hak akses administrator.',
-                    ])->onlyInput('login_identity');
                 }
+                if ($user->isEventAdmin()) {
+                    return redirect()->route('cms.events.show', $user->event_id);
+                }
+
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withErrors([
+                    'login_identity' => 'Akses ditolak. Akun ini tidak memiliki hak akses administrator.',
+                ])->onlyInput('login_identity');
             }
 
-            // Normal voter login
+            // Normal login
             if ($user->isAdmin()) {
                 return redirect()->intended(route('cms.dashboard'));
+            }
+            if ($user->isEventAdmin()) {
+                return redirect()->route('cms.events.show', $user->event_id);
             }
 
             return redirect()->intended(route('home'))->with('success', 'Selamat datang kembali, ' . $user->name . '!');
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'login_identity' => 'Email/Username atau password salah.',

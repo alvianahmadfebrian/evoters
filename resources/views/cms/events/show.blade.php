@@ -1,375 +1,558 @@
 @extends('layouts.cms')
 
-@section('title', 'Monitor Event - ' . $event->title)
-@section('page_title', 'Monitor Voting Event')
+@section('title', 'Monitor Event — ' . $event->title)
+@section('page_title', 'Monitor & Manajemen Event')
 
 @section('content')
-<div class="space-y-8 animate-fade-in">
-    
-    <!-- Top breadcrumb and action triggers -->
+<div class="space-y-8">
+
+    <!-- Breadcrumb & Top Actions -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="flex items-center space-x-2 text-xs text-gray-500">
-            <a href="{{ route('cms.events.index') }}" class="hover:text-white transition-colors">Event</a>
-            <span>&rarr;</span>
-            <span class="text-gray-300">{{ $event->title }}</span>
-        </div>
-        <div class="flex items-center space-x-2">
-            <a href="{{ route('event.show', $event->slug) }}" target="_blank" class="bg-white/5 hover:bg-white/10 border border-white/5 text-gray-300 hover:text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer">
-                <i class="fa-solid fa-square-arrow-up-right mr-1.5"></i> Lihat Ballot Voter
+        <nav class="flex items-center gap-2 text-xs text-slate-500 font-medium">
+            @if(auth()->user()->isAdmin())
+                <a href="{{ route('cms.events.index') }}" class="hover:text-gold-700 transition-colors">Event Voting</a>
+                <i class="fa-solid fa-chevron-right text-[9px] text-slate-300"></i>
+            @endif
+            <span class="text-slate-900 font-bold truncate max-w-xs">{{ $event->title }}</span>
+        </nav>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('cms.events.results', $event->id) }}" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-simple text-[11px] text-gold-600"></i>
+                <span>Hasil Voting</span>
             </a>
-            <a href="{{ route('cms.events.edit', $event->id) }}" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/10 cursor-pointer">
-                <i class="fa-solid fa-pen-to-square mr-1.5"></i> Edit Detail
+            @if(auth()->user()->isAdmin())
+                <a href="{{ route('event.show', $event->slug) }}" target="_blank" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-gold-600"></i>
+                    <span>Lihat Kertas Suara</span>
+                </a>
+            @endif
+            <a href="{{ route('cms.events.edit', $event->id) }}" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>Edit Event</span>
             </a>
         </div>
     </div>
 
-    <!-- Event Quick Detail & Statistics Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        <!-- Left: Quick Detail -->
-        <div class="glass-card p-6 rounded-2xl border border-white/5 lg:col-span-2 space-y-4">
+    <!-- Event Overview & Stats -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Event Details -->
+        <div class="lg:col-span-8 surface-card p-6 sm:p-7 rounded-2xl space-y-5">
             <div class="flex items-start justify-between gap-4">
-                <div class="space-y-1">
-                    <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">Detil Event</span>
-                    <h2 class="text-xl font-bold text-white">{{ $event->title }}</h2>
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gold-700">Konfigurasi Event</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-950 mt-0.5">{{ $event->title }}</h2>
                 </div>
-                <!-- Status Badge -->
                 @if($event->status === 'active')
-                    <span class="px-2.5 py-1 rounded bg-green-500/10 text-green-400 border border-green-500/20 text-xs font-bold uppercase tracking-wider">AKTIF</span>
+                    <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold uppercase">Aktif</span>
                 @elseif($event->status === 'paused')
-                    <span class="px-2.5 py-1 rounded bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 text-xs font-bold uppercase tracking-wider">PAUSED</span>
+                    <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-extrabold uppercase">Jeda</span>
                 @elseif($event->status === 'closed')
-                    <span class="px-2.5 py-1 rounded bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-bold uppercase tracking-wider">CLOSED</span>
+                    <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold uppercase">Tutup</span>
                 @else
-                    <span class="px-2.5 py-1 rounded bg-gray-500/10 text-gray-400 border border-gray-500/20 text-xs font-bold uppercase tracking-wider">DRAFT</span>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-extrabold uppercase">Draft</span>
                 @endif
             </div>
 
-            <p class="text-xs text-gray-400 leading-relaxed font-medium">
-                {{ $event->description ?: 'Tidak ada deskripsi event.' }}
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {{ $event->description ?: 'Belum ada deskripsi rinci untuk event ini.' }}
             </p>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/5 text-xs text-gray-400">
-                <div class="space-y-1">
-                    <span class="text-gray-500 block">Tipe Validasi Voter</span>
-                    <span class="text-white font-bold">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 text-xs">
+                <div>
+                    <span class="text-slate-400 font-semibold block">Metode Verifikasi</span>
+                    <span class="font-extrabold text-slate-900 mt-0.5 inline-flex items-center gap-1.5">
                         @if($event->voting_type === 'public_email')
-                            <i class="fa-solid fa-envelope mr-1.5 text-emerald-400"></i> Email Terbuka (OTP)
+                            <i class="fa-regular fa-envelope text-emerald-600"></i> Email OTP
                         @else
-                            <i class="fa-solid fa-ticket mr-1.5 text-purple-400"></i> Token Privat
+                            <i class="fa-solid fa-ticket text-sapphire-600"></i> Token Privat
                         @endif
                     </span>
                 </div>
-                <div class="space-y-1">
-                    <span class="text-gray-500 block">Publikasi Hasil</span>
-                    <span class="text-white font-semibold">
+                <div>
+                    <span class="text-slate-400 font-semibold block">Visibilitas Hasil</span>
+                    <span class="font-bold text-slate-900 mt-0.5 block">
                         @if($event->show_results === 'always') Selalu Terbuka
-                        @elseif($event->show_results === 'after_voting') Setelah Voter Memilih
-                        @elseif($event->show_results === 'after_closed') Setelah Event Tutup
-                        @else Rahasia (Admin Only)
+                        @elseif($event->show_results === 'after_voting') Setelah Memilih
+                        @elseif($event->show_results === 'after_closed') Setelah Ditutup
+                        @else Rahasia (Admin)
                         @endif
                     </span>
                 </div>
-                <div class="space-y-1">
-                    <span class="text-gray-500 block">Waktu Mulai</span>
-                    <span class="text-white font-semibold">{{ $event->start_time ? $event->start_time->format('d M Y - H:i') : 'Tanpa batas' }}</span>
-                </div>
-                <div class="space-y-1">
-                    <span class="text-gray-500 block">Waktu Selesai</span>
-                    <span class="text-white font-semibold">{{ $event->end_time ? $event->end_time->format('d M Y - H:i') : 'Tanpa batas' }}</span>
-                </div>
-                <div class="space-y-1">
-                    <span class="text-gray-500 block">Tarif Voting</span>
-                    <span class="text-emerald-600 font-bold">
-                        @if($event->price > 0)
-                            Rp {{ number_format($event->price, 0, ',', '.') }}
-                        @else
-                            Gratis
-                        @endif
+                <div>
+                    <span class="text-slate-400 font-semibold block">Tarif Voting</span>
+                    <span class="font-extrabold text-gold-700 font-mono mt-0.5 block">
+                        {{ $event->price > 0 ? 'Rp ' . number_format($event->price, 0, ',', '.') : 'Gratis' }}
                     </span>
+                </div>
+                <div>
+                    <span class="text-slate-400 font-semibold block">Waktu Mulai</span>
+                    <span class="font-bold text-slate-800 mt-0.5 block">{{ $event->start_time ? $event->start_time->format('d M Y, H:i') : 'Fleksibel' }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 font-semibold block">Waktu Berakhir</span>
+                    <span class="font-bold text-slate-800 mt-0.5 block">{{ $event->end_time ? $event->end_time->format('d M Y, H:i') : 'Fleksibel' }}</span>
                 </div>
             </div>
         </div>
 
-        <!-- Right: Small Stats -->
-        <div class="glass-card p-6 rounded-2xl border border-white/5 flex flex-col justify-between space-y-4">
-            <span class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Statistik Suara</span>
-            <div class="space-y-1">
-                <h4 class="text-gray-400 text-xs font-semibold">Total Suara Terkumpul</h4>
-                <div class="text-4xl font-extrabold text-white">{{ $totalVotes }}</div>
+        <!-- Turnout Metric Card -->
+        <div class="lg:col-span-4 surface-dark p-6 sm:p-7 rounded-2xl flex flex-col justify-between space-y-5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-gold-300">Akumulasi Suara</span>
+            <div>
+                <p class="text-xs text-slate-300 font-medium">Total Suara Sah Terkumpul</p>
+                <div class="text-4xl font-extrabold text-white font-mono mt-1">{{ number_format($totalVotes, 0, ',', '.') }}</div>
                 @if($event->voting_type === 'token_only')
-                    <p class="text-[10px] text-gray-500 font-medium">Dari total {{ $totalTokens }} token yang digenerate</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Dari {{ $totalTokens }} token diterbitkan</p>
                 @endif
             </div>
 
-            <!-- Turnout progress bar -->
             @if($event->voting_type === 'token_only' && $totalTokens > 0)
                 @php $pct = round(($usedTokens / $totalTokens) * 100, 1); @endphp
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs font-semibold">
-                        <span class="text-gray-400">Tingkat Partisipasi</span>
-                        <span class="text-indigo-400">{{ $pct }}%</span>
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span class="text-slate-300">Serapan Token</span>
+                        <span class="text-gold-300 font-mono">{{ $pct }}%</span>
                     </div>
-                    <div class="w-full bg-white/5 rounded-full h-2">
-                        <div class="bg-indigo-500 h-2 rounded-full" style="width: {{ $pct }}%"></div>
+                    <div class="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+                        <div class="bg-gold-500 h-full rounded-full" style="width: {{ $pct }}%"></div>
                     </div>
                 </div>
             @else
-                @if($event->isOpen())
-                    <div class="py-2.5 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center space-x-2 text-xs text-emerald-300">
-                        <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
-                        <span>Sistem voting saat ini aktif menerima respon.</span>
-                    </div>
-                @elseif($event->status === 'paused')
-                    <div class="py-2.5 px-3 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex items-center space-x-2 text-xs text-yellow-300">
-                        <i class="fa-solid fa-circle-pause text-yellow-400 text-sm"></i>
-                        <span>Voting sedang dihentikan sementara (Paused).</span>
-                    </div>
-                @elseif($event->status === 'closed')
-                    <div class="py-2.5 px-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center space-x-2 text-xs text-red-300">
-                        <i class="fa-solid fa-circle-xmark text-red-400 text-sm"></i>
-                        <span>Voting telah ditutup.</span>
-                    </div>
-                @elseif($event->start_time && now()->lt($event->start_time))
-                    <div class="py-2.5 px-3 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center space-x-2 text-xs text-amber-300">
-                        <i class="fa-solid fa-clock text-amber-400 text-sm"></i>
-                        <span>Voting belum dibuka (menunggu waktu mulai).</span>
-                    </div>
-                @elseif($event->end_time && now()->gt($event->end_time))
-                    <div class="py-2.5 px-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center space-x-2 text-xs text-red-300">
-                        <i class="fa-solid fa-clock text-red-400 text-sm"></i>
-                        <span>Waktu voting telah berakhir.</span>
-                    </div>
-                @else
-                    <div class="py-2.5 px-3 rounded-xl bg-white/5 border border-white/5 flex items-center space-x-2 text-xs text-gray-400">
-                        <i class="fa-solid fa-circle-xmark text-gray-400 text-sm"></i>
-                        <span>Sistem voting sedang tidak aktif.</span>
-                    </div>
-                @endif
+                <div class="p-3 rounded-xl bg-white/[0.07] border border-white/10 text-xs text-slate-200 flex items-center gap-2">
+                    <i class="fa-solid {{ $event->isOpen() ? 'fa-circle-check text-emerald-400' : 'fa-clock text-amber-400' }}"></i>
+                    <span>{{ $event->isOpen() ? 'Menerima suara pemilih secara aktif.' : 'Sesi pemungutan suara tidak sedang dibuka.' }}</span>
+                </div>
             @endif
         </div>
     </div>
 
-    <!-- Candidate Management Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <!-- Left: List Candidates (Col Span 2) -->
-        <div class="lg:col-span-2 space-y-4">
-            <div class="flex items-center justify-between">
+    <!-- Per-Event Organizer Accounts (Super Admin Only) -->
+    @if(auth()->user()->isAdmin())
+        <div class="surface-card rounded-2xl p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                    <h3 class="text-md font-bold text-white">Daftar Kandidat / Pilihan</h3>
-                    <p class="text-xs text-gray-400">Kandidat yang akan tampil pada kertas suara/ballot.</p>
+                    <h3 class="text-base font-extrabold text-slate-950 flex items-center gap-2">
+                        <i class="fa-solid fa-user-gear text-gold-600"></i>
+                        <span>Akun Pengelola Event ({{ $event->accounts->count() }})</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Akun yang dibuat di sini hanya dapat mengakses dan mengelola event ini saja saat login di <span class="font-mono text-slate-700">/cms-admin/login</span>.</p>
                 </div>
-                <button onclick="toggleCandidateForm()" class="bg-indigo-600/10 hover:bg-indigo-600/20 border border-indigo-500/20 text-indigo-400 hover:text-indigo-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
-                    <i class="fa-solid fa-plus mr-1"></i> Tambah Kandidat
+                <button type="button" onclick="toggleEventAccountForm()" class="btn-gold px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
+                    <i class="fa-solid fa-user-plus text-[10px]"></i>
+                    <span>Buat Akun Event</span>
                 </button>
             </div>
 
-            <!-- Add Candidate Form (Hidden by default) -->
-            <div id="add-candidate-card" class="glass-card rounded-2xl p-6 border border-indigo-500/20 bg-indigo-950/5 hidden animate-fade-in">
-                <h4 class="text-sm font-bold text-white mb-4"><i class="fa-solid fa-user-plus mr-1.5 text-indigo-400"></i>Tambah Kandidat Baru</h4>
+            <!-- Add Event Account Form -->
+            <div id="add-event-account-card" class="rounded-2xl p-5 border border-slate-200 bg-slate-50/80 hidden">
+                <form action="{{ route('cms.event-accounts.store', $event->id) }}" method="POST" class="space-y-3.5">
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div class="space-y-1">
+                            <label for="acc_name" class="block text-xs font-semibold text-slate-700">Username <span class="text-rose-500">*</span></label>
+                            <input type="text" name="name" id="acc_name" required placeholder="panitia_event1" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="acc_email" class="block text-xs font-semibold text-slate-700">Email <span class="text-rose-500">*</span></label>
+                            <input type="email" name="email" id="acc_email" required placeholder="panitia@evoters.id" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="acc_password" class="block text-xs font-semibold text-slate-700">Password <span class="text-rose-500">*</span></label>
+                            <input type="text" name="password" id="acc_password" required minlength="6" placeholder="Min. 6 karakter" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm font-mono">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button type="button" onclick="toggleEventAccountForm()" class="btn-soft px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Batal</button>
+                        <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs font-bold cursor-pointer">Simpan Akun</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Accounts List -->
+            @if($event->accounts->isEmpty())
+                <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-5 text-center text-xs text-slate-500">
+                    Belum ada akun panitia khusus untuk event ini.
+                </div>
+            @else
+                <div class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden bg-white">
+                    @foreach($event->accounts as $account)
+                        <div class="px-4 py-3 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-900 truncate">{{ $account->name }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">{{ $account->email }}</p>
+                            </div>
+                            <div class="flex items-center gap-3 flex-shrink-0">
+                                <span class="hidden sm:inline text-[11px] text-slate-400">Dibuat {{ $account->created_at->diffForHumans() }}</span>
+                                <form action="{{ route('cms.event-accounts.destroy', [$event->id, $account->id]) }}" method="POST" onsubmit="return confirm('Hapus akun panitia {{ $account->name }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition-colors cursor-pointer">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    @endif
+
+    <!-- Event Categories Management -->
+    <div class="surface-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h3 class="text-base font-extrabold text-slate-950 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-gold-600"></i>
+                    <span>Kategori Event ({{ $event->categories->count() }})</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Kelompokkan kandidat ke dalam kategori terpisah agar hasil voting dapat dilihat per kategori.</p>
+            </div>
+            <button type="button" onclick="toggleCategoryForm()" class="btn-gold px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
+                <i class="fa-solid fa-plus text-[10px]"></i>
+                <span>Tambah Kategori</span>
+            </button>
+        </div>
+
+        <!-- Add Category Inline Form -->
+        <div id="add-category-card" class="rounded-2xl p-5 border border-gold-300 bg-gold-50/40 hidden">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-folder-plus text-gold-600"></i>
+                <span>Buat Kategori Baru</span>
+            </h4>
+            <form action="{{ route('cms.categories.store', $event->id) }}" method="POST" class="space-y-3.5">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+                    <div class="sm:col-span-3 space-y-1">
+                        <label for="cat_name" class="block text-xs font-bold text-slate-700">Nama Kategori <span class="text-rose-500">*</span></label>
+                        <input type="text" name="name" id="cat_name" required placeholder="Contoh: Divisi Umum, Colour Guard, Ketua OSIS..." class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm font-medium">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="cat_sort" class="block text-xs font-bold text-slate-700">Urutan</label>
+                        <input type="number" name="sort_order" id="cat_sort" min="0" value="{{ $event->categories->count() + 1 }}" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm font-mono font-bold">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label for="cat_desc" class="block text-xs font-bold text-slate-700">Deskripsi Singkat (Opsional)</label>
+                    <input type="text" name="description" id="cat_desc" placeholder="Keterangan singkat kategori ini..." class="input-modern w-full px-3.5 py-2.5 rounded-xl text-xs">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="toggleCategoryForm()" class="btn-soft px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs font-bold cursor-pointer">Simpan Kategori</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Categories List -->
+        @if($event->categories->isEmpty())
+            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-6 text-center text-xs text-slate-500">
+                Belum ada kategori pada event ini. Klik <strong>Tambah Kategori</strong> jika ingin membagi kandidat & hasil voting per kategori.
+            </div>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                @foreach($event->categories as $category)
+                    <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-md bg-gold-100 text-gold-800 text-[10px] font-extrabold font-mono">#{{ $category->sort_order }}</span>
+                                    <h4 class="text-sm font-extrabold text-slate-900 truncate">{{ $category->name }}</h4>
+                                </div>
+                                @if($category->description)
+                                    <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">{{ $category->description }}</p>
+                                @endif
+                            </div>
+
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                <a
+                                    href="{{ route('cms.events.results.category', ['event' => $event->id, 'categorySlug' => $category->slug]) }}"
+                                    title="Lihat Hasil Kategori"
+                                    class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-gold-50 text-gold-700 flex items-center justify-center transition-colors"
+                                >
+                                    <i class="fa-solid fa-chart-simple text-[11px]"></i>
+                                </a>
+                                <button
+                                    type="button"
+                                    onclick="toggleEditCategory({{ $category->id }})"
+                                    title="Edit Kategori"
+                                    class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-pen text-[11px]"></i>
+                                </button>
+                                <form action="{{ route('cms.categories.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Hapus kategori ini? Kandidat di dalamnya tidak akan terhapus.')" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" title="Hapus Kategori" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors cursor-pointer">
+                                        <i class="fa-solid fa-trash text-[11px]"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-200/60">
+                            <span><strong class="text-slate-800 font-mono">{{ $category->candidates_count }}</strong> Kandidat</span>
+                            <span class="font-mono text-[10px] text-slate-400 truncate max-w-[140px]">{{ $category->slug }}</span>
+                        </div>
+
+                        <!-- Inline Edit Category Form -->
+                        <form id="edit-category-{{ $category->id }}" action="{{ route('cms.categories.update', $category->id) }}" method="POST" class="hidden pt-3 border-t border-slate-200 space-y-2.5">
+                            @csrf
+                            @method('PUT')
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" name="name" value="{{ $category->name }}" required class="col-span-2 input-modern px-3 py-1.5 rounded-lg text-xs font-semibold">
+                                <input type="number" name="sort_order" value="{{ $category->sort_order }}" min="0" class="input-modern px-3 py-1.5 rounded-lg text-xs font-mono font-bold">
+                            </div>
+                            <input type="text" name="description" value="{{ $category->description }}" placeholder="Deskripsi singkat..." class="input-modern w-full px-3 py-1.5 rounded-lg text-xs">
+                            <div class="flex justify-end gap-1.5">
+                                <button type="button" onclick="toggleEditCategory({{ $category->id }})" class="btn-soft px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">Batal</button>
+                                <button type="submit" class="btn-gold px-3.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">Simpan</button>
+                            </div>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    <!-- Candidates & Live Votes Split -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+        <!-- Candidates Management -->
+        <div class="lg:col-span-8 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-950">Daftar Kandidat Ballot</h3>
+                    <p class="text-xs text-slate-500">Tambah atau perbarui profil kandidat peserta pemilihan.</p>
+                </div>
+                <button type="button" onclick="toggleCandidateForm()" class="btn-gold px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus text-[10px]"></i>
+                    <span>Tambah Kandidat</span>
+                </button>
+            </div>
+
+            <!-- Add Candidate Inline Form -->
+            <div id="add-candidate-card" class="surface-card rounded-2xl p-6 border-gold-300 bg-gold-50/30 hidden">
+                <h4 class="text-sm font-extrabold text-slate-950 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-gold-600"></i>
+                    <span>Registrasi Kandidat Baru</span>
+                </h4>
                 <form action="{{ route('cms.candidates.store', $event->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="space-y-1 sm:col-span-2">
-                            <label for="c_name" class="text-xs font-semibold text-gray-400">Nama Kandidat</label>
-                            <input type="text" name="name" id="c_name" required placeholder="Nama Lengkap Kandidat" class="w-full px-3 py-2 rounded-lg glass-input text-sm text-white">
+                        <div class="sm:col-span-2 space-y-1">
+                            <label for="c_name" class="block text-xs font-bold text-slate-700">Nama Kandidat</label>
+                            <input type="text" name="name" id="c_name" required placeholder="Nama Lengkap Kandidat" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm font-medium">
                         </div>
                         <div class="space-y-1">
-                            <label for="c_num" class="text-xs font-semibold text-gray-400">Nomor Urut</label>
-                            <input type="number" name="candidate_number" id="c_num" required placeholder="Contoh: 1" class="w-full px-3 py-2 rounded-lg glass-input text-sm text-white">
+                            <label for="c_num" class="block text-xs font-bold text-slate-700">Nomor Urut</label>
+                            <input type="number" name="candidate_number" id="c_num" required placeholder="1" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm font-mono font-bold">
                         </div>
                     </div>
 
+                    @if($event->categories->isNotEmpty())
+                        <div class="space-y-1">
+                            <label for="c_category" class="block text-xs font-bold text-slate-700">Kategori</label>
+                            <select name="category_id" id="c_category" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm font-medium">
+                                <option value="">— Tanpa Kategori (Umum) —</option>
+                                @foreach($event->categories as $cat)
+                                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+
                     <div class="space-y-1">
-                        <label for="c_desc" class="text-xs font-semibold text-gray-400">Visi, Misi & Deskripsi Singkat</label>
-                        <textarea name="description" id="c_desc" rows="3" placeholder="Tulis visi, misi, atau program kerja..." class="w-full px-3 py-2 rounded-lg glass-input text-xs text-white"></textarea>
+                        <label for="c_desc" class="block text-xs font-bold text-slate-700">Visi, Misi & Profil Singkat</label>
+                        <textarea name="description" id="c_desc" rows="3" placeholder="Tuliskan visi, misi, atau gagasan utama..." class="input-modern w-full px-3.5 py-2.5 rounded-xl text-xs leading-relaxed"></textarea>
                     </div>
 
                     <div class="space-y-1">
-                        <label for="c_photo" class="text-xs font-semibold text-gray-400">Foto Kandidat (Opsional, Max 2MB)</label>
-                        <input type="file" name="photo" id="c_photo" accept="image/*" class="w-full text-xs text-gray-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white/5 file:text-gray-300 hover:file:bg-white/10 transition-colors">
+                        <label for="c_photo" class="block text-xs font-bold text-slate-700">Foto Kandidat (Maks. 2MB)</label>
+                        <input type="file" name="photo" id="c_photo" accept="image/*" class="input-modern w-full px-3 py-2 rounded-xl text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white cursor-pointer">
                     </div>
 
-                    <div class="flex items-center justify-end space-x-2 pt-2">
-                        <button type="button" onclick="toggleCandidateForm()" class="text-xs font-semibold text-gray-400 hover:text-white px-3 py-1.5 rounded-lg bg-white/5">Batal</button>
-                        <button type="submit" class="text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 px-4 py-1.5 rounded-lg transition-colors cursor-pointer">Simpan Kandidat</button>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" onclick="toggleCandidateForm()" class="btn-soft px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Batal</button>
+                        <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs font-bold cursor-pointer">Simpan Kandidat</button>
                     </div>
                 </form>
             </div>
 
             <!-- Candidates Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 @forelse($event->candidates as $candidate)
-                    <div class="glass-card rounded-2xl overflow-hidden border border-white/5 flex flex-col justify-between">
-                        <div class="p-5 flex items-start space-x-4">
-                            <!-- Photo -->
-                            <div class="w-16 h-16 rounded-xl bg-gray-900 border border-white/10 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                    <div class="surface-card rounded-2xl overflow-hidden flex flex-col justify-between">
+                        <div class="p-5 flex items-start gap-4">
+                            <div class="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200/80 overflow-hidden flex-shrink-0 flex items-center justify-center">
                                 @if($candidate->photo)
                                     <img src="{{ asset($candidate->photo) }}" alt="{{ $candidate->name }}" class="w-full h-full object-cover">
                                 @else
-                                    <i class="fa-solid fa-user text-2xl text-gray-700"></i>
+                                    <i class="fa-solid fa-user-tie text-xl text-slate-400"></i>
                                 @endif
                             </div>
-                            
-                            <!-- Profile details -->
-                            <div class="flex-grow min-w-0">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-6 h-6 rounded-md bg-indigo-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
-                                        {{ sprintf("%02d", $candidate->candidate_number) }}
+
+                            <div class="min-w-0 flex-grow">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono font-extrabold text-xs">
+                                        {{ sprintf('%02d', $candidate->candidate_number) }}
                                     </span>
-                                    <h4 class="text-sm font-bold text-white truncate">{{ $candidate->name }}</h4>
+                                    <h4 class="text-sm font-extrabold text-slate-900 truncate">{{ $candidate->name }}</h4>
                                 </div>
-                                <p class="text-xs text-gray-400 mt-2 line-clamp-3">
+                                @if($candidate->category)
+                                    <span class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md bg-gold-50 text-gold-800 border border-gold-200/80 text-[10px] font-extrabold">
+                                        <i class="fa-solid fa-tag text-[9px] text-gold-600"></i>
+                                        <span>{{ $candidate->category->name }}</span>
+                                    </span>
+                                @endif
+                                <p class="text-xs text-slate-500 mt-1.5 line-clamp-3 leading-relaxed">
                                     {{ $candidate->description ?: 'Tidak ada deskripsi visi/misi.' }}
                                 </p>
                             </div>
                         </div>
 
-                        <!-- Card Footer actions & vote metrics -->
-                        <div class="px-5 py-3.5 bg-white/[0.01] border-t border-white/5 flex items-center justify-between text-xs">
-                            <span class="text-gray-400 font-semibold">
-                                <i class="fa-solid fa-box-archive mr-1.5 text-indigo-400"></i> 
-                                <span class="text-white">{{ $candidate->votes_sum_quantity ?? 0 }}</span> Suara
+                        <div class="px-5 py-3 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-slate-600 font-semibold">
+                                <i class="fa-solid fa-check-double text-gold-600 mr-1"></i>
+                                <strong class="text-slate-900 font-mono">{{ number_format($candidate->votes_sum_quantity ?? 0, 0, ',', '.') }}</strong> Suara
                             </span>
-                            
-                            <div class="flex items-center space-x-2">
-                                <a href="{{ route('cms.candidates.edit', $candidate->id) }}" class="text-gray-400 hover:text-white transition-colors py-1 px-2 rounded hover:bg-white/5 cursor-pointer" title="Edit">
-                                    <i class="fa-solid fa-pen text-xs"></i>
+
+                            <div class="flex items-center gap-1.5">
+                                <a href="{{ route('cms.candidates.edit', $candidate->id) }}" title="Edit Kandidat" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors">
+                                    <i class="fa-solid fa-pen text-[11px]"></i>
                                 </a>
-                                
-                                <form action="{{ route('cms.candidates.destroy', $candidate->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kandidat ini?')" class="inline-block">
+                                <form action="{{ route('cms.candidates.destroy', $candidate->id) }}" method="POST" onsubmit="return confirm('Hapus kandidat ini?')" class="inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-400 hover:text-red-300 transition-colors py-1 px-2 rounded hover:bg-red-500/10 cursor-pointer" title="Hapus">
-                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    <button type="submit" title="Hapus Kandidat" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors cursor-pointer">
+                                        <i class="fa-solid fa-trash text-[11px]"></i>
                                     </button>
                                 </form>
                             </div>
                         </div>
                     </div>
                 @empty
-                    <div class="sm:col-span-2 glass-card rounded-2xl p-8 text-center text-gray-500">
-                        <i class="fa-solid fa-users-slash text-3xl text-gray-600 block mb-2"></i>
-                        <p class="text-xs">Belum ada kandidat terdaftar untuk event ini.</p>
+                    <div class="sm:col-span-2 surface-card rounded-2xl p-10 text-center space-y-2">
+                        <i class="fa-solid fa-users-slash text-2xl text-slate-300 block"></i>
+                        <p class="text-xs text-slate-500 font-semibold">Belum ada kandidat yang ditambahkan.</p>
                     </div>
                 @endforelse
             </div>
         </div>
 
-        <!-- Right: Live Activity Log (Col Span 1) -->
-        <div class="space-y-4">
-            <h3 class="text-md font-bold text-white"><i class="fa-solid fa-clock-rotate-left mr-2 text-indigo-400"></i>Log Suara Masuk</h3>
-            <div class="glass-card rounded-2xl border border-white/5 divide-y divide-white/5 max-h-[350px] overflow-y-auto">
+        <!-- Activity Log -->
+        <div class="lg:col-span-4 space-y-4">
+            <div>
+                <h3 class="text-base font-extrabold text-slate-950">Log Suara Terkini</h3>
+                <p class="text-xs text-slate-500">Riwayat masuk pada pemilihan ini.</p>
+            </div>
+
+            <div class="surface-card rounded-2xl divide-y divide-slate-100 max-h-[380px] overflow-y-auto">
                 @forelse($recentVotes as $vote)
-                    <div class="p-4 space-y-1 hover:bg-white/[0.01] transition-colors">
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="text-indigo-400 font-bold">Kandidat Urut {{ sprintf("%02d", $vote->candidate->candidate_number) }}</span>
-                            <span class="text-gray-500">{{ $vote->voted_at->diffForHumans() }}</span>
+                    <div class="p-4 space-y-1 hover:bg-slate-50/70 transition-colors">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-extrabold text-slate-900">No. {{ sprintf('%02d', $vote->candidate->candidate_number) }}</span>
+                            <span class="text-[11px] text-slate-400">{{ $vote->voted_at->diffForHumans() }}</span>
                         </div>
-                        <div class="flex items-center justify-between text-[10px] text-gray-400">
-                            <span class="truncate">Voter Hash: {{ substr($vote->voter_identifier, 0, 10) }}...</span>
-                            <span class="text-emerald-500 font-bold font-mono">{{ $vote->quantity }} vote</span>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                            <span class="truncate font-mono">ID: {{ substr($vote->voter_identifier, 0, 10) }}...</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono font-bold">+{{ $vote->quantity }}</span>
                         </div>
                     </div>
                 @empty
-                    <div class="p-6 text-center text-gray-500 text-xs">Belum ada suara masuk.</div>
+                    <div class="p-8 text-center text-xs text-slate-400">Belum ada suara masuk.</div>
                 @endforelse
             </div>
+
             @if($recentVotes->hasPages())
-                <div class="text-center pt-2">
+                <div class="pt-1">
                     {{ $recentVotes->links() }}
                 </div>
             @endif
         </div>
     </div>
 
-    <!-- Private Tokens Generator Section (Only visible if voting_type is token_only) -->
+    <!-- Token Generator Section -->
     @if($event->voting_type === 'token_only')
-        <div class="pt-6 border-t border-white/5 space-y-6">
+        <div class="pt-6 border-t border-slate-200/80 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h3 class="text-md font-bold text-white">Kelola Kode Token Pemilih</h3>
-                    <p class="text-xs text-gray-400">Generate dan distribusikan kode unik ini kepada voter terdaftar Anda.</p>
+                    <h3 class="text-base font-extrabold text-slate-950">Manajemen Kode Token Privat</h3>
+                    <p class="text-xs text-slate-500">Terbitkan dan bagikan kode token sekali pakai kepada pemilih resmi.</p>
                 </div>
-                
+
                 <div class="flex flex-wrap gap-2">
-                    <!-- Export -->
-                    <a href="{{ route('cms.tokens.export', $event->id) }}" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-all shadow-md shadow-emerald-600/10 cursor-pointer">
-                        <i class="fa-solid fa-file-arrow-down mr-1"></i> Unduh Semua Token
+                    <a href="{{ route('cms.tokens.export', $event->id) }}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                        <span>Unduh CSV Token</span>
                     </a>
-                    
-                    <!-- Copy unused codes utility -->
-                    <button onclick="copyUnusedTokens()" class="bg-indigo-600/10 hover:bg-indigo-600/20 border border-indigo-500/20 text-indigo-400 text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
-                        <i class="fa-solid fa-copy mr-1"></i> Salin Semua Token Unused
+                    <button type="button" onclick="copyUnusedTokens()" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-regular fa-copy text-gold-600"></i>
+                        <span>Salin Token Tersedia</span>
                     </button>
-                    
-                    <!-- Clear unused -->
-                    <form action="{{ route('cms.tokens.clear', $event->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus seluruh token yang belum terpakai?')" class="inline-block">
+                    <form action="{{ route('cms.tokens.clear', $event->id) }}" method="POST" onsubmit="return confirm('Hapus seluruh token yang belum terpakai?')" class="inline">
                         @csrf
-                        <button type="submit" class="bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all cursor-pointer">
-                            <i class="fa-solid fa-trash-can mr-1"></i> Bersihkan Unused
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Bersihkan Unused</span>
                         </button>
                     </form>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                <!-- Left: Bulk Token Generator Form -->
-                <div class="glass-card rounded-2xl p-6 border border-white/5 space-y-4">
-                    <h4 class="text-xs font-bold text-white uppercase tracking-wider"><i class="fa-solid fa-gears mr-1.5 text-indigo-400"></i>Generate Token Baru</h4>
-                    
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-4 surface-card rounded-2xl p-6 space-y-4">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-gold-600"></i>
+                        <span>Generate Token Massal</span>
+                    </h4>
                     <form action="{{ route('cms.tokens.generate', $event->id) }}" method="POST" class="space-y-4">
                         @csrf
                         <div class="space-y-1.5">
-                            <label for="quantity" class="text-xs text-gray-400">Jumlah Token (Min 1, Max 1000)</label>
-                            <input type="number" name="quantity" id="quantity" required min="1" max="1000" value="50" class="w-full px-3 py-2 rounded-lg glass-input text-sm text-white">
+                            <label for="quantity" class="block text-xs font-semibold text-slate-600">Jumlah Token (1 – 1.000)</label>
+                            <input type="number" name="quantity" id="quantity" required min="1" max="1000" value="50" class="input-modern w-full px-3.5 py-2.5 rounded-xl text-sm font-mono font-bold">
                         </div>
-                        
-                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs py-2.5 rounded-lg transition-colors shadow-md shadow-indigo-600/10 cursor-pointer">
+                        <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">
                             <i class="fa-solid fa-bolt mr-1"></i> Generate Sekarang
                         </button>
                     </form>
                 </div>
 
-                <!-- Right: Tokens Table (Col Span 2) -->
-                <div class="lg:col-span-2 glass-card rounded-2xl border border-white/5 overflow-hidden shadow-xl">
+                <div class="lg:col-span-8 surface-card rounded-2xl overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="text-[10px] text-gray-400 uppercase bg-white/5 border-b border-white/5 font-bold">
+                            <thead class="text-[11px] text-slate-400 uppercase tracking-wider bg-slate-50 border-b border-slate-100 font-extrabold">
                                 <tr>
-                                    <th class="px-5 py-3">Kode Token</th>
-                                    <th class="px-5 py-3">Status</th>
-                                    <th class="px-5 py-3">Waktu Vote</th>
+                                    <th class="px-5 py-3.5">Kode Token</th>
+                                    <th class="px-5 py-3.5">Status</th>
+                                    <th class="px-5 py-3.5">Digunakan Pada</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-white/5 text-gray-300">
+                            <tbody class="divide-y divide-slate-100">
                                 @forelse($tokens as $token)
-                                    <tr class="hover:bg-white/[0.01]">
-                                        <td class="px-5 py-2.5 font-mono text-white text-xs select-all">
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="px-5 py-3 font-mono font-bold text-slate-900 select-all {{ !$token->is_used ? 'token-code-unused' : '' }}">
                                             {{ $token->code }}
                                         </td>
-                                        <td class="px-5 py-2.5">
+                                        <td class="px-5 py-3">
                                             @if($token->is_used)
-                                                <span class="px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20 text-[9px] font-bold">TERPA KAI</span>
+                                                <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold">TERPAKAI</span>
                                             @else
-                                                <span class="px-2 py-0.5 rounded bg-green-500/10 text-green-400 border border-green-500/20 text-[9px] font-bold token-code-unused">{{ $token->code }}</span>
+                                                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">TERSEDIA</span>
                                             @endif
                                         </td>
-                                        <td class="px-5 py-2.5 text-gray-500">
-                                            {{ $token->voted_at ? $token->voted_at->format('d M Y H:i') : '-' }}
+                                        <td class="px-5 py-3 text-slate-500">
+                                            {{ $token->voted_at ? $token->voted_at->format('d M Y, H:i') : '-' }}
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="3" class="px-5 py-8 text-center text-gray-500">Belum ada token digenerate.</td>
+                                        <td colspan="3" class="px-5 py-10 text-center text-slate-400">Belum ada kode token yang diterbitkan.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
                     @if($tokens->hasPages())
-                        <div class="px-5 py-3.5 border-t border-white/5 bg-white/[0.005]">
+                        <div class="px-5 py-3.5 border-t border-slate-100">
                             {{ $tokens->links() }}
                         </div>
                     @endif
@@ -385,34 +568,35 @@
 <script>
     function toggleCandidateForm() {
         const card = document.getElementById('add-candidate-card');
-        if (card.classList.contains('hidden')) {
-            card.classList.remove('hidden');
-        } else {
-            card.classList.add('hidden');
-        }
+        card.classList.toggle('hidden');
+    }
+
+    function toggleCategoryForm() {
+        const card = document.getElementById('add-category-card');
+        card.classList.toggle('hidden');
+    }
+
+    function toggleEditCategory(id) {
+        const form = document.getElementById('edit-category-' + id);
+        if (form) form.classList.toggle('hidden');
+    }
+
+    function toggleEventAccountForm() {
+        const card = document.getElementById('add-event-account-card');
+        if (card) card.classList.toggle('hidden');
     }
 
     function copyUnusedTokens() {
-        // Find all elements containing unused token codes
         const elements = document.querySelectorAll('.token-code-unused');
         if (elements.length === 0) {
-            alert('Tidak ada token berstatus unused (belum terpakai) di halaman ini.');
+            if (window.showAppToast) window.showAppToast('Tidak ada token tersedia di halaman ini.', 'info');
             return;
         }
-
-        let codes = [];
-        elements.forEach(el => {
-            codes.push(el.innerText.trim());
-        });
-
-        const text = codes.join('\n');
-        
-        // Copy to clipboard
-        navigator.clipboard.writeText(text).then(() => {
-            alert(`Berhasil menyalin ${codes.length} token (unused) di halaman ini ke clipboard!`);
-        }).catch(err => {
-            console.error('Gagal menyalin token: ', err);
-            alert('Gagal menyalin token ke clipboard.');
+        const codes = Array.from(elements).map(el => el.innerText.trim());
+        navigator.clipboard.writeText(codes.join('\n')).then(() => {
+            if (window.showAppToast) {
+                window.showAppToast(`Berhasil menyalin ${codes.length} kode token!`, 'success');
+            }
         });
     }
 </script>

@@ -1,174 +1,319 @@
 @extends('layouts.app')
 
-@section('title', 'Berita & Informasi Terkini - eVoters')
+@section('title', 'Berita & Liputan Terkini — eVoters.id')
 
 @section('content')
-<div class="space-y-8 relative overflow-hidden">
-    <!-- Glow Background Decorators -->
-    <div class="absolute -top-20 left-1/4 w-[500px] h-[500px] bg-[#ba7c21]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute top-40 right-1/4 w-[400px] h-[400px] bg-[#9b5f1a]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
+@php
+    $isFiltered = request()->filled('search') || request()->filled('category');
+    $showHeadline = !$isFiltered && $articles->currentPage() === 1 && isset($featuredArticle) && $featuredArticle;
+    $feedArticles = ($showHeadline && $articles->count() > 1)
+        ? $articles->getCollection()->reject(fn($item) => $item->id === $featuredArticle->id)->values()
+        : $articles->getCollection();
+@endphp
 
-    <!-- Hero Header -->
-    <div class="text-center max-w-2xl mx-auto space-y-3 pt-6 pb-2">
-        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide mb-2" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-            <i class="fa-solid fa-newspaper"></i>
-            <span>Pusat Berita & Informasi</span>
-        </div>
-        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight" style="color: #0f172a;">
-            Kabar Terbaru & <span style="color: #ba7c21;">Panduan eVoters</span>
-        </h1>
-        <p class="text-sm md:text-base leading-relaxed max-w-xl mx-auto" style="color: #64748b;">
-            Ikuti perkembangan terkini hasil pemilihan, edukasi hak suara digital, serta panduan praktis voting online.
-        </p>
-    </div>
+<div class="max-w-7xl mx-auto space-y-6 pb-14">
 
-    <!-- Search Engine & Category Filter Section -->
-    <div class="max-w-2xl mx-auto space-y-4">
-        <!-- Search Bar -->
-        <form action="{{ route('news.index') }}" method="GET" class="flex items-center gap-3">
-            @if(request('category'))
-                <input type="hidden" name="category" value="{{ request('category') }}">
-            @endif
-            <div class="relative flex-grow">
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none" style="color: #94a3b8 !important;">
-                    <i class="fa-solid fa-magnifying-glass"></i>
+    <!-- Editorial Masthead & Search -->
+    <header class="bg-white border border-slate-200/90 rounded-xl overflow-hidden shadow-xs">
+        <div class="px-5 sm:px-7 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80">
+            <div>
+                <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-500 mb-1">
+                    <span class="inline-block w-2 h-2 rounded-full bg-gold-600"></span>
+                    <span>Portal Berita &amp; Liputan Resmi</span>
+                    <span class="text-slate-300">&bull;</span>
+                    <span>{{ now()->translatedFormat('l, d F Y') }}</span>
                 </div>
-                <input 
-                    type="text" 
-                    name="search" 
-                    value="{{ request('search') }}" 
-                    placeholder="Cari berita atau panduan..." 
-                    style="background: #ffffff !important; border: 1.5px solid #cbd5e1 !important; color: #0f172a !important; padding-left: 2.75rem !important; box-shadow: 0 1px 2px rgba(0,0,0,0.04) !important;"
-                    class="w-full py-3 pr-4 rounded-xl text-sm focus:outline-none transition-all"
-                >
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">
+                    Berita <span class="text-gold-600">eVoters</span>
+                </h1>
             </div>
-            @if(request('search'))
-                <a href="{{ route('news.index', ['category' => request('category')]) }}" style="background: #f1f5f9 !important; border: 1.5px solid #cbd5e1 !important; color: #334155 !important;" class="font-medium text-sm px-5 py-3 rounded-xl transition-all hover:opacity-80 whitespace-nowrap">
-                    Reset
-                </a>
-            @endif
-            <button type="submit" style="background: linear-gradient(135deg, #ba7c21, #9b5f1a) !important; color: #ffffff !important; border: none !important;" class="font-semibold text-sm px-6 py-3 rounded-xl transition-all cursor-pointer shadow-md hover:opacity-90 whitespace-nowrap">
-                <i class="fa-solid fa-magnifying-glass mr-1.5"></i> Cari
-            </button>
-        </form>
 
-        <!-- Category Filter Pills -->
-        <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
-            <a href="{{ route('news.index', array_filter(['search' => request('search')])) }}" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all {{ !request('category') ? 'bg-[#ba7c21] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
-                Semua Kategori
-            </a>
-            @foreach($categories as $cat)
-                <a href="{{ route('news.index', array_filter(['category' => $cat, 'search' => request('search')])) }}" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all {{ request('category') === $cat ? 'bg-[#ba7c21] text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
-                    {{ $cat }}
-                </a>
-            @endforeach
-        </div>
-    </div>
-
-    <!-- Results Count Bar -->
-    <div class="flex items-center justify-between pb-2" style="border-bottom: 1px solid #f1f5f9;">
-        <div class="flex items-center space-x-2">
-            <span class="inline-flex w-2 h-2 rounded-full" style="background: #ba7c21;"></span>
-            <span class="text-xs font-bold uppercase tracking-wider" style="color: #334155;">
-                {{ request('category') ? 'Kategori: ' . request('category') : 'Semua Berita' }}
-            </span>
-        </div>
-        <div class="text-xs font-medium" style="color: #64748b;">
-            <span style="color: #ba7c21; font-weight: 700;">{{ $articles->total() }}</span> artikel ditemukan
-        </div>
-    </div>
-
-    <!-- News Grid -->
-    <section>
-        @if($articles->isEmpty())
-            <div class="rounded-3xl p-14 text-center space-y-5 max-w-md mx-auto bg-white border border-slate-200/80 shadow-sm">
-                <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto bg-slate-50 border border-slate-200 text-slate-400">
-                    <i class="fa-solid fa-newspaper text-2xl"></i>
-                </div>
-                <div class="space-y-1.5">
-                    <h3 class="text-lg font-bold text-slate-900">Berita tidak ditemukan</h3>
-                    <p class="text-sm leading-relaxed text-slate-500">
-                        @if(request('search'))
-                            Tidak ada berita yang cocok dengan kata kunci <span style="color: #ba7c21; font-weight: 600;">"{{ request('search') }}"</span>.
-                        @else
-                            Belum ada berita atau artikel yang terdaftar dalam kategori ini.
-                        @endif
-                    </p>
-                </div>
-                @if(request('search') || request('category'))
-                    <a href="{{ route('news.index') }}" class="inline-flex items-center text-xs font-semibold py-2.5 px-5 rounded-xl transition-all hover:opacity-80 bg-slate-100 border border-slate-200 text-slate-700">
-                        <i class="fa-solid fa-rotate-left mr-2"></i> Reset Filter
+            <!-- Compact News Search -->
+            <form action="{{ route('news.index') }}" method="GET" class="w-full md:w-80 lg:w-96 flex items-center bg-slate-50 border border-slate-200 rounded-lg overflow-hidden focus-within:bg-white focus-within:border-slate-900 transition-colors">
+                @if(request('category'))
+                    <input type="hidden" name="category" value="{{ request('category') }}">
+                @endif
+                <i class="fa-solid fa-magnifying-glass text-slate-400 pl-3.5 text-xs pointer-events-none"></i>
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Cari berita, liputan, atau topik..."
+                    class="w-full px-3 py-2.5 bg-transparent text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                >
+                @if(request('search'))
+                    <a href="{{ route('news.index', array_filter(['category' => request('category')])) }}" class="text-slate-400 hover:text-slate-700 px-2 text-xs" title="Hapus pencarian">
+                        <i class="fa-solid fa-xmark"></i>
                     </a>
                 @endif
-            </div>
-        @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($articles as $article)
-                    <article class="rounded-3xl overflow-hidden border border-slate-200/80 bg-white transition-all duration-300 flex flex-col group hover:-translate-y-1.5 hover:shadow-xl shadow-sm">
-                        <!-- Thumbnail Image -->
-                        <a href="{{ route('news.show', $article->slug) }}" class="h-48 w-full relative overflow-hidden bg-slate-100 flex-shrink-0 block">
-                            @if($article->image)
-                                <img src="{{ asset($article->image) }}" alt="{{ $article->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            @else
-                                <div class="w-full h-full bg-gradient-to-br from-amber-50 via-slate-50 to-amber-100/40 flex items-center justify-center relative">
-                                    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#ba7c21_1px,transparent_1px)] [background-size:16px_16px]"></div>
-                                    <i class="fa-solid fa-newspaper text-3xl text-slate-300"></i>
-                                </div>
-                            @endif
+                <button type="submit" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap">
+                    Cari
+                </button>
+            </form>
+        </div>
 
-                            <!-- Category Badge -->
-                            <div class="absolute top-3.5 left-3.5">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/95 backdrop-blur-md shadow-sm border border-slate-200/60" style="color: #9b5f1a;">
-                                    {{ $article->category }}
-                                </span>
-                            </div>
-
-                            <!-- Date Badge -->
-                            <div class="absolute bottom-3.5 right-3.5">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/95 backdrop-blur-md text-slate-800 border border-slate-200/80 shadow-xs">
-                                    <i class="fa-regular fa-calendar text-[#ba7c21] mr-1.5 text-xs"></i>
-                                    {{ $article->published_at ? $article->published_at->format('d M Y') : $article->created_at->format('d M Y') }}
-                                </span>
-                            </div>
-                        </a>
-
-                        <!-- Card Body -->
-                        <div class="p-6 flex-grow flex flex-col justify-between space-y-4">
-                            <div class="space-y-2">
-                                <h3 class="text-base sm:text-lg font-bold text-slate-900 line-clamp-2 group-hover:text-[#ba7c21] transition-colors leading-snug">
-                                    <a href="{{ route('news.show', $article->slug) }}">
-                                        {{ $article->title }}
-                                    </a>
-                                </h3>
-                                <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">
-                                    {{ $article->excerpt }}
-                                </p>
-                            </div>
-
-                            <!-- Card Footer -->
-                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                                <div class="flex items-center gap-1.5 font-medium">
-                                    <i class="fa-solid fa-user-pen text-[#ba7c21]"></i>
-                                    <span class="truncate max-w-[120px]">{{ $article->author_name }}</span>
-                                </div>
-                                <a href="{{ route('news.show', $article->slug) }}" class="font-bold flex items-center gap-1 transition-colors" style="color: #ba7c21;">
-                                    <span>Baca Berita</span>
-                                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </article>
+        <!-- Horizontal Rubrik / Category Bar -->
+        <nav class="px-5 sm:px-7 bg-slate-50/70 overflow-x-auto" aria-label="Kategori Berita">
+            <div class="flex items-center gap-6 min-w-max text-xs sm:text-[13px] font-bold">
+                <a
+                    href="{{ route('news.index', array_filter(['search' => request('search')])) }}"
+                    class="py-3 border-b-2 transition-colors whitespace-nowrap {{ !request('category') ? 'border-gold-600 text-slate-950' : 'border-transparent text-slate-500 hover:text-slate-900' }}"
+                >
+                    Berita Utama
+                </a>
+                @foreach($categories as $cat)
+                    <a
+                        href="{{ route('news.index', array_filter(['category' => $cat, 'search' => request('search')])) }}"
+                        class="py-3 border-b-2 transition-colors whitespace-nowrap {{ request('category') === $cat ? 'border-gold-600 text-slate-950' : 'border-transparent text-slate-500 hover:text-slate-900' }}"
+                    >
+                        {{ $cat }}
+                    </a>
                 @endforeach
             </div>
+        </nav>
+    </header>
 
-            @if($articles->hasPages())
-                <div class="pt-6">
-                    {{ $articles->links() }}
+    <!-- Main 2-Column News Portal Body -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- LEFT MAIN COLUMN (8 cols): Headline + News Feed -->
+        <div class="lg:col-span-8 space-y-8">
+
+            <!-- Headline Utama (Page 1 Unfiltered) -->
+            @if($showHeadline)
+                <article class="bg-white border border-slate-200/90 rounded-xl overflow-hidden group">
+                    <a href="{{ route('news.show', $featuredArticle->slug) }}" class="block relative aspect-[16/9] bg-slate-100 overflow-hidden">
+                        @if($featuredArticle->image)
+                            <img
+                                src="{{ asset($featuredArticle->image) }}"
+                                alt="{{ $featuredArticle->title }}"
+                                decoding="async"
+                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                            >
+                        @else
+                            <div class="w-full h-full bg-slate-900 flex items-center justify-center">
+                                <i class="fa-regular fa-newspaper text-5xl text-slate-600"></i>
+                            </div>
+                        @endif
+                        <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent pointer-events-none"></div>
+                        <div class="absolute top-4 left-4">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-gold-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
+                                Headline
+                            </span>
+                        </div>
+                    </a>
+
+                    <div class="p-5 sm:p-7 space-y-3">
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-medium">
+                            <a href="{{ route('news.index', ['category' => $featuredArticle->category]) }}" class="text-gold-700 font-extrabold uppercase tracking-wider hover:underline">
+                                {{ $featuredArticle->category }}
+                            </a>
+                            <span class="text-slate-300">&bull;</span>
+                            <time>{{ $featuredArticle->published_at ? $featuredArticle->published_at->format('d M Y, H:i') : $featuredArticle->created_at->format('d M Y') }} WIB</time>
+                            <span class="text-slate-300">&bull;</span>
+                            <span>{{ $featuredArticle->author_name }}</span>
+                        </div>
+
+                        <h2 class="text-xl sm:text-2xl lg:text-[28px] font-extrabold text-slate-950 leading-snug group-hover:text-gold-700 transition-colors">
+                            <a href="{{ route('news.show', $featuredArticle->slug) }}">{{ $featuredArticle->title }}</a>
+                        </h2>
+
+                        @if($featuredArticle->excerpt)
+                            <p class="text-sm text-slate-600 leading-relaxed line-clamp-3">
+                                {{ $featuredArticle->excerpt }}
+                            </p>
+                        @endif
+                    </div>
+                </article>
+            @endif
+
+            <!-- Berita Terbaru / Hasil Filter List -->
+            <section class="bg-white border border-slate-200/90 rounded-xl p-5 sm:p-7">
+                <div class="flex items-center justify-between pb-4 mb-2 border-b-2 border-slate-900">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-1.5 h-5 bg-gold-600 rounded-xs"></span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-950 tracking-tight">
+                            @if(request('search'))
+                                Hasil Pencarian: &ldquo;{{ request('search') }}&rdquo;
+                            @elseif(request('category'))
+                                Rubrik {{ request('category') }}
+                            @else
+                                Berita Terbaru
+                            @endif
+                        </h2>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-500">
+                        {{ $articles->total() }} berita
+                    </span>
+                </div>
+
+                @if($articles->isEmpty())
+                    <div class="py-14 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
+                            <i class="fa-regular fa-newspaper"></i>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900">Belum Ada Berita Ditemukan</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
+                            @if(request('search'))
+                                Tidak ditemukan berita dengan kata kunci <strong class="text-slate-800">&ldquo;{{ request('search') }}&rdquo;</strong>.
+                            @else
+                                Belum ada berita yang diterbitkan pada rubrik ini.
+                            @endif
+                        </p>
+                        @if($isFiltered)
+                            <div class="pt-2">
+                                <a href="{{ route('news.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors">
+                                    <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                                    <span>Lihat Semua Berita</span>
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                @else
+                    <div class="divide-y divide-slate-200/80">
+                        @foreach($feedArticles as $article)
+                            <article class="py-5 first:pt-3 last:pb-1 flex flex-col sm:flex-row gap-4 sm:gap-5 group">
+                                <!-- Thumbnail -->
+                                <a href="{{ route('news.show', $article->slug) }}" class="w-full sm:w-52 h-44 sm:h-32 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0 block relative">
+                                    @if($article->image)
+                                        <img
+                                            src="{{ asset($article->image) }}"
+                                            alt="{{ $article->title }}"
+                                            loading="lazy"
+                                            decoding="async"
+                                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        >
+                                    @else
+                                        <div class="w-full h-full bg-slate-100 flex items-center justify-center">
+                                            <i class="fa-regular fa-newspaper text-2xl text-slate-400"></i>
+                                        </div>
+                                    @endif
+                                </a>
+
+                                <!-- Content -->
+                                <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-500">
+                                            <a href="{{ route('news.index', ['category' => $article->category]) }}" class="text-gold-700 font-extrabold uppercase tracking-wider hover:underline">
+                                                {{ $article->category }}
+                                            </a>
+                                            <span class="text-slate-300">&bull;</span>
+                                            <time>{{ $article->published_at ? $article->published_at->format('d M Y') : $article->created_at->format('d M Y') }}</time>
+                                        </div>
+
+                                        <h3 class="text-base sm:text-lg font-extrabold text-slate-950 leading-snug line-clamp-2 group-hover:text-gold-700 transition-colors">
+                                            <a href="{{ route('news.show', $article->slug) }}">{{ $article->title }}</a>
+                                        </h3>
+
+                                        @if($article->excerpt)
+                                            <p class="text-xs sm:text-[13px] text-slate-600 line-clamp-2 leading-relaxed">
+                                                {{ $article->excerpt }}
+                                            </p>
+                                        @endif
+                                    </div>
+
+                                    <div class="flex items-center gap-3 text-[11px] text-slate-400 font-medium pt-1">
+                                        <span class="truncate">{{ $article->author_name }}</span>
+                                        <span>&bull;</span>
+                                        <span><i class="fa-regular fa-eye mr-1"></i>{{ number_format($article->views_count) }}</span>
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    @if($articles->hasPages())
+                        <div class="pt-6 mt-4 border-t border-slate-200/80">
+                            {{ $articles->appends(request()->query())->links() }}
+                        </div>
+                    @endif
+                @endif
+            </section>
+        </div>
+
+        <!-- RIGHT SIDEBAR (4 cols): Terpopuler + Topik -->
+        <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+
+            <!-- Berita Terpopuler -->
+            @if(isset($popularArticles) && $popularArticles->isNotEmpty())
+                <div class="bg-white border border-slate-200/90 rounded-xl p-5">
+                    <div class="flex items-center gap-2.5 pb-3.5 mb-2 border-b-2 border-slate-900">
+                        <span class="w-1.5 h-5 bg-gold-600 rounded-xs"></span>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-950 uppercase tracking-wide">
+                            Terpopuler
+                        </h2>
+                    </div>
+
+                    <ol class="divide-y divide-slate-100">
+                        @foreach($popularArticles as $idx => $pop)
+                            <li class="py-3.5 first:pt-2 last:pb-1">
+                                <a href="{{ route('news.show', $pop->slug) }}" class="flex items-start gap-3.5 group">
+                                    <span class="text-2xl font-black font-mono leading-none {{ $idx === 0 ? 'text-gold-600' : 'text-slate-300' }} w-7 flex-shrink-0 pt-0.5">
+                                        {{ sprintf('%02d', $idx + 1) }}
+                                    </span>
+                                    <div class="min-w-0 space-y-1">
+                                        <h3 class="text-[13px] font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-gold-700 transition-colors">
+                                            {{ $pop->title }}
+                                        </h3>
+                                        <div class="flex items-center gap-2 text-[11px] text-slate-400 font-medium">
+                                            <span class="text-gold-700 font-bold uppercase">{{ $pop->category }}</span>
+                                            <span>&bull;</span>
+                                            <span>{{ number_format($pop->views_count) }} dibaca</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ol>
                 </div>
             @endif
-        @endif
-    </section>
 
+            <!-- Daftar Rubrik / Topik -->
+            @if($categories->isNotEmpty())
+                <div class="bg-white border border-slate-200/90 rounded-xl p-5">
+                    <div class="flex items-center gap-2.5 pb-3 mb-4 border-b border-slate-200">
+                        <span class="w-1.5 h-4 bg-slate-900 rounded-xs"></span>
+                        <h2 class="text-sm font-extrabold text-slate-950 uppercase tracking-wide">
+                            Rubrik Berita
+                        </h2>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a
+                            href="{{ route('news.index') }}"
+                            class="px-3 py-1.5 rounded-md text-xs font-bold border transition-colors {{ !request('category') ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400' }}"
+                        >
+                            Semua
+                        </a>
+                        @foreach($categories as $cat)
+                            <a
+                                href="{{ route('news.index', ['category' => $cat]) }}"
+                                class="px-3 py-1.5 rounded-md text-xs font-bold border transition-colors {{ request('category') === $cat ? 'bg-gold-600 text-white border-gold-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400' }}"
+                            >
+                                {{ $cat }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <!-- Compact Event CTA -->
+            <div class="bg-slate-900 text-white rounded-xl p-5 space-y-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400 block">
+                    Voting Digital Resmi
+                </span>
+                <h3 class="text-base font-extrabold leading-snug">
+                    Dukung Kandidat Favorit Anda di Event Aktif
+                </h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Pantau klasemen real-time dan berikan suara secara transparan melalui sistem eVoters.id.
+                </p>
+                <a href="{{ route('events.list') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gold-600 hover:bg-gold-500 text-white text-xs font-bold transition-colors">
+                    <span>Lihat Daftar Event</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
+            </div>
+        </aside>
+
+    </div>
 </div>
 @endsection
-

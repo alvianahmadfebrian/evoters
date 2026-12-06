@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Vote;
 use App\Models\Candidate;
 use App\Models\Event;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -23,15 +24,59 @@ class IpaymuService
     }
 
     /**
-     * Create iPaymu Redirect Checkout URL for a vote
+     * Check whether iPaymu merchant credentials are configured.
+     */
+    public function isConfigured(): bool
+    {
+        return !empty($this->va) && !empty($this->apiKey);
+    }
+
+    /**
+     * Build an HTTP client with strict TLS verification outside local dev.
+     */
+    protected function httpClient(int $timeout = 12): PendingRequest
+    {
+        $client = Http::timeout($timeout);
+
+        if (app()->environment('local')) {
+            return $client->withoutVerifying();
+        }
+
+        return $client;
+    }
+
+    /**
+     * Build signed iPaymu API v2 headers.
+     */
+    protected function signedHeaders(string $method, string $jsonBody): array
+    {
+        $requestBody = strtolower(hash('sha256', $jsonBody));
+        $stringToSign = strtoupper($method) . ':' . $this->va . ':' . $requestBody . ':' . $this->apiKey;
+        $signature = hash_hmac('sha256', $stringToSign, $this->apiKey);
+
+        return [
+            'Accept' => 'application/json',
+            'Content-Type' => 'application/json',
+            'va' => $this->va,
+            'signature' => $signature,
+            'timestamp' => date('YmdHis'),
+        ];
+    }
+
+    /**
+     * Create iPaymu Redirect Checkout URL for a vote.
      */
     public function createCheckoutUrl(Vote $vote, Candidate $candidate, Event $event, string $name, int $quantity): ?string
     {
+        if (!$this->isConfigured()) {
+            return null;
+        }
+
         $url = $this->baseUrl . '/api/v2/payment';
         $method = 'POST';
 
         $productName = 'Vote: ' . substr($candidate->name, 0, 45);
-        $unitPrice = (int)$event->price;
+        $unitPrice = (int) $event->price;
 
         $photoUrl = null;
         if ($candidate->photo) {
@@ -42,7 +87,7 @@ class IpaymuService
 
         $body = [
             'product' => [$productName],
-            'qty' => [(int)$quantity],
+            'qty' => [(int) $quantity],
             'price' => [$unitPrice],
             'description' => ['Dukungan suara untuk ' . substr($candidate->name, 0, 45)],
             'returnUrl' => route('event.results', $event->slug),
@@ -60,28 +105,20 @@ class IpaymuService
 
         try {
             $jsonBody = json_encode($body, JSON_UNESCAPED_SLASHES);
-            $requestBody = strtolower(hash('sha256', $jsonBody));
-            $stringToSign = strtoupper($method) . ':' . $this->va . ':' . $requestBody . ':' . $this->apiKey;
-            $signature = hash_hmac('sha256', $stringToSign, $this->apiKey);
-            $timestamp = date('YmdHis');
 
-            $response = Http::withHeaders([
-                'Accept' => 'application/json',
-                'Content-Type' => 'application/json',
-                'va' => $this->va,
-                'signature' => $signature,
-                'timestamp' => $timestamp,
-            ])->withBody($jsonBody, 'application/json')
-              ->post($url);
+            $response = $this->httpClient(15)
+                ->withHeaders($this->signedHeaders($method, $jsonBody))
+                ->withBody($jsonBody, 'application/json')
+                ->post($url);
 
             if ($response->successful()) {
                 $data = $response->json();
-                if (isset($data['Status']) && $data['Status'] == 200 && isset($data['Data']['Url'])) {
+                if (isset($data['Status']) && (int) $data['Status'] === 200 && isset($data['Data']['Url'])) {
                     return $data['Data']['Url'];
                 }
-                Log::error('iPaymu API non-200 Status: ' . json_encode($data));
+                Log::error('iPaymu API non-200 Status', ['status' => $data['Status'] ?? null, 'message' => $data['Message'] ?? null]);
             } else {
-                Log::error('iPaymu API HTTP Error: ' . $response->body());
+                Log::error('iPaymu API HTTP Error', ['http_status' => $response->status()]);
             }
         } catch (\Exception $e) {
             Log::error('iPaymu Checkout Exception: ' . $e->getMessage());
@@ -91,17 +128,21 @@ class IpaymuService
     }
 
     /**
-     * Create Direct QRIS transaction through iPaymu API v2
+     * Create Direct QRIS transaction through iPaymu API v2.
      */
     public function createDirectQris(Vote $vote, Candidate $candidate, Event $event, string $name, int $quantity, ?string $phone = null, ?string $email = null): ?array
     {
+        if (!$this->isConfigured()) {
+            return null;
+        }
+
         $url = $this->baseUrl . '/api/v2/payment/direct';
         $method = 'POST';
 
-        $totalAmount = (int)($event->price * $quantity);
+        $totalAmount = (int) ($event->price * $quantity);
         $buyerName = !empty($name) ? substr($name, 0, 50) : 'Voter';
-        $buyerPhone = !empty($phone) ? $phone : ('0812' . rand(10000000, 99999999));
-        $buyerEmail = !empty($email) ? $email : ('voter.' . substr(md5($vote->id . time()), 0, 8) . '@evoters.id');
+        $buyerPhone = !empty($phone) ? $phone : ('0812' . random_int(10000000, 99999999));
+        $buyerEmail = !empty($email) ? $email : ('voter.' . substr(hash('sha256', $vote->id . '|' . $vote->payment_ref), 0, 8) . '@evoters.id');
 
         $body = [
             'name' => $buyerName,
@@ -117,25 +158,15 @@ class IpaymuService
 
         try {
             $jsonBody = json_encode($body, JSON_UNESCAPED_SLASHES);
-            $requestBody = strtolower(hash('sha256', $jsonBody));
-            $stringToSign = strtoupper($method) . ':' . $this->va . ':' . $requestBody . ':' . $this->apiKey;
-            $signature = hash_hmac('sha256', $stringToSign, $this->apiKey);
-            $timestamp = date('YmdHis');
 
-            $response = Http::withHeaders([
-                'Accept' => 'application/json',
-                'Content-Type' => 'application/json',
-                'va' => $this->va,
-                'signature' => $signature,
-                'timestamp' => $timestamp,
-            ])->withBody($jsonBody, 'application/json')
-              ->post($url);
-
-            Log::info('iPaymu Direct QRIS Response: ' . $response->body());
+            $response = $this->httpClient(15)
+                ->withHeaders($this->signedHeaders($method, $jsonBody))
+                ->withBody($jsonBody, 'application/json')
+                ->post($url);
 
             if ($response->successful()) {
                 $data = $response->json();
-                if (isset($data['Status']) && $data['Status'] == 200 && isset($data['Data'])) {
+                if (isset($data['Status']) && (int) $data['Status'] === 200 && isset($data['Data'])) {
                     $qrData = $data['Data'];
                     $qrImage = $qrData['QrImage'] ?? $qrData['QrTemplate'] ?? null;
                     if ($qrImage && !filter_var($qrImage, FILTER_VALIDATE_URL)) {
@@ -152,9 +183,9 @@ class IpaymuService
                         'fee' => $qrData['Fee'] ?? 0,
                     ];
                 }
-                Log::error('iPaymu Direct QRIS non-200 Status: ' . json_encode($data));
+                Log::error('iPaymu Direct QRIS non-200 Status', ['status' => $data['Status'] ?? null, 'message' => $data['Message'] ?? null]);
             } else {
-                Log::error('iPaymu Direct QRIS HTTP Error: ' . $response->body());
+                Log::error('iPaymu Direct QRIS HTTP Error', ['http_status' => $response->status()]);
             }
         } catch (\Exception $e) {
             Log::error('iPaymu Direct QRIS Exception: ' . $e->getMessage());
@@ -164,11 +195,11 @@ class IpaymuService
     }
 
     /**
-     * Check current iPaymu merchant balance
+     * Check current iPaymu merchant balance.
      */
     public function getBalance(): ?array
     {
-        if (empty($this->va) || empty($this->apiKey)) {
+        if (!$this->isConfigured()) {
             return null;
         }
 
@@ -180,29 +211,18 @@ class IpaymuService
 
         try {
             $jsonBody = json_encode($body, JSON_UNESCAPED_SLASHES);
-            $requestBody = strtolower(hash('sha256', $jsonBody));
-            $stringToSign = strtoupper($method) . ':' . $this->va . ':' . $requestBody . ':' . $this->apiKey;
-            $signature = hash_hmac('sha256', $stringToSign, $this->apiKey);
-            $timestamp = date('YmdHis');
 
-            $response = Http::withoutVerifying()
-                ->timeout(8)
-                ->withHeaders([
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json',
-                    'va' => $this->va,
-                    'signature' => $signature,
-                    'timestamp' => $timestamp,
-                ])
+            $response = $this->httpClient(8)
+                ->withHeaders($this->signedHeaders($method, $jsonBody))
                 ->withBody($jsonBody, 'application/json')
                 ->post($url);
 
             if ($response->successful()) {
                 $data = $response->json();
-                if (isset($data['Status']) && $data['Status'] == 200 && isset($data['Data'])) {
+                if (isset($data['Status']) && (int) $data['Status'] === 200 && isset($data['Data'])) {
                     return [
-                        'merchant_balance' => (float)($data['Data']['MerchantBalance'] ?? 0),
-                        'member_balance' => (float)($data['Data']['MemberBalance'] ?? 0),
+                        'merchant_balance' => (float) ($data['Data']['MerchantBalance'] ?? 0),
+                        'member_balance' => (float) ($data['Data']['MemberBalance'] ?? 0),
                         'va' => $data['Data']['Va'] ?? $this->va,
                     ];
                 }
@@ -215,10 +235,128 @@ class IpaymuService
     }
 
     /**
-     * Verify iPaymu notification callback
+     * Query iPaymu /api/v2/transaction server-to-server to verify a transaction's real status & amount.
      */
-    public function verifyCallback(Request $request): bool
+    public function checkTransaction(string $transactionId): ?array
     {
-        return true;
+        if (!$this->isConfigured() || trim($transactionId) === '') {
+            return null;
+        }
+
+        $url = $this->baseUrl . '/api/v2/transaction';
+        $method = 'POST';
+        $body = [
+            'transactionId' => is_numeric($transactionId) ? (int) $transactionId : $transactionId,
+            'account' => $this->va,
+        ];
+
+        try {
+            $jsonBody = json_encode($body, JSON_UNESCAPED_SLASHES);
+
+            $response = $this->httpClient(10)
+                ->withHeaders($this->signedHeaders($method, $jsonBody))
+                ->withBody($jsonBody, 'application/json')
+                ->post($url);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                if (isset($data['Status']) && (int) $data['Status'] === 200 && isset($data['Data']) && is_array($data['Data'])) {
+                    return $data['Data'];
+                }
+                Log::warning('iPaymu checkTransaction non-200 response', [
+                    'trx_id' => $transactionId,
+                    'status' => $data['Status'] ?? null,
+                ]);
+            } else {
+                Log::warning('iPaymu checkTransaction HTTP error', [
+                    'trx_id' => $transactionId,
+                    'http_status' => $response->status(),
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('iPaymu checkTransaction exception: ' . $e->getMessage());
+        }
+
+        return null;
+    }
+
+    /**
+     * Strictly verify an incoming iPaymu webhook callback via server-to-server transaction inquiry.
+     *
+     * @return array{verified: bool, status: string, reason: string}
+     */
+    public function verifyCallback(Request $request, Vote $vote): array
+    {
+        if (!$this->isConfigured()) {
+            return [
+                'verified' => false,
+                'status' => 'rejected',
+                'reason' => 'iPaymu merchant credentials are not configured.',
+            ];
+        }
+
+        $trxId = (string) ($request->input('trx_id') ?? $request->input('transaction_id') ?? '');
+        if ($trxId === '') {
+            return [
+                'verified' => false,
+                'status' => 'rejected',
+                'reason' => 'Missing trx_id in webhook payload.',
+            ];
+        }
+
+        // Server-to-server verification directly against iPaymu API
+        $txData = $this->checkTransaction($trxId);
+        if (!$txData) {
+            return [
+                'verified' => false,
+                'status' => 'rejected',
+                'reason' => 'Unable to verify transaction with iPaymu API.',
+            ];
+        }
+
+        $remoteRef = (string) ($txData['ReferenceId'] ?? '');
+        if ($remoteRef === '' || !hash_equals((string) $vote->payment_ref, $remoteRef)) {
+            return [
+                'verified' => false,
+                'status' => 'rejected',
+                'reason' => 'ReferenceId mismatch between webhook and iPaymu record.',
+            ];
+        }
+
+        // Verify paid amount is at least the expected vote amount (prevent underpayment tampering)
+        $remoteAmount = (float) ($txData['Amount'] ?? $txData['SubTotal'] ?? 0);
+        if ($remoteAmount > 0 && $remoteAmount < (float) $vote->amount) {
+            return [
+                'verified' => false,
+                'status' => 'rejected',
+                'reason' => 'Paid amount is lower than required transaction amount.',
+            ];
+        }
+
+        // Authoritative status from iPaymu server (Status: 1/6 = berhasil/settled, 0 = pending, -2 = expired/failed)
+        $remoteStatus = (int) ($txData['Status'] ?? -99);
+        $remoteDesc = strtolower((string) ($txData['StatusDesc'] ?? ''));
+
+        if ($remoteStatus === 1 || $remoteStatus === 6 || $remoteDesc === 'berhasil' || $remoteDesc === 'success') {
+            return [
+                'verified' => true,
+                'status' => 'completed',
+                'reason' => 'Verified via iPaymu server-to-server inquiry.',
+            ];
+        }
+
+        if ($remoteStatus === -2 || in_array($remoteDesc, ['gagal', 'failed', 'expired', 'kadaluarsa', 'canceled', 'cancelled'], true)) {
+            return [
+                'verified' => true,
+                'status' => 'failed',
+                'reason' => 'Transaction marked failed/expired by iPaymu.',
+            ];
+        }
+
+        return [
+            'verified' => true,
+            'status' => 'pending',
+            'reason' => 'Transaction still pending at iPaymu.',
+        ];
     }
 }

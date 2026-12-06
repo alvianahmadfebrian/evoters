@@ -26,6 +26,22 @@ class Event extends Model
     ];
 
     /**
+     * Get the event-scoped admin accounts for this event.
+     */
+    public function accounts(): HasMany
+    {
+        return $this->hasMany(User::class, 'event_id')->where('role', 'event_admin')->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Get the categories for the event.
+     */
+    public function categories(): HasMany
+    {
+        return $this->hasMany(EventCategory::class)->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
+    }
+
+    /**
      * Get the candidates for the event.
      */
     public function candidates(): HasMany

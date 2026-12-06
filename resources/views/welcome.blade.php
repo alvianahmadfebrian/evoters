@@ -1,278 +1,259 @@
 @extends('layouts.app')
 
-@section('title', 'eVoters - Platform Voting Online Terbuka & Transparan')
-
-@push('styles')
-<style>
-    @keyframes floatSlow {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-8px); }
-    }
-    @keyframes floatReverse {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(8px); }
-    }
-    .float-badge-1 {
-        animation: floatSlow 4s ease-in-out infinite;
-    }
-    .float-badge-2 {
-        animation: floatReverse 4.5s ease-in-out infinite;
-    }
-    .feature-card {
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .feature-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 16px 30px -10px rgba(186, 124, 33, 0.15);
-        border-color: rgba(186, 124, 33, 0.35) !important;
-    }
-    .step-card {
-        transition: all 0.3s ease;
-    }
-    .step-card:hover {
-        transform: translateY(-4px);
-    }
-</style>
-@endpush
+@section('title', 'eVoters.id — Platform Voting Digital Terpercaya, Cepat & Transparan')
 
 @section('content')
-<div class="space-y-20 relative overflow-hidden pb-12">
-    
-    <!-- Ambient Glow Background Decorators -->
-    <div class="absolute -top-32 left-1/4 w-[600px] h-[600px] bg-[#ba7c21]/[0.05] rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute top-[600px] right-1/4 w-[500px] h-[500px] bg-[#9b5f1a]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
+<div class="space-y-24 pb-12">
 
     <!-- ==================== HERO SECTION ==================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center pt-4 md:pt-10">
-        <!-- Left Column: Copy & Search Form -->
-        <div class="lg:col-span-7 space-y-6 text-left">
-            
-            <!-- Live Badge -->
-            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide shadow-sm" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                <span class="w-2 h-2 rounded-full animate-ping" style="background: #ba7c21;"></span>
-                <i class="fa-solid fa-crown text-[#ba7c21] text-xs"></i>
-                <span>Platform E-Voting #1 Terpercaya & Real-Time</span>
-            </div>
-            
-            <!-- Main Headline -->
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
-                Ambil Keputusan Bersama dengan <br class="hidden sm:inline">
-                <span style="background: linear-gradient(135deg, #ba7c21, #9b5f1a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: #ba7c21;">
-                    Lebih Cepat, Adil & Transparan
-                </span>
-            </h1>
-            
-            <!-- Subtitle -->
-            <p class="text-base sm:text-lg text-slate-600 font-normal leading-relaxed max-w-xl">
-                Solusi pemungutan suara online modern untuk sekolah, komunitas, organisasi, dan perusahaan. Nikmati penghitungan suara instan, enkripsi data terjamin, dan sistem pembayaran QRIS otomatis.
-            </p>
+    <section class="relative pt-2 lg:pt-8">
+        <!-- Subtle Ambient Glows -->
+        <div class="absolute -top-20 -left-24 w-96 h-96 bg-gold-300/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-12 right-0 w-96 h-96 bg-sapphire-300/15 rounded-full blur-3xl pointer-events-none"></div>
 
-            <!-- Search Form -->
-            <div class="pt-2 max-w-xl">
-                <form action="{{ route('home') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative flex-grow">
-                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                        </div>
-                        <input 
-                            type="text" 
-                            name="search" 
-                            value="{{ request('search') }}"
-                            placeholder="Cari event voting aktif..." 
-                            style="background: #ffffff !important; border: 1.5px solid #cbd5e1 !important; color: #0f172a !important; padding-left: 2.75rem !important; box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;"
-                            class="w-full pr-4 py-3.5 rounded-2xl text-sm focus:outline-none transition-all"
-                        >
-                    </div>
-                    @if(request('search'))
-                        <a href="{{ route('home') }}" style="background: #f1f5f9 !important; border: 1.5px solid #cbd5e1 !important; color: #334155 !important;" class="font-medium text-sm px-5 py-3.5 rounded-2xl transition-all hover:opacity-80 flex items-center justify-center whitespace-nowrap">
-                            Reset
-                        </a>
-                    @endif
-                    <button type="submit" class="text-white font-bold text-sm px-7 py-3.5 rounded-2xl transition-all cursor-pointer shadow-lg shadow-[#ba7c21]/25 flex items-center justify-center whitespace-nowrap hover:opacity-90" style="background: linear-gradient(135deg, #ba7c21, #9b5f1a);">
-                        <i class="fa-solid fa-magnifying-glass mr-2"></i> Cari Event
-                    </button>
-                </form>
-            </div>
-
-            <!-- Micro Trust Badges Row -->
-            <div class="pt-3 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs text-slate-500 font-medium">
-                <span class="inline-flex items-center gap-1.5">
-                    <i class="fa-solid fa-bolt text-[#ba7c21]"></i>
-                    <span>Real-Time Leaderboard</span>
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-check text-[#ba7c21]"></i>
-                    <span>Enkripsi SSL & Anti Duplikasi</span>
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                    <i class="fa-solid fa-qrcode text-[#ba7c21]"></i>
-                    <span>QRIS & E-Wallet Instan</span>
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                    <i class="fa-solid fa-users text-[#ba7c21]"></i>
-                    <span>Ribuan Voter Terlayani</span>
-                </span>
-            </div>
-
-        </div>
-
-        <!-- Right Column: Visual Mockup with Floating Dynamic Cards -->
-        <div class="lg:col-span-5 relative flex justify-center mt-6 lg:mt-0">
-            <!-- Glow background decorators -->
-            <div class="absolute -top-8 -left-8 w-64 h-64 bg-[#ba7c21]/20 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-8 -right-8 w-64 h-64 bg-[#9b5f1a]/20 rounded-full blur-3xl pointer-events-none"></div>
-            
-            <!-- Glass Frame Card -->
-            <div class="relative w-full max-w-md p-3.5 rounded-[2.5rem] border border-slate-200/80 bg-white/95 shadow-2xl overflow-hidden transition-all duration-500">
-                <img 
-                    src="{{ asset('images/voting_hand.png') }}" 
-                    alt="Voting Hand Mockup" 
-                    class="w-full h-auto object-cover rounded-[2rem] aspect-[4/3] shadow-sm"
-                >
-                
-                <!-- Floating Badge 1: Top Left (Live Accuracy) -->
-                <div class="float-badge-1 absolute top-6 left-6 p-2.5 px-3.5 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg flex items-center space-x-2.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <div>
-                        <p class="text-[10px] font-black uppercase text-slate-800 leading-none">99.9% Akurat</p>
-                        <p class="text-[8px] text-slate-500 leading-none mt-0.5">Validasi Sistem Otomatis</p>
-                    </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center relative z-10">
+            <!-- Left Column: Copy, Search & Trust Indicators -->
+            <div class="lg:col-span-7 space-y-7 text-left">
+                <!-- Executive Pill -->
+                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-gold-200/90 shadow-2xs">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-500 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-gold-600"></span>
+                    </span>
+                    <span class="text-xs font-bold text-gold-800 tracking-wide">Ekosistem E-Voting #1 Terenkripsi & Real-Time</span>
                 </div>
 
-                <!-- Floating Badge 2: Bottom Right (Vote Success) -->
-                <div class="float-badge-2 absolute bottom-6 right-6 p-3 px-4 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-xl flex items-center space-x-3">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs shadow-md" style="background: linear-gradient(135deg, #ba7c21, #9b5f1a);">
-                        <i class="fa-solid fa-check"></i>
+                <!-- Headline -->
+                <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-slate-950 leading-[1.12]">
+                    Wujudkan Pemilihan yang
+                    <span class="text-gradient-gold block mt-1">Akurat, Modern & Transparan</span>
+                </h1>
+
+                <!-- Subtitle -->
+                <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                    Solusi pemungutan suara digital berstandar profesional untuk institusi pendidikan, kompetisi, asosiasi, hingga korporasi. Dilengkapi penghitungan suara instan, verifikasi token unik, dan gerbang QRIS resmi otomatis.
+                </p>
+
+                <!-- Command Search Bar -->
+                <div class="max-w-xl pt-1">
+                    <form action="{{ route('home') }}" method="GET" class="p-1.5 rounded-2xl bg-white border border-slate-200/90 shadow-lg shadow-slate-900/[0.04] flex flex-col sm:flex-row gap-2 focus-within:border-gold-400 focus-within:ring-4 focus-within:ring-gold-500/10 transition-all">
+                        <div class="relative flex-grow flex items-center">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 pl-3.5 text-sm pointer-events-none"></i>
+                            <input
+                                type="text"
+                                name="search"
+                                value="{{ request('search') }}"
+                                placeholder="Cari event pemilihan yang sedang berlangsung..."
+                                class="w-full pl-3 pr-3 py-2.5 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                            >
+                            @if(request('search'))
+                                <a href="{{ route('home') }}" title="Bersihkan pencarian" class="text-slate-400 hover:text-slate-600 px-2">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                </a>
+                            @endif
+                        </div>
+                        <button type="submit" class="btn-gold font-bold text-sm px-6 py-3 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
+                            <span>Cari Event</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Key Trust Metrics Strip -->
+                <div class="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-gold-50 border border-gold-200/70 text-gold-700 flex items-center justify-center text-xs flex-shrink-0">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div class="leading-tight">
+                            <p class="text-xs font-extrabold text-slate-900">Real-Time</p>
+                            <p class="text-[11px] text-slate-500">Live Klasemen</p>
+                        </div>
                     </div>
-                    <div>
-                        <p class="text-xs font-bold text-slate-800">Suara Terverifikasi</p>
-                        <p class="text-[10px] text-slate-500">Hasil langsung tercatat</p>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-sapphire-50 border border-sapphire-200/70 text-sapphire-700 flex items-center justify-center text-xs flex-shrink-0">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div class="leading-tight">
+                            <p class="text-xs font-extrabold text-slate-900">Anti-Bot</p>
+                            <p class="text-[11px] text-slate-500">Validasi Ketat</p>
+                        </div>
                     </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center text-xs flex-shrink-0">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <div class="leading-tight">
+                            <p class="text-xs font-extrabold text-slate-900">QRIS Instan</p>
+                            <p class="text-[11px] text-slate-500">Verifikasi Otomatis</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center text-xs flex-shrink-0">
+                            <i class="fa-solid fa-server"></i>
+                        </div>
+                        <div class="leading-tight">
+                            <p class="text-xs font-extrabold text-slate-900">99.9% Uptime</p>
+                            <p class="text-[11px] text-slate-500">Akses 24/7</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Frameless Floating 3D WebGL Hand + Smartphone -->
+            <div class="lg:col-span-5 relative flex items-center justify-center">
+                <div class="relative w-full h-[460px] sm:h-[540px] flex items-center justify-center select-none">
+                    <!-- Soft Ambient Glow Behind 3D Phone -->
+                    <div class="absolute w-72 h-72 sm:w-88 sm:h-88 bg-gradient-to-tr from-gold-300/30 via-amber-200/15 to-sapphire-300/25 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <!-- Transparent Frameless Three.js WebGL Canvas -->
+                    <canvas
+                        id="hero-voting-webgl"
+                        aria-label="Animasi 3D Tangan dan Smartphone Voting"
+                        class="relative z-10 w-full h-full block cursor-pointer"
+                    ></canvas>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ==================== EVENTS GRID SECTION ==================== -->
-    <section class="space-y-6 max-w-7xl mx-auto pt-4">
-        <!-- Header bar -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100">
-            <div>
-                <div class="flex items-center space-x-2">
-                    <span class="inline-flex w-2.5 h-2.5 rounded-full animate-pulse" style="background: #ba7c21;"></span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Event Voting Aktif</h2>
+    <!-- ==================== ACTIVE EVENTS SECTION ==================== -->
+    <section id="active-events" class="space-y-8" data-reveal>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200/70">
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-gold-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Sedang Berlangsung</span>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pilih salah satu event pemungutan suara yang sedang berlangsung saat ini.</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">Event Pemungutan Suara Aktif</h2>
+                <p class="text-sm text-slate-500">Pilih event di bawah untuk melihat daftar kandidat dan memberikan dukungan suara Anda.</p>
             </div>
-            <div class="flex items-center space-x-3 text-xs text-slate-500 font-medium">
-                <span>
-                    Menampilkan <span class="font-bold" style="color: #ba7c21;">{{ $activeEvents->count() }}</span> Event
-                </span>
-                <span class="text-slate-300">|</span>
-                <a href="{{ route('events.list') }}" class="font-bold transition-colors flex items-center gap-1.5" style="color: #ba7c21;">
-                    <span>Lihat Semua Event</span>
-                    <i class="fa-solid fa-arrow-right text-xs"></i>
-                </a>
-            </div>
+
+            <a href="{{ route('events.list') }}" class="btn-soft inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold self-start sm:self-auto">
+                <span>Jelajahi Semua Event ({{ $activeEvents->count() }})</span>
+                <i class="fa-solid fa-arrow-right text-[11px] text-gold-600"></i>
+            </a>
         </div>
 
         @if($activeEvents->isEmpty())
-            <div class="rounded-3xl p-14 text-center border border-slate-200/80 bg-white space-y-4 max-w-lg mx-auto shadow-sm">
-                <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto border border-slate-200 text-slate-400">
-                    <i class="fa-solid fa-calendar-xmark text-2xl"></i>
+            <div class="surface-card rounded-3xl p-12 sm:p-16 text-center max-w-xl mx-auto space-y-4">
+                <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-400 flex items-center justify-center mx-auto text-2xl">
+                    <i class="fa-regular fa-calendar-xmark"></i>
                 </div>
-                <div class="space-y-1">
-                    <h3 class="text-lg font-bold text-slate-800">Tidak ada event aktif</h3>
-                    <p class="text-sm text-slate-500">
+                <div class="space-y-1.5">
+                    <h3 class="text-lg font-extrabold text-slate-900">Belum Ada Event Aktif</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">
                         @if(request('search'))
-                            Tidak ada event yang cocok dengan kata kunci <strong>"{{ request('search') }}"</strong>.
+                            Tidak ditemukan event aktif dengan kata kunci <strong class="text-slate-800">"{{ request('search') }}"</strong>.
                         @else
-                            Saat ini belum ada event pemungutan suara aktif yang terdaftar.
+                            Saat ini belum ada sesi pemungutan suara yang sedang dibuka. Silakan periksa kembali nanti atau lihat daftar arsip event.
                         @endif
                     </p>
                 </div>
                 @if(request('search'))
-                    <a href="{{ route('home') }}" class="inline-block text-xs font-semibold px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
-                        <i class="fa-solid fa-rotate-left mr-1"></i> Hapus Filter Pencarian
-                    </a>
+                    <div class="pt-2">
+                        <a href="{{ route('home') }}" class="btn-soft inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Reset Pencarian</span>
+                        </a>
+                    </div>
                 @endif
             </div>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($activeEvents as $event)
-                    <div class="rounded-3xl overflow-hidden border border-slate-200/80 bg-white transition-all duration-300 flex flex-col group hover:-translate-y-1.5 hover:shadow-xl shadow-sm">
-                        <!-- Banner Image -->
-                        <div class="h-48 w-full relative overflow-hidden bg-slate-100 flex-shrink-0">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                @foreach($activeEvents as $idx => $event)
+                    <div class="surface-card surface-card-hover rounded-3xl overflow-hidden flex flex-col group" data-reveal data-reveal-delay="{{ ($idx % 3) * 80 }}">
+                        <!-- Event Banner -->
+                        <a href="{{ route('event.show', $event->slug) }}" class="relative h-52 w-full bg-slate-100 overflow-hidden block flex-shrink-0">
                             @if($event->banner_image)
-                                <img src="{{ asset($event->banner_image) }}" alt="{{ $event->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <img
+                                    src="{{ asset($event->banner_image) }}"
+                                    alt="{{ $event->title }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                                >
                             @else
-                                <div class="w-full h-full bg-gradient-to-br from-amber-50 via-slate-50 to-amber-100/40 flex items-center justify-center relative">
-                                    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#ba7c21_1px,transparent_1px)] [background-size:16px_16px]"></div>
-                                    <i class="fa-solid fa-image text-3xl text-slate-300"></i>
+                                <div class="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-gold-900 flex items-center justify-center relative">
+                                    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#e0af50_1px,transparent_1px)] [background-size:18px_18px]"></div>
+                                    <i class="fa-solid fa-check-to-slot text-4xl text-gold-400/50"></i>
                                 </div>
                             @endif
+                            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/65 via-slate-950/20 to-transparent pointer-events-none"></div>
 
-                            <!-- Status Badge -->
-                            <div class="absolute top-3.5 right-3.5 flex items-center space-x-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/95 backdrop-blur-md shadow-sm border border-slate-200/60" style="color: #9b5f1a;">
-                                <span class="w-1.5 h-1.5 rounded-full" style="background: #ba7c21;"></span>
-                                <span>Aktif</span>
+                            <!-- Live Status Pill -->
+                            <div class="absolute top-3.5 right-3.5">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/95 text-emerald-700 border border-white/60 shadow-sm">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    Aktif
+                                </span>
                             </div>
 
-                            <!-- Pricing Badge -->
-                            <div class="absolute bottom-3.5 left-3.5 z-10">
+                            <!-- Pricing Tag -->
+                            <div class="absolute bottom-3.5 left-3.5">
                                 @if($event->price > 0)
-                                    <span class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-black shadow-md border border-slate-200/90 backdrop-blur-md" style="background: rgba(255, 255, 255, 0.98); color: #0f172a;">
-                                        <i class="fa-solid fa-coins mr-1.5 text-[#ba7c21] text-xs"></i>
-                                        <span style="color: #9b5f1a; font-weight: 800;">Rp {{ number_format($event->price, 0, ',', '.') }}</span>
-                                        <span class="text-[10px] text-slate-500 font-semibold ml-1">/ vote</span>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white/95 text-slate-900 shadow-md">
+                                        <i class="fa-solid fa-coins text-gold-600 text-[11px]"></i>
+                                        <span>Rp {{ number_format($event->price, 0, ',', '.') }}</span>
+                                        <span class="text-[10px] font-medium text-slate-500">/ suara</span>
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-black shadow-md border border-emerald-600/30 backdrop-blur-md" style="background: #047857; color: #ffffff;">
-                                        <i class="fa-solid fa-ticket mr-1.5 text-emerald-200 text-xs"></i>
-                                        <span>Gratis / Token</span>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-md">
+                                        <i class="fa-solid fa-shield-halved text-[11px]"></i>
+                                        <span>Gratis Terverifikasi</span>
                                     </span>
                                 @endif
                             </div>
-                        </div>
+                        </a>
 
-                        <!-- Content Info -->
-                        <div class="p-6 flex-grow flex flex-col justify-between space-y-4">
+                        <!-- Card Body -->
+                        <div class="p-6 flex-grow flex flex-col justify-between space-y-5">
                             <div class="space-y-2">
-                                <h3 class="text-base sm:text-lg font-bold text-slate-900 line-clamp-2 group-hover:text-[#ba7c21] transition-colors leading-snug">
-                                    <a href="{{ route('event.show', $event->slug) }}">
-                                        {{ $event->title }}
-                                    </a>
+                                <h3 class="text-lg font-extrabold text-slate-900 line-clamp-2 leading-snug group-hover:text-gold-700 transition-colors">
+                                    <a href="{{ route('event.show', $event->slug) }}">{{ $event->title }}</a>
                                 </h3>
-                                <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                                    {{ $event->description ?: 'Pilih kandidat terbaik Anda dalam pelaksanaan event pemungutan suara ini.' }}
+                                <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                                    {{ $event->description ?: 'Berikan dukungan suara terbaik Anda secara transparan pada penyelenggaraan pemilihan resmi ini.' }}
                                 </p>
                             </div>
 
-                            <!-- Stats Info Row (Clean & Minimalist) -->
-                            <div class="flex items-center justify-between text-xs py-1">
-                                <div class="flex items-center gap-2 font-semibold text-slate-700">
-                                    <div class="w-7 h-7 rounded-full bg-amber-100/80 text-[#ba7c21] flex items-center justify-center text-xs">
-                                        <i class="fa-solid fa-users"></i>
+                            <div class="space-y-4">
+                                <!-- Metrics Strip -->
+                                <div class="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-slate-50/90 border border-slate-100 text-xs">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 text-gold-700 flex items-center justify-center text-[11px] shadow-2xs">
+                                            <i class="fa-solid fa-user-tie"></i>
+                                        </span>
+                                        <div class="leading-tight">
+                                            <span class="font-extrabold text-slate-900 block">{{ $event->candidates_count ?? $event->candidates->count() }}</span>
+                                            <span class="text-[10px] text-slate-500">Kandidat</span>
+                                        </div>
                                     </div>
-                                    <span>{{ $event->candidates_count ?? $event->candidates->count() }} Kandidat</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-7 h-7 rounded-lg bg-white border border-slate-200/80 text-emerald-600 flex items-center justify-center text-[11px] shadow-2xs">
+                                            <i class="fa-solid fa-check-double"></i>
+                                        </span>
+                                        <div class="leading-tight">
+                                            <span class="font-extrabold text-slate-900 block">{{ number_format($event->votes_sum_quantity ?? $event->total_votes_sum ?? 0, 0, ',', '.') }}</span>
+                                            <span class="text-[10px] text-slate-500">Suara Sah</span>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="flex items-center gap-2 font-semibold text-slate-700">
-                                    <div class="w-7 h-7 rounded-full bg-emerald-100/80 text-emerald-700 flex items-center justify-center text-xs">
-                                        <i class="fa-solid fa-box-archive"></i>
-                                    </div>
-                                    <span>{{ number_format($event->votes_sum_quantity ?? $event->total_votes_sum, 0, ',', '.') }} Suara Masuk</span>
+                                <!-- Action Buttons -->
+                                <div class="flex items-center gap-2.5">
+                                    <a href="{{ route('event.show', $event->slug) }}" class="btn-gold flex-grow py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-check-to-slot"></i>
+                                        <span>Vote Sekarang</span>
+                                    </a>
+                                    <a
+                                        href="{{ route('event.results', $event->slug) }}"
+                                        title="Lihat Klasemen Real-Time"
+                                        class="btn-soft w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 text-slate-700 hover:text-gold-700"
+                                    >
+                                        <i class="fa-solid fa-chart-simple text-sm"></i>
+                                    </a>
                                 </div>
-                            </div>
-
-                            <!-- Vote Actions -->
-                            <div class="flex items-center gap-2.5 pt-1">
-                                <a href="{{ route('event.show', $event->slug) }}" class="flex-grow py-3 px-5 rounded-2xl text-center transition-all duration-200 hover:opacity-95 active:scale-[0.99] shadow-md flex items-center justify-center cursor-pointer" style="background: linear-gradient(135deg, #c2781a 0%, #9e5d10 100%); color: #ffffff !important;">
-                                    <span style="color: #ffffff !important; font-weight: 700; font-size: 0.875rem;">Vote Sekarang</span>
-                                </a>
-                                <a href="{{ route('event.results', $event->slug) }}" title="Lihat Hasil Realtime" class="rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all flex items-center justify-center flex-shrink-0" style="height: 46px; width: 46px;">
-                                    <i class="fa-solid fa-chart-simple text-sm"></i>
-                                </a>
                             </div>
                         </div>
                     </div>
@@ -281,91 +262,196 @@
         @endif
     </section>
 
-    <!-- ==================== BERITA & INFORMASI TERKINI SECTION ==================== -->
-    <section class="space-y-6 max-w-7xl mx-auto pt-4 border-t border-slate-100">
-        <!-- Header bar -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div>
-                <div class="flex items-center space-x-2">
-                    <span class="inline-flex w-2.5 h-2.5 rounded-full animate-pulse" style="background: #ba7c21;"></span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Berita & Informasi Terkini</h2>
+    <!-- ==================== SIMPLE CIRCULAR VOTING FLOW ==================== -->
+    <section id="voting-flow" class="py-4 space-y-12" data-reveal>
+        <!-- Minimal Section Heading -->
+        <div class="text-center space-y-2.5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-50 border border-gold-200/80 text-[11px] font-extrabold uppercase tracking-widest text-gold-800">
+                <i class="fa-solid fa-route text-gold-600 text-[10px]"></i>
+                <span>Alur Voting</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+                4 Langkah Mudah <span class="text-gradient-gold">Memberikan Suara</span>
+            </h2>
+        </div>
+
+        <!-- Circular Nodes + Connecting Arrows -->
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center md:items-start justify-between gap-2 md:gap-1 px-2">
+
+            <!-- STEP 01 -->
+            <div class="flex flex-col items-center text-center group w-40 sm:w-44 flex-shrink-0" data-reveal data-reveal-delay="0">
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-2 border-gold-200/80 shadow-[0_12px_28px_-8px_rgba(184,121,30,0.18)] flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-gold-400">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-gold-500 to-gold-700 text-white flex items-center justify-center text-xl sm:text-2xl shadow-md transition-transform duration-300 group-hover:scale-105">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <span class="absolute -top-0.5 -right-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-900 text-gold-300 border-2 border-white text-[11px] font-extrabold font-mono flex items-center justify-center shadow-sm">
+                        01
+                    </span>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">Kabar terbaru seputar penyelenggaraan event voting digital, edukasi, dan pengumuman resmi.</p>
+                <h3 class="mt-4 text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-gold-700 transition-colors">
+                    Pilih Event
+                </h3>
             </div>
-            <div class="flex items-center space-x-3 text-xs text-slate-500 font-medium">
-                <a href="{{ route('news.index') }}" class="font-bold transition-all flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200/60 shadow-2xs" style="color: #9b5f1a;">
-                    <span>Lihat Semua Berita</span>
-                    <i class="fa-solid fa-arrow-right text-xs"></i>
-                </a>
+
+            <!-- ARROW 01 -> 02 -->
+            <div class="flex items-center justify-center md:flex-grow md:h-28 py-1 md:py-0 select-none" aria-hidden="true">
+                <svg class="hidden md:block w-full min-w-[44px] max-w-[120px] h-7 text-gold-500 overflow-visible" viewBox="0 0 100 28" fill="none">
+                    <line x1="4" y1="14" x2="86" y2="14" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" class="opacity-55" />
+                    <path d="M80 7.5L90 14L80 20.5" stroke="#b8791e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-x" />
+                </svg>
+                <svg class="block md:hidden w-7 h-10 text-gold-500 overflow-visible" viewBox="0 0 28 40" fill="none">
+                    <line x1="14" y1="2" x2="14" y2="30" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" class="opacity-55" />
+                    <path d="M8 25L14 33L20 25" stroke="#b8791e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-y" />
+                </svg>
             </div>
+
+            <!-- STEP 02 -->
+            <div class="flex flex-col items-center text-center group w-40 sm:w-44 flex-shrink-0" data-reveal data-reveal-delay="80">
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-2 border-sapphire-200/80 shadow-[0_12px_28px_-8px_rgba(37,84,235,0.15)] flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-sapphire-400">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-sapphire-600 to-sapphire-800 text-white flex items-center justify-center text-xl sm:text-2xl shadow-md transition-transform duration-300 group-hover:scale-105">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <span class="absolute -top-0.5 -right-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-900 text-white border-2 border-white text-[11px] font-extrabold font-mono flex items-center justify-center shadow-sm">
+                        02
+                    </span>
+                </div>
+                <h3 class="mt-4 text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-sapphire-700 transition-colors">
+                    Pilih Kandidat
+                </h3>
+            </div>
+
+            <!-- ARROW 02 -> 03 -->
+            <div class="flex items-center justify-center md:flex-grow md:h-28 py-1 md:py-0 select-none" aria-hidden="true">
+                <svg class="hidden md:block w-full min-w-[44px] max-w-[120px] h-7 text-gold-500 overflow-visible" viewBox="0 0 100 28" fill="none">
+                    <line x1="4" y1="14" x2="86" y2="14" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" class="opacity-55" />
+                    <path d="M80 7.5L90 14L80 20.5" stroke="#b8791e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-x" />
+                </svg>
+                <svg class="block md:hidden w-7 h-10 text-gold-500 overflow-visible" viewBox="0 0 28 40" fill="none">
+                    <line x1="14" y1="2" x2="14" y2="30" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" class="opacity-55" />
+                    <path d="M8 25L14 33L20 25" stroke="#b8791e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-y" />
+                </svg>
+            </div>
+
+            <!-- STEP 03 -->
+            <div class="flex flex-col items-center text-center group w-40 sm:w-44 flex-shrink-0" data-reveal data-reveal-delay="160">
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-2 border-slate-200/90 shadow-[0_12px_28px_-8px_rgba(15,23,42,0.14)] flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-gold-400">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-slate-800 to-slate-950 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md transition-transform duration-300 group-hover:scale-105">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <span class="absolute -top-0.5 -right-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-900 text-gold-300 border-2 border-white text-[11px] font-extrabold font-mono flex items-center justify-center shadow-sm">
+                        03
+                    </span>
+                </div>
+                <h3 class="mt-4 text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-gold-700 transition-colors">
+                    Verifikasi Suara
+                </h3>
+            </div>
+
+            <!-- ARROW 03 -> 04 -->
+            <div class="flex items-center justify-center md:flex-grow md:h-28 py-1 md:py-0 select-none" aria-hidden="true">
+                <svg class="hidden md:block w-full min-w-[44px] max-w-[120px] h-7 text-emerald-500 overflow-visible" viewBox="0 0 100 28" fill="none">
+                    <line x1="4" y1="14" x2="86" y2="14" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" class="opacity-55" />
+                    <path d="M80 7.5L90 14L80 20.5" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-x" />
+                </svg>
+                <svg class="block md:hidden w-7 h-10 text-emerald-500 overflow-visible" viewBox="0 0 28 40" fill="none">
+                    <line x1="14" y1="2" x2="14" y2="30" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" class="opacity-55" />
+                    <path d="M8 25L14 33L20 25" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-y" />
+                </svg>
+            </div>
+
+            <!-- STEP 04 -->
+            <div class="flex flex-col items-center text-center group w-40 sm:w-44 flex-shrink-0" data-reveal data-reveal-delay="240">
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-2 border-emerald-200/90 shadow-[0_12px_28px_-8px_rgba(5,150,105,0.18)] flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-emerald-400">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center text-xl sm:text-2xl shadow-md transition-transform duration-300 group-hover:scale-105">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <span class="absolute -top-0.5 -right-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-600 text-white border-2 border-white text-[11px] font-extrabold font-mono flex items-center justify-center shadow-sm">
+                        04
+                    </span>
+                </div>
+                <h3 class="mt-4 text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                    Suara Tercatat
+                </h3>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ==================== LATEST NEWS & ARTICLES ==================== -->
+    <section class="space-y-8" data-reveal>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200/70">
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-gold-700">
+                    <i class="fa-regular fa-newspaper"></i>
+                    <span>Publikasi & Edukasi</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">Berita & Informasi Terkini</h2>
+                <p class="text-sm text-slate-500">Liputan kegiatan pemilihan, pengumuman resmi, dan panduan pemungutan suara digital.</p>
+            </div>
+
+            <a href="{{ route('news.index') }}" class="btn-soft inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold self-start sm:self-auto">
+                <span>Semua Artikel</span>
+                <i class="fa-solid fa-arrow-right text-[11px] text-gold-600"></i>
+            </a>
         </div>
 
         @if(isset($latestArticles) && $latestArticles->isNotEmpty())
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($latestArticles as $article)
-                    <article class="rounded-3xl overflow-hidden border border-slate-200/80 bg-white transition-all duration-300 flex flex-col group hover:-translate-y-1.5 hover:shadow-xl shadow-sm">
-                        <!-- Thumbnail Image -->
-                        <a href="{{ route('news.show', $article->slug) }}" class="h-52 w-full relative overflow-hidden bg-slate-100 flex-shrink-0 block">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                @foreach($latestArticles as $idx => $article)
+                    <article class="surface-card surface-card-hover rounded-3xl overflow-hidden flex flex-col group" data-reveal data-reveal-delay="{{ ($idx % 3) * 80 }}">
+                        <a href="{{ route('news.show', $article->slug) }}" class="relative h-52 w-full bg-slate-100 overflow-hidden block flex-shrink-0">
                             @if($article->image)
-                                <img src="{{ asset($article->image) }}" alt="{{ $article->title }}" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out">
+                                <img
+                                    src="{{ asset($article->image) }}"
+                                    alt="{{ $article->title }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                                >
                             @else
-                                <div class="w-full h-full bg-gradient-to-br from-amber-50 via-slate-50 to-amber-100/40 flex items-center justify-center relative">
-                                    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#ba7c21_1px,transparent_1px)] [background-size:16px_16px]"></div>
-                                    <i class="fa-solid fa-newspaper text-4xl text-[#ba7c21]/30"></i>
+                                <div class="w-full h-full bg-gradient-to-br from-gold-50 via-white to-sapphire-50 flex items-center justify-center">
+                                    <i class="fa-regular fa-newspaper text-4xl text-gold-400"></i>
                                 </div>
                             @endif
+                            <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/60 to-transparent pointer-events-none"></div>
 
-                            <!-- Gradient Bottom Overlay -->
-                            <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
-
-                            <!-- Category Badge -->
                             <div class="absolute top-3.5 left-3.5">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/95 backdrop-blur-md shadow-md border border-slate-200/60" style="color: #9b5f1a;">
-                                    <i class="fa-solid fa-tag text-[9px] mr-1.5 opacity-70"></i>
+                                <span class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/95 text-gold-800 shadow-sm">
                                     {{ $article->category }}
                                 </span>
                             </div>
 
-                            <!-- Date Badge -->
-                            <div class="absolute bottom-3 left-3.5">
-                                <span class="inline-flex items-center text-[11px] font-bold text-white drop-shadow-md">
-                                    <i class="fa-regular fa-calendar text-amber-300 mr-1.5 text-xs"></i>
+                            <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-semibold text-white">
+                                <span>
+                                    <i class="fa-regular fa-calendar mr-1 text-gold-300"></i>
                                     {{ $article->published_at ? $article->published_at->format('d M Y') : $article->created_at->format('d M Y') }}
                                 </span>
-                            </div>
-
-                            <!-- Read Time Badge -->
-                            <div class="absolute bottom-3 right-3.5">
-                                <span class="inline-flex items-center text-[11px] font-semibold text-white/90 drop-shadow-md">
-                                    <i class="fa-regular fa-clock mr-1 text-[10px]"></i>
-                                    3 min baca
+                                <span>
+                                    <i class="fa-regular fa-eye mr-1 opacity-80"></i>
+                                    {{ number_format($article->views_count) }}
                                 </span>
                             </div>
                         </a>
 
-                        <!-- Content Info -->
                         <div class="p-6 flex-grow flex flex-col justify-between space-y-4">
-                            <div class="space-y-2.5">
-                                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 line-clamp-2 group-hover:text-[#ba7c21] transition-colors leading-snug">
-                                    <a href="{{ route('news.show', $article->slug) }}">
-                                        {{ $article->title }}
-                                    </a>
+                            <div class="space-y-2">
+                                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 line-clamp-2 leading-snug group-hover:text-gold-700 transition-colors">
+                                    <a href="{{ route('news.show', $article->slug) }}">{{ $article->title }}</a>
                                 </h3>
                                 <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">
                                     {{ $article->excerpt }}
                                 </p>
                             </div>
 
-                            <!-- Author & Read Action -->
-                            <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                                <div class="flex items-center gap-2 font-semibold text-slate-700">
-                                    <div class="w-6 h-6 rounded-full bg-amber-100 text-[#ba7c21] flex items-center justify-center text-[10px]">
-                                        <i class="fa-solid fa-pen-nib"></i>
-                                    </div>
-                                    <span class="truncate max-w-[120px]">{{ $article->author_name }}</span>
+                            <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2 text-slate-600 font-semibold min-w-0">
+                                    <span class="w-6 h-6 rounded-full bg-gold-100 text-gold-800 flex items-center justify-center text-[10px] font-extrabold flex-shrink-0">
+                                        {{ strtoupper(substr($article->author_name, 0, 1)) }}
+                                    </span>
+                                    <span class="truncate">{{ $article->author_name }}</span>
                                 </div>
-                                <a href="{{ route('news.show', $article->slug) }}" class="font-extrabold flex items-center gap-1.5 transition-transform group-hover:translate-x-0.5" style="color: #ba7c21;">
-                                    <span>Baca Berita</span>
+                                <a href="{{ route('news.show', $article->slug) }}" class="font-bold text-gold-700 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1 flex-shrink-0">
+                                    <span>Baca</span>
                                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                                 </a>
                             </div>
@@ -374,19 +460,52 @@
                 @endforeach
             </div>
         @else
-            <!-- Elegant Empty State -->
-            <div class="rounded-3xl p-10 text-center border-2 border-dashed border-amber-200/80 bg-gradient-to-b from-amber-50/40 via-white to-amber-50/20 space-y-4 max-w-lg mx-auto shadow-sm">
-                <div class="w-14 h-14 bg-gradient-to-tr from-amber-100 to-amber-50 rounded-2xl flex items-center justify-center mx-auto text-[#ba7c21] shadow-inner border border-amber-200/60">
-                    <i class="fa-solid fa-newspaper text-2xl"></i>
+            <div class="surface-card rounded-3xl p-10 text-center max-w-lg mx-auto space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center mx-auto text-xl">
+                    <i class="fa-regular fa-newspaper"></i>
                 </div>
-                <div class="space-y-1">
-                    <h4 class="text-base font-extrabold text-slate-900">Belum Ada Berita Terbaru</h4>
-                    <p class="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
-                        Informasi dan artikel terkini seputar panduan, pengumuman hasil, dan liputan kompetisi akan segera hadir di sini.
-                    </p>
-                </div>
+                <h4 class="text-base font-extrabold text-slate-900">Belum Ada Publikasi Berita</h4>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Artikel edukasi, panduan pemilih, serta liputan event terbaru akan segera dipublikasikan di halaman ini.
+                </p>
             </div>
         @endif
+    </section>
+
+    <!-- ==================== ORGANIZER CTA BANNER ==================== -->
+    <section data-reveal>
+        <div class="surface-card rounded-[2rem] p-8 sm:p-12 bg-gradient-to-r from-gold-50/90 via-white to-sapphire-50/60 border-gold-200/70 relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative z-10">
+                <div class="space-y-3 max-w-2xl">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white text-gold-800 border border-gold-200 shadow-2xs">
+                        <i class="fa-solid fa-handshake text-gold-600"></i>
+                        <span>Solusi Penyelenggara Event</span>
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+                        Ingin Menyelenggarakan Pemilihan atau Kompetisi Voting?
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Konsultasikan kebutuhan pemilihan ketua organisasi, ajang penghargaan, festival musik/marching band, atau pemilihan internal instansi Anda bersama tim teknis kami.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 flex-shrink-0">
+                    <a
+                        href="https://wa.me/{{ config('company.whatsapp') }}?text=Halo%20Tim%20eVoters.id,%20saya%20ingin%20berkonsultasi%20untuk%20penyelenggaraan%20event%20voting."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-gold px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center gap-2"
+                    >
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Konsultasi via WhatsApp</span>
+                    </a>
+                    <a href="{{ route('contact') }}" class="btn-soft px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+                        <span>Informasi Kontak</span>
+                        <i class="fa-solid fa-arrow-right text-xs text-slate-400"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
     </section>
 
 </div>

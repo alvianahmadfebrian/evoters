@@ -10,6 +10,7 @@ class Candidate extends Model
 {
     protected $fillable = [
         'event_id',
+        'category_id',
         'name',
         'candidate_number',
         'photo',
@@ -22,6 +23,14 @@ class Candidate extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    /**
+     * Get the category that owns the candidate.
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(EventCategory::class, 'category_id');
     }
 
     /**

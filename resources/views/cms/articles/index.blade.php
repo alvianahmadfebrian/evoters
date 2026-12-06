@@ -1,138 +1,122 @@
 @extends('layouts.cms')
 
-@section('title', 'Daftar Berita & Artikel - eVoters')
-@section('page_title', 'Kelola Berita & Artikel')
+@section('title', 'Kelola Berita & Artikel — eVoters CMS')
+@section('page_title', 'Manajemen Berita & Artikel')
 
 @section('content')
-<div class="space-y-6 animate-fade-in">
-    <!-- Header Controls -->
+<div class="space-y-6">
+    <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h3 class="text-lg font-bold text-white">Kelola Berita & Informasi</h3>
-            <p class="text-xs text-gray-400">Tulis, edit, dan publikasikan artikel berita terbaru untuk pengunjung dan pemilih.</p>
+            <h2 class="text-lg font-extrabold text-slate-950">Publikasi Berita & Edukasi</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola artikel berita, liputan kegiatan, dan panduan informasi untuk pemilih.</p>
         </div>
-        <a href="{{ route('cms.articles.create') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-lg shadow-indigo-600/20 flex items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-plus mr-1.5"></i> Tulis Berita Baru
+        <a href="{{ route('cms.articles.create') }}" class="btn-gold px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2 self-start sm:self-auto">
+            <i class="fa-solid fa-pen-nib"></i>
+            <span>Tulis Artikel Baru</span>
         </a>
     </div>
 
-    <!-- Filter & Search Bar -->
-    <div class="glass-card p-4 rounded-2xl border border-white/5 flex flex-col md:flex-row gap-3 items-center justify-between">
-        <form action="{{ route('cms.articles.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3 w-full md:w-auto flex-grow">
-            <div class="relative flex-grow max-w-md">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
-                <input 
-                    type="text" 
-                    name="search" 
-                    value="{{ request('search') }}" 
-                    placeholder="Cari judul berita..." 
-                    class="glass-input w-full pl-9 pr-4 py-2 rounded-xl text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+    <!-- Filter Bar -->
+    <div class="surface-card p-4 rounded-2xl">
+        <form action="{{ route('cms.articles.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div class="relative flex-grow">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Cari berdasarkan judul artikel..."
+                    class="input-modern w-full pl-9 pr-4 py-2.5 rounded-xl text-xs font-medium"
                 >
             </div>
 
-            <select name="status" class="glass-input px-3 py-2 rounded-xl text-xs text-gray-300 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-[#0d1424]">
+            <select name="status" class="input-modern px-3.5 py-2.5 rounded-xl text-xs font-semibold">
                 <option value="">Semua Status</option>
-                <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Dipublikasikan</option>
+                <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Terbit (Published)</option>
                 <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
             </select>
 
-            <button type="submit" class="bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-semibold px-4 py-2 rounded-xl border border-white/10 transition-colors">
-                Filter
+            <button type="submit" class="btn-navy px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+                Terapkan Filter
             </button>
 
             @if(request('search') || request('status') || request('category'))
-                <a href="{{ route('cms.articles.index') }}" class="text-xs text-gray-400 hover:text-white flex items-center justify-center px-3 py-2">
+                <a href="{{ route('cms.articles.index') }}" class="btn-soft px-3.5 py-2.5 rounded-xl text-xs font-bold text-center">
                     Reset
                 </a>
             @endif
         </form>
     </div>
 
-    <!-- Table Card Container -->
-    <div class="glass-card rounded-2xl border border-white/5 overflow-hidden shadow-2xl">
+    <!-- Articles Table -->
+    <div class="surface-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="text-xs text-gray-400 uppercase bg-white/5 border-b border-white/5 font-semibold">
+                <thead class="text-[11px] text-slate-400 uppercase tracking-wider bg-slate-50/90 border-b border-slate-100 font-extrabold">
                     <tr>
-                        <th class="px-6 py-4">Berita</th>
-                        <th class="px-6 py-4">Kategori</th>
+                        <th class="px-6 py-4">Artikel</th>
+                        <th class="px-6 py-4">Topik</th>
                         <th class="px-6 py-4">Penulis</th>
                         <th class="px-6 py-4">Status</th>
-                        <th class="px-6 py-4 text-center">Dilihat</th>
-                        <th class="px-6 py-4">Tanggal Rilis</th>
-                        <th class="px-6 py-4 text-right">Aksi</th>
+                        <th class="px-6 py-4 text-center">Dibaca</th>
+                        <th class="px-6 py-4">Tanggal</th>
+                        <th class="px-6 py-4 text-right">Tindakan</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-white/5 text-gray-300">
+                <tbody class="divide-y divide-slate-100">
                     @forelse($articles as $article)
-                        <tr class="hover:bg-white/[0.02] transition-colors">
-                            <!-- Title & Image preview -->
+                        <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-12 h-12 rounded-lg bg-slate-800 flex-shrink-0 overflow-hidden border border-white/10 flex items-center justify-center">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200/80 overflow-hidden flex-shrink-0 flex items-center justify-center">
                                         @if($article->image)
                                             <img src="{{ asset($article->image) }}" alt="{{ $article->title }}" class="w-full h-full object-cover">
                                         @else
-                                            <i class="fa-solid fa-newspaper text-gray-500"></i>
+                                            <i class="fa-regular fa-newspaper text-slate-400"></i>
                                         @endif
                                     </div>
-                                    <div class="max-w-md">
-                                        <a href="{{ route('news.show', $article->slug) }}" target="_blank" class="font-bold text-white hover:text-indigo-400 transition-colors block text-sm line-clamp-1">
+                                    <div class="max-w-md min-w-0">
+                                        <a href="{{ route('news.show', $article->slug) }}" target="_blank" class="font-extrabold text-slate-900 hover:text-gold-700 transition-colors block text-sm truncate">
                                             {{ $article->title }}
                                         </a>
-                                        <p class="text-[11px] text-gray-400 line-clamp-1 mt-0.5">{{ $article->excerpt }}</p>
+                                        <p class="text-[11px] text-slate-500 truncate mt-0.5">{{ $article->excerpt }}</p>
                                     </div>
                                 </div>
                             </td>
-
-                            <!-- Category -->
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-gold-50 text-gold-800 border border-gold-200">
                                     {{ $article->category }}
                                 </span>
                             </td>
-
-                            <!-- Author -->
-                            <td class="px-6 py-4 text-xs text-gray-300">
+                            <td class="px-6 py-4 text-xs font-semibold text-slate-700">
                                 {{ $article->author_name }}
                             </td>
-
-                            <!-- Status -->
                             <td class="px-6 py-4">
                                 @if($article->status === 'published')
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                                        <i class="fa-solid fa-circle-check mr-1 text-[8px]"></i> Terbit
-                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">TERBIT</span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold bg-gray-500/10 text-gray-400 border border-gray-500/20">
-                                        <i class="fa-solid fa-file-pen mr-1 text-[8px]"></i> Draft
-                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">DRAFT</span>
                                 @endif
                             </td>
-
-                            <!-- Views -->
-                            <td class="px-6 py-4 text-center text-xs text-gray-400 font-mono">
-                                {{ number_format($article->views_count) }}
+                            <td class="px-6 py-4 text-center text-xs font-mono font-bold text-slate-700">
+                                {{ number_format($article->views_count, 0, ',', '.') }}
                             </td>
-
-                            <!-- Date -->
-                            <td class="px-6 py-4 text-xs text-gray-400">
+                            <td class="px-6 py-4 text-xs text-slate-500 whitespace-nowrap">
                                 {{ $article->published_at ? $article->published_at->format('d M Y') : $article->created_at->format('d M Y') }}
                             </td>
-
-                            <!-- Actions -->
                             <td class="px-6 py-4 text-right">
-                                <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('news.show', $article->slug) }}" target="_blank" title="Lihat di Web" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('news.show', $article->slug) }}" target="_blank" title="Lihat Artikel" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
                                         <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                                     </a>
-                                    <a href="{{ route('cms.articles.edit', $article->id) }}" title="Edit Berita" class="p-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 transition-colors">
+                                    <a href="{{ route('cms.articles.edit', $article->id) }}" title="Edit Artikel" class="w-8 h-8 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-800 flex items-center justify-center transition-colors">
                                         <i class="fa-solid fa-pen-to-square text-xs"></i>
                                     </a>
-                                    <form action="{{ route('cms.articles.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus berita ini?');" class="inline">
+                                    <form action="{{ route('cms.articles.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Hapus artikel berita ini?');" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" title="Hapus Berita" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors cursor-pointer">
+                                        <button type="submit" title="Hapus Artikel" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors cursor-pointer">
                                             <i class="fa-solid fa-trash-can text-xs"></i>
                                         </button>
                                     </form>
@@ -141,13 +125,10 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-12 text-center text-gray-400">
-                                <i class="fa-regular fa-newspaper text-3xl mb-2 text-gray-600 block"></i>
-                                <p class="text-sm font-semibold text-gray-300">Belum ada berita yang tersedia</p>
-                                <p class="text-xs text-gray-500 mt-0.5">Mulai publikasikan berita atau informasi terkini untuk platform voting Anda.</p>
-                                <a href="{{ route('cms.articles.create') }}" class="mt-4 inline-flex items-center text-xs font-semibold px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
-                                    <i class="fa-solid fa-plus mr-1.5"></i> Tulis Berita Pertama
-                                </a>
+                            <td colspan="7" class="px-6 py-14 text-center space-y-2">
+                                <i class="fa-regular fa-newspaper text-3xl text-slate-300 block"></i>
+                                <p class="text-sm font-bold text-slate-800">Belum Ada Artikel Berita</p>
+                                <a href="{{ route('cms.articles.create') }}" class="inline-block text-xs font-bold text-gold-700 hover:underline">Tulis artikel pertama &rarr;</a>
                             </td>
                         </tr>
                     @endforelse
@@ -156,7 +137,7 @@
         </div>
 
         @if($articles->hasPages())
-            <div class="px-6 py-4 border-t border-white/5">
+            <div class="px-6 py-4 border-t border-slate-100">
                 {{ $articles->links() }}
             </div>
         @endif

@@ -1,590 +1,950 @@
 @extends('layouts.app')
 
-@section('title', 'Hasil Voting: ' . $event->title . ' - eVoters')
+@section('title', (isset($selectedCategory) && $selectedCategory ? 'Hasil ' . $selectedCategory->name . ' — ' : 'Hasil & Klasemen: ') . $event->title . ' — eVoters.id')
 
 @section('content')
-<div class="space-y-8 animate-fade-in pb-12">
-    <!-- Breadcrumb & Top Controls -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center space-x-2 text-xs text-slate-500">
-            <a href="{{ route('home') }}" class="hover:text-[#ba7c21] transition-colors">Beranda</a>
-            <span>&rarr;</span>
-            <a href="{{ route('event.show', $event->slug) }}" class="hover:text-[#ba7c21] transition-colors line-clamp-1 max-w-[200px]">{{ $event->title }}</a>
-            <span>&rarr;</span>
-            <span class="font-bold text-[#ba7c21]">Hasil Voting</span>
-        </div>
+@php
+    $chartPalette = ['#162750', '#ce922c', '#10b981', '#2554eb', '#6366f1', '#f59e0b', '#ec4899', '#14b8a6'];
+@endphp
 
-        <div class="flex items-center space-x-2.5">
-            <!-- Auto-refresh Toggle -->
-            <button id="auto-refresh-btn" onclick="toggleAutoRefresh()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 shadow-sm flex items-center space-x-2 hover:bg-slate-50 transition-all cursor-pointer">
-                <span id="refresh-dot" class="w-2 h-2 rounded-full animate-ping inline-block" style="background: #ba7c21;"></span>
+<div class="space-y-8 pb-14">
+
+    <!-- Top Bar: Breadcrumb & Live Controls -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <nav class="flex items-center gap-2 text-xs text-slate-500 font-medium flex-wrap">
+            <a href="{{ route('home') }}" class="hover:text-gold-700 transition-colors">Beranda</a>
+            <i class="fa-solid fa-chevron-right text-[9px] text-slate-300"></i>
+            <a href="{{ route('event.show', $event->slug) }}" class="hover:text-gold-700 transition-colors truncate max-w-[160px] sm:max-w-xs">{{ $event->title }}</a>
+            <i class="fa-solid fa-chevron-right text-[9px] text-slate-300"></i>
+            @if(isset($selectedCategory) && $selectedCategory)
+                <a href="{{ route('event.results', $event->slug) }}" class="hover:text-gold-700 transition-colors">Hasil &amp; Klasemen</a>
+                <i class="fa-solid fa-chevron-right text-[9px] text-slate-300"></i>
+                <span class="font-bold text-gold-700">{{ $selectedCategory->name }}</span>
+            @else
+                <span class="font-bold text-gold-700">Hasil &amp; Klasemen</span>
+            @endif
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <button
+                id="auto-refresh-btn"
+                type="button"
+                onclick="toggleAutoRefresh()"
+                class="btn-soft px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+            >
+                <span id="refresh-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                 <span id="refresh-label">Live Sync: 15s</span>
             </button>
 
-            <!-- Manual Refresh -->
-            <button onclick="window.location.reload()" title="Muat Ulang Data" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#ba7c21] shadow-sm flex items-center justify-center transition-all cursor-pointer">
+            <button
+                type="button"
+                onclick="window.location.reload()"
+                title="Muat Ulang Sekarang"
+                class="btn-soft w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+            >
                 <i class="fa-solid fa-rotate-right text-xs"></i>
             </button>
 
-            <!-- Share Button -->
-            <button onclick="copyShareLink()" title="Bagikan Hasil" class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm flex items-center space-x-1.5 transition-all cursor-pointer hover:opacity-90" style="background: linear-gradient(135deg, #ba7c21, #9b5f1a);">
+            <button
+                type="button"
+                onclick="copyShareLink()"
+                class="btn-gold px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
                 <i class="fa-solid fa-share-nodes text-xs"></i>
                 <span>Bagikan</span>
             </button>
         </div>
     </div>
 
-    <!-- Error/Notice Block (If results are restricted) -->
     @if(isset($error))
-        <div class="rounded-3xl p-8 md:p-12 text-center border border-slate-200 bg-white space-y-6 max-w-2xl mx-auto shadow-sm relative overflow-hidden">
-            <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto text-2xl" style="background: #fcf5e2; color: #ba7c21;">
+        <!-- Restricted Results State -->
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-10 sm:p-14 text-center max-w-xl mx-auto space-y-5 shadow-xs">
+            <div class="w-16 h-16 rounded-2xl bg-gold-50 border border-gold-200/80 text-gold-700 flex items-center justify-center mx-auto text-2xl">
                 <i class="fa-solid fa-lock"></i>
             </div>
             <div class="space-y-2">
-                <h2 class="text-xl font-bold text-slate-900">Hasil Voting Dikunci</h2>
-                <p class="text-sm text-slate-600 leading-relaxed font-medium">{{ $error }}</p>
+                <h2 class="text-2xl font-extrabold text-slate-950">Hasil Pemungutan Suara Dikunci</h2>
+                <p class="text-sm text-slate-600 leading-relaxed">{{ $error }}</p>
             </div>
-            <div class="pt-4 flex justify-center space-x-4">
-                <a href="{{ route('event.show', $event->slug) }}" class="text-white font-bold text-xs py-3 px-6 rounded-xl transition-all cursor-pointer shadow-md" style="background: linear-gradient(135deg, #ba7c21, #9b5f1a);">
-                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Kembali ke Ballot
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+                <a href="{{ route('event.show', $event->slug) }}" class="btn-gold py-3 px-6 rounded-xl text-xs font-bold inline-flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Kembali ke Kertas Suara</span>
                 </a>
-                <a href="{{ route('home') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs py-3 px-6 rounded-xl transition-all">
-                    Lihat Event Lain
+                <a href="{{ route('events.list') }}" class="btn-soft py-3 px-6 rounded-xl text-xs font-bold">
+                    Lihat Event Lainnya
                 </a>
             </div>
         </div>
     @else
-        <!-- Results Page Header Banner -->
-        <div class="relative overflow-hidden rounded-3xl p-6 md:p-10 border border-slate-200/80 bg-white shadow-sm">
-            <div class="absolute -right-16 -top-16 w-64 h-64 bg-[#ba7c21]/[0.06] rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-[#9b5f1a]/[0.05] rounded-full blur-3xl pointer-events-none"></div>
-            
-            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div class="space-y-3 max-w-2xl">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold shadow-sm" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                            <span class="w-2 h-2 rounded-full animate-pulse mr-1.5" style="background: #ba7c21;"></span>
-                            Live Real-Time Leaderboard
-                        </span>
-                        @if($event->price > 0)
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-white shadow-sm">
-                                <i class="fa-solid fa-coins text-[10px] mr-1.5 text-[#ba7c21]"></i> Paid Voting (Rp {{ number_format($event->price, 0, ',', '.') }}/suara)
-                            </span>
-                        @else
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
-                                <i class="fa-solid fa-shield-halved text-[10px] mr-1.5"></i> Voting Gratis & Terverifikasi
-                            </span>
-                        @endif
-                    </div>
-
-                    <h1 class="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                        {{ $event->title }}
-                    </h1>
-                    <p class="text-xs md:text-sm text-slate-600 line-clamp-2 leading-relaxed">
-                        {{ $event->description ?: 'Hasil perolehan suara resmi yang diperbarui secara langsung setiap kali ada dukungan suara baru masuk.' }}
-                    </p>
-                </div>
-
-                <!-- CTA Action -->
-                <div class="flex-shrink-0 flex flex-col sm:flex-row md:flex-col gap-2.5">
-                    @if($event->isOpen())
-                        <a href="{{ route('event.show', $event->slug) }}" class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl font-bold text-xs shadow-md hover:opacity-95 transition-all cursor-pointer text-center" style="background: linear-gradient(135deg, #c2781a 0%, #9e5d10 100%); color: #ffffff !important; text-decoration: none;">
-                            <i class="fa-solid fa-check-to-slot mr-2 text-sm" style="color: #ffffff !important;"></i>
-                            <span style="color: #ffffff !important; font-weight: 700;">Berikan Suara Sekarang</span>
-                        </a>
-                    @else
-                        <span class="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-slate-500 font-bold text-xs text-center">
-                            <i class="fa-solid fa-lock mr-2"></i> Voting Telah Berakhir
-                        </span>
-                    @endif
-                </div>
-            </div>
-        </div>
-
         @php
             $leader = $candidates->first();
-            $leaderVotes = $leader ? ($leader->votes_sum_quantity ?? 0) : 0;
+            $leaderVotes = $leader ? (int) ($leader->votes_sum_quantity ?? 0) : 0;
             $leaderPercent = $totalVotes > 0 ? round(($leaderVotes / $totalVotes) * 100, 1) : 0;
         @endphp
 
-        <!-- Key Stats Overview Row (4 KPI Cards) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            <!-- Total Suara -->
-            <div class="rounded-3xl p-5 md:p-6 border border-slate-200/80 shadow-sm bg-white relative overflow-hidden transition-all hover:shadow-md">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-[10px] md:text-xs font-bold uppercase tracking-wider text-slate-500">Total Suara Masuk</span>
-                    <div class="w-9 h-9 rounded-2xl flex items-center justify-center text-sm shadow-sm" style="background: #fcf5e2; color: #ba7c21;">
-                        <i class="fa-solid fa-box-archive"></i>
-                    </div>
-                </div>
-                <div class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight" style="color: #ba7c21;">
-                    {{ number_format($totalVotes) }}
-                </div>
-                <span class="text-[11px] text-slate-400 mt-1 block font-medium">Suara tervalidasi</span>
-            </div>
-
-            <!-- Total Partisipan / Transaksi -->
-            <div class="rounded-3xl p-5 md:p-6 border border-slate-200/80 shadow-sm bg-white relative overflow-hidden transition-all hover:shadow-md">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-[10px] md:text-xs font-bold uppercase tracking-wider text-slate-500">Total Partisipan</span>
-                    <div class="w-9 h-9 rounded-2xl flex items-center justify-center text-sm shadow-sm" style="background: #fcf5e2; color: #ba7c21;">
-                        <i class="fa-solid fa-users"></i>
-                    </div>
-                </div>
-                <div class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-                    {{ number_format($totalVoters) }}
-                </div>
-                <span class="text-[11px] text-slate-400 mt-1 block font-medium">Aktivitas vote terdaftar</span>
-            </div>
-
-            <!-- Pemimpin Suara / Rank 1 -->
-            <div class="rounded-3xl p-5 md:p-6 border border-amber-200 shadow-sm bg-gradient-to-br from-amber-50/40 via-white to-amber-50/20 relative overflow-hidden transition-all hover:shadow-md">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-[10px] md:text-xs font-bold uppercase tracking-wider text-[#9b5f1a] flex items-center">
-                        <i class="fa-solid fa-crown mr-1.5 text-[#ba7c21]"></i> Pemimpin Suara
+        <!-- Clean Event Title Header -->
+        <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-3xl">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Real-Time Leaderboard</span>
                     </span>
-                    <span class="text-[11px] font-black px-2 py-0.5 rounded-lg border shadow-sm" style="background: #fcf5e2; border-color: #f7e6bb; color: #9b5f1a;">
+                    @if(isset($selectedCategory) && $selectedCategory)
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-gold-50 text-gold-800 border border-gold-200/80">
+                            <i class="fa-solid fa-layer-group text-[10px] text-gold-600"></i>
+                            <span>Kategori: {{ $selectedCategory->name }}</span>
+                        </span>
+                    @endif
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
+                    {{ $event->title }}
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500">
+                    Data perolehan suara resmi yang diperbarui otomatis setiap transaksi suara terverifikasi.
+                </p>
+            </div>
+
+            <div class="flex-shrink-0">
+                @if($event->isOpen())
+                    <a href="{{ route('event.show', array_filter(['slug' => $event->slug, 'category' => ($selectedCategory ?? null)?->slug])) }}" class="btn-gold px-5 py-3 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+                        <i class="fa-solid fa-check-to-slot"></i>
+                        <span>Tambah Dukungan Suara</span>
+                    </a>
+                @else
+                    <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold">
+                        <i class="fa-solid fa-flag-checkered"></i>
+                        <span>Pemilihan Telah Selesai</span>
+                    </span>
+                @endif
+            </div>
+        </section>
+
+        <!-- Category Switcher Tabs -->
+        @if(isset($categories) && $categories->isNotEmpty())
+            <section class="bg-white border border-slate-200/90 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-700 flex-shrink-0">
+                    <i class="fa-solid fa-layer-group text-gold-600"></i>
+                    <span>Filter Kategori:</span>
+                </div>
+                <div class="flex items-center flex-wrap gap-1.5">
+                    <a
+                        href="{{ route('event.results', $event->slug) }}"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors {{ empty($selectedCategory) ? 'bg-[#162750] text-white' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700' }}"
+                    >
+                        Semua Kategori
+                    </a>
+                    @foreach($categories as $cat)
+                        <a
+                            href="{{ route('event.results.category', ['slug' => $event->slug, 'categorySlug' => $cat->slug]) }}"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 {{ isset($selectedCategory) && $selectedCategory && $selectedCategory->id === $cat->id ? 'bg-gold-600 text-white' : 'bg-slate-100 hover:bg-gold-50 hover:text-gold-800 text-slate-700' }}"
+                        >
+                            <span>{{ $cat->name }}</span>
+                            <span class="text-[10px] opacity-80 font-mono">({{ $cat->candidates_count }})</span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        <!-- Top Row: Hero Navy Leader Card + 3 KPI Cards -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Hero Leader Card -->
+            <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#1a2e5c] via-[#15254d] to-[#0f1c3b] text-white p-6 relative overflow-hidden flex flex-col justify-between min-h-[168px] shadow-sm">
+                <div class="absolute -right-10 -bottom-12 w-44 h-44 rounded-full bg-white/[0.06] pointer-events-none"></div>
+                <div class="absolute -right-2 -bottom-4 w-28 h-28 rounded-full bg-gold-400/[0.12] pointer-events-none"></div>
+
+                <div class="relative z-10 flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300">
+                        <i class="fa-solid fa-crown text-[11px]"></i>
+                        <span>Peringkat #1 Saat Ini</span>
+                    </span>
+                    <span id="kpi-leader-percent" class="px-2.5 py-0.5 rounded-full bg-white/15 text-white font-mono font-bold text-xs">
                         {{ $leaderPercent }}%
                     </span>
                 </div>
-                <div class="text-base md:text-lg font-black text-slate-900 truncate">
-                    {{ $leader ? $leader->name : '-' }}
-                </div>
-                <span class="text-[11px] text-slate-500 mt-1 block font-medium">
-                    {{ number_format($leaderVotes) }} suara terkumpul
-                </span>
-            </div>
 
-            <!-- Status Pemilihan -->
-            <div class="rounded-3xl p-5 md:p-6 border border-slate-200/80 shadow-sm bg-white relative overflow-hidden transition-all hover:shadow-md">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-[10px] md:text-xs font-bold uppercase tracking-wider text-slate-500">Status Voting</span>
-                    <div class="w-9 h-9 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center text-sm">
-                        <i class="fa-solid fa-clock"></i>
+                <div class="relative z-10 flex items-center gap-4 pt-3">
+                    @if($leader && $totalVotes > 0 && $leader->photo)
+                        <img src="{{ asset($leader->photo) }}" alt="{{ $leader->name }}" class="w-14 h-14 rounded-2xl object-cover object-top border-2 border-gold-400/70 flex-shrink-0">
+                    @else
+                        <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 text-gold-300 flex items-center justify-center text-xl flex-shrink-0">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                    @endif
+                    <div class="min-w-0">
+                        <h2 id="kpi-leader-name" class="text-lg sm:text-xl font-extrabold text-white truncate">
+                            {{ $leader && $totalVotes > 0 ? $leader->name : 'Belum ada suara' }}
+                        </h2>
+                        <p id="kpi-leader-votes" class="text-xs text-white/75 font-mono mt-0.5">
+                            {{ number_format($leaderVotes, 0, ',', '.') }} suara terkumpul
+                        </p>
                     </div>
                 </div>
-                <div class="text-base md:text-lg font-black text-slate-900">
-                    @if($event->status === 'active')
-                        <span class="flex items-center font-extrabold" style="color: #ba7c21;">
-                            <span class="w-2 h-2 rounded-full animate-ping mr-2" style="background: #ba7c21;"></span> Berlangsung
-                        </span>
-                    @elseif($event->status === 'closed')
-                        <span class="text-rose-600 font-extrabold">Selesai</span>
-                    @else
-                        <span class="text-slate-500 font-extrabold">Draft</span>
-                    @endif
-                </div>
-                <span class="text-[11px] text-slate-400 mt-1 block truncate font-medium">
-                    @if($event->end_time)
-                        Berakhir: {{ $event->end_time->format('d M Y H:i') }}
-                    @else
-                        Batas waktu fleksibel
-                    @endif
-                </span>
-            </div>
-        </div>
-
-        <!-- Candidate Podium / Leaderboard Showcase (Grid with Photos) -->
-        <div class="space-y-4 pt-2">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center">
-                        <i class="fa-solid fa-ranking-star mr-2 text-[#ba7c21]"></i> Klasemen & Perolehan Kandidat
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Daftar kandidat diurutkan berdasarkan perolehan suara terbanyak saat ini.</p>
-                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($candidates as $index => $candidate)
-                    @php
-                        $votes = $candidate->votes_sum_quantity ?? 0;
-                        $pct = $totalVotes > 0 ? round(($votes / $totalVotes) * 100, 1) : 0;
-                        $rank = $index + 1;
-                        $isWinner = $rank === 1 && $votes > 0;
-                    @endphp
+            <!-- 3 Compact Metric Cards -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
+                    <div class="space-y-1.5">
+                        <p class="text-xs font-medium text-slate-500">Total suara sah</p>
+                        <p id="kpi-total-votes" class="text-2xl font-extrabold text-[#162750] font-mono">
+                            {{ number_format($totalVotes, 0, ',', '.') }}
+                        </p>
+                    </div>
+                    <div class="space-y-2 pt-5">
+                        <div class="h-0.5 w-full rounded-full bg-[#162750]/80"></div>
+                        <p class="text-[11px] text-slate-400 font-medium">Akumulasi seluruh kandidat</p>
+                    </div>
+                </div>
 
-                    <div class="rounded-3xl overflow-hidden border border-slate-200/80 bg-white shadow-sm flex flex-col justify-between group hover:-translate-y-1 hover:shadow-xl transition-all duration-300 relative">
-                        
-                        <!-- Top Header with Photo & Badges -->
-                        <div class="relative h-60 w-full bg-slate-100 overflow-hidden flex-shrink-0">
-                            @if($candidate->photo)
-                                <img src="{{ asset($candidate->photo) }}" alt="{{ $candidate->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
+                    <div class="space-y-1.5">
+                        <p class="text-xs font-medium text-slate-500">Partisipasi pemilih</p>
+                        <p id="kpi-total-voters" class="text-2xl font-extrabold text-emerald-600 font-mono">
+                            {{ number_format($totalVoters, 0, ',', '.') }}
+                        </p>
+                    </div>
+                    <div class="space-y-2 pt-5">
+                        <div class="border-t-2 border-dashed border-emerald-500/60 w-full"></div>
+                        <p class="text-[11px] text-slate-400 font-medium">Transaksi suara tercatat</p>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
+                    <div class="space-y-1.5">
+                        <p class="text-xs font-medium text-slate-500">Status pemilihan</p>
+                        <p class="text-lg font-extrabold {{ $event->status === 'active' ? 'text-emerald-600' : 'text-slate-700' }}">
+                            @if($event->status === 'active')
+                                Berlangsung
+                            @elseif($event->status === 'closed')
+                                Telah Ditutup
                             @else
-                                <div class="w-full h-full bg-gradient-to-tr from-amber-50 to-slate-100 flex flex-col items-center justify-center text-slate-400">
-                                    <i class="fa-solid fa-user text-5xl mb-2 opacity-50 text-[#ba7c21]"></i>
-                                    <span class="text-[11px] text-slate-400 font-medium">Foto Belum Tersedia</span>
-                                </div>
+                                {{ ucfirst($event->status) }}
                             @endif
+                        </p>
+                    </div>
+                    <div class="space-y-2 pt-5">
+                        <div class="h-0.5 w-full rounded-full bg-gold-500/85"></div>
+                        <p class="text-[11px] text-slate-400 font-medium truncate">
+                            {{ $event->end_time ? 'Tutup: ' . $event->end_time->format('d M Y, H:i') : 'Waktu fleksibel' }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                            <!-- Rank Badge (Top Left) -->
-                            <div class="absolute top-3.5 left-3.5 flex items-center space-x-2 z-10">
-                                @if($rank === 1)
-                                    <div class="px-3 py-1.5 rounded-xl font-extrabold text-xs shadow-lg flex items-center space-x-1.5 border border-amber-300/40" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff !important;">
-                                        <i class="fa-solid fa-crown text-xs" style="color: #ffffff !important;"></i>
-                                        <span style="color: #ffffff !important; font-weight: 800; letter-spacing: 0.5px;">PERINGKAT #1</span>
-                                    </div>
-                                @elseif($rank === 2)
-                                    <div class="px-3 py-1.5 rounded-xl font-extrabold text-xs shadow-lg flex items-center space-x-1.5 border border-slate-400/30" style="background: linear-gradient(135deg, #64748b, #475569); color: #ffffff !important;">
-                                        <i class="fa-solid fa-medal text-xs" style="color: #ffffff !important;"></i>
-                                        <span style="color: #ffffff !important; font-weight: 800; letter-spacing: 0.5px;">PERINGKAT #2</span>
-                                    </div>
-                                @elseif($rank === 3)
-                                    <div class="px-3 py-1.5 rounded-xl font-extrabold text-xs shadow-lg flex items-center space-x-1.5 border border-amber-600/30" style="background: linear-gradient(135deg, #b45309, #78350f); color: #ffffff !important;">
-                                        <i class="fa-solid fa-award text-xs" style="color: #ffffff !important;"></i>
-                                        <span style="color: #ffffff !important; font-weight: 800; letter-spacing: 0.5px;">PERINGKAT #3</span>
-                                    </div>
+        <!-- Visual Charts Row: Bar Chart + Doughnut Chart -->
+        @if($candidates->isNotEmpty())
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Bar Chart (7 cols) -->
+                <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-2xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Grafik Perbandingan Kandidat</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Perbandingan jumlah suara sah antar kandidat.</p>
+                        </div>
+                        <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 text-[11px] font-semibold">
+                            <button type="button" id="btn-pub-bar-v" onclick="setPubBarOrientation('x')" class="px-2.5 py-1 rounded-md bg-white text-[#162750] shadow-2xs cursor-pointer transition">
+                                Batang
+                            </button>
+                            <button type="button" id="btn-pub-bar-h" onclick="setPubBarOrientation('y')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 cursor-pointer transition">
+                                Horizontal
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative h-64 w-full">
+                        <canvas id="resultsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Proportion Chart (5 cols) -->
+                <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-2xs flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Proporsi Suara (%)</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Persentase pangsa suara tiap kandidat.</p>
+                        </div>
+                        <span id="chart-total-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold font-mono">
+                            Total {{ number_format($totalVotes, 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <div class="relative h-52 w-full flex items-center justify-center">
+                        <canvas id="resultsDoughnutChart"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span id="doughnut-center-total" class="text-xl font-extrabold text-slate-900 font-mono">{{ number_format($totalVotes, 0, ',', '.') }}</span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Suara Sah</span>
+                        </div>
+                    </div>
+
+                    <div id="doughnut-legend" class="grid grid-cols-2 gap-x-3 gap-y-2 pt-2 border-t border-slate-100">
+                        @foreach($candidates->take(6) as $idx => $c)
+                            @php
+                                $cV = (int) ($c->votes_sum_quantity ?? 0);
+                                $cP = $totalVotes > 0 ? round(($cV / $totalVotes) * 100, 1) : 0;
+                                $dotColor = $chartPalette[$idx % count($chartPalette)];
+                            @endphp
+                            <div class="flex items-center justify-between gap-1.5 text-[11px] min-w-0">
+                                <span class="flex items-center gap-2 min-w-0">
+                                    @if($c->photo)
+                                        <img src="{{ asset($c->photo) }}" alt="{{ $c->name }}" loading="lazy" decoding="async" class="w-5 h-5 rounded-full object-cover flex-shrink-0 border-2" style="border-color: {{ $dotColor }}">
+                                    @else
+                                        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white flex-shrink-0" style="background-color: {{ $dotColor }}">
+                                            {{ sprintf('%02d', $c->candidate_number) }}
+                                        </span>
+                                    @endif
+                                    <span class="text-slate-700 font-semibold truncate">{{ $c->name }}</span>
+                                </span>
+                                <span class="font-mono font-bold text-slate-800 flex-shrink-0">{{ $cP }}%</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+            <!-- Daily Vote Trend Area Chart -->
+            <section class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-2xs space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Tren Suara Masuk Harian</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Perkembangan suara terverifikasi dari hari ke hari.</p>
+                    </div>
+                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 text-[11px] font-semibold">
+                        <button type="button" id="btn-pub-trend-7d" onclick="switchPubTrend('7d')" class="px-2.5 py-1 rounded-md bg-white text-[#162750] shadow-2xs cursor-pointer transition">
+                            7 Hari
+                        </button>
+                        <button type="button" id="btn-pub-trend-30d" onclick="switchPubTrend('30d')" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 cursor-pointer transition">
+                            30 Hari
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-52 w-full">
+                    <canvas id="resultsTrendChart"></canvas>
+                </div>
+            </section>
+        @endif
+
+        <!-- Category Leaders Summary (shown on "Semua Kategori" when event has categories) -->
+        @if(isset($categorySummaries) && $categorySummaries->isNotEmpty())
+            <section class="space-y-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-950 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-gold-600"></i>
+                        <span>Ringkasan Hasil per Kategori</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Klik salah satu kategori untuk melihat grafik dan klasemen khusus kategori tersebut.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach($categorySummaries as $summary)
+                        <a href="{{ route('event.results.category', ['slug' => $event->slug, 'categorySlug' => $summary['slug']]) }}" class="bg-white border border-slate-200/90 hover:border-gold-300 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xs transition-colors group">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-gold-700 block">Kategori</span>
+                                    <h3 class="text-base font-extrabold text-slate-950 group-hover:text-gold-700 transition-colors truncate mt-0.5">
+                                        {{ $summary['name'] }}
+                                    </h3>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold font-mono flex-shrink-0">
+                                    {{ number_format($summary['total_votes'], 0, ',', '.') }} suara
+                                </span>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 text-xs">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Memimpin (#1)</span>
+                                    <span class="font-bold text-slate-900 truncate block">{{ $summary['leader_name'] }}</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-md bg-gold-100 text-gold-800 font-mono font-bold text-[11px] flex-shrink-0">
+                                    {{ $summary['leader_percent'] }}%
+                                </span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        <!-- Candidate Standings Grid (Smart Centered!) -->
+        <section class="space-y-5 pt-2">
+            <div class="text-center max-w-xl mx-auto space-y-1">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-950">
+                    {{ isset($selectedCategory) && $selectedCategory ? 'Klasemen Kategori: ' . $selectedCategory->name : 'Klasemen Perolehan Kandidat' }}
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500">Diurutkan otomatis berdasarkan jumlah perolehan suara tertinggi.</p>
+            </div>
+
+            @if($candidates->isEmpty())
+                <div class="bg-white border border-slate-200/90 rounded-3xl p-12 text-center space-y-2">
+                    <i class="fa-solid fa-users-slash text-3xl text-slate-300 block"></i>
+                    <p class="text-sm font-extrabold text-slate-900">Belum Ada Kandidat di Kategori Ini</p>
+                    <p class="text-xs text-slate-500">Panitia belum menambahkan kandidat untuk kategori ini.</p>
+                </div>
+            @else
+                @php
+                    $candCount = $candidates->count();
+                    $gridClasses = $candCount === 1
+                        ? 'max-w-md mx-auto grid-cols-1'
+                        : ($candCount === 2 ? 'max-w-4xl mx-auto grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3');
+                @endphp
+
+                <div id="candidates-grid" class="grid {{ $gridClasses }} gap-7">
+                    @foreach($candidates as $index => $candidate)
+                        @php
+                            $votes = (int) ($candidate->votes_sum_quantity ?? 0);
+                            $pct = $totalVotes > 0 ? round(($votes / $totalVotes) * 100, 1) : 0;
+                            $rank = $index + 1;
+                            $barColor = $chartPalette[$index % count($chartPalette)];
+                        @endphp
+
+                        <div data-candidate-card="{{ $candidate->id }}" class="bg-white border border-slate-200/90 hover:border-gold-300 rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-lg transition-all duration-300 group {{ $rank === 1 && $votes > 0 ? 'ring-2 ring-gold-400/70' : '' }}">
+                            <!-- Photo -->
+                            <div class="relative aspect-[16/11] w-full bg-slate-100 overflow-hidden flex-shrink-0">
+                                @if($candidate->photo)
+                                    <img
+                                        src="{{ asset($candidate->photo) }}"
+                                        alt="{{ $candidate->name }}"
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                                    >
                                 @else
-                                    <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md text-white font-bold text-xs shadow-md border border-slate-700/50">
-                                        <span style="color: #ffffff !important; font-weight: 700;">POSISI #{{ $rank }}</span>
+                                    <div class="w-full h-full bg-gradient-to-tr from-slate-100 via-white to-gold-50 flex items-center justify-center">
+                                        <i class="fa-solid fa-user-tie text-5xl text-slate-300"></i>
                                     </div>
                                 @endif
-                            </div>
-                        </div>
 
-                        <!-- Card Body: Progress & Stats -->
-                        <div class="p-6 flex-grow flex flex-col justify-between space-y-4">
-                            <!-- Candidate Name & Number -->
-                            <div class="space-y-1">
-                                <span class="text-[11px] font-extrabold tracking-wider uppercase" style="color: #ba7c21;">
-                                    Kandidat No. {{ sprintf("%02d", $candidate->candidate_number) }}
-                                </span>
-                                <h3 class="text-lg font-extrabold text-slate-900 line-clamp-1 group-hover:text-[#ba7c21] transition-colors">
-                                    {{ $candidate->name }}
-                                </h3>
-                            </div>
-
-                            <!-- Votes & Percentage Highlight Box -->
-                            <div class="p-4 rounded-2xl space-y-2.5" style="background: #fcf5e2; border: 1px solid #f7e6bb;">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <span class="text-[10px] font-bold uppercase block text-slate-500">Perolehan Suara</span>
-                                        <div class="text-2xl font-black text-slate-900 flex items-baseline space-x-1">
-                                            <span>{{ number_format($votes) }}</span>
-                                            <span class="text-xs text-slate-500 font-semibold">Suara</span>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <span class="text-[10px] font-bold uppercase block text-slate-500">Persentase</span>
-                                        <div class="text-2xl font-black" style="color: #9b5f1a;">
-                                            {{ $pct }}%
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Progress Bar -->
-                                <div class="w-full bg-amber-200/50 rounded-full h-2.5 overflow-hidden">
-                                    <div class="h-full rounded-full transition-all duration-700 ease-out" style="width: {{ $pct }}%; background: linear-gradient(90deg, #ba7c21, #9b5f1a);"></div>
-                                </div>
-                            </div>
-
-                            <!-- Candidate Description / Vision snippet -->
-                            @if($candidate->description)
-                                <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                                    {{ Str::limit(strip_tags($candidate->description), 120) }}
-                                </p>
-                            @endif
-
-                            <!-- Card Action Button -->
-                            @if($event->isOpen())
-                                <a href="{{ route('event.show', $event->slug) }}" class="w-full py-3 px-4 rounded-2xl text-center transition-all duration-200 hover:opacity-95 active:scale-[0.99] shadow-md flex items-center justify-center space-x-2 cursor-pointer" style="background: linear-gradient(135deg, #c2781a 0%, #9e5d10 100%); color: #ffffff !important; text-decoration: none;">
-                                    <i class="fa-solid fa-check-to-slot text-xs" style="color: #ffffff !important;"></i>
-                                    <span style="color: #ffffff !important; font-weight: 700; font-size: 0.875rem;">Vote No. {{ sprintf("%02d", $candidate->candidate_number) }}</span>
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-
-        <!-- Section Grid: Left (Chart Visuals) & Right (Top Supporters / Leaderboard) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-2">
-            
-            <!-- Left: Visualisasi Data (Chart.js) -->
-            <div class="lg:col-span-2 p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-sm bg-white flex flex-col justify-between space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
-                    <div>
-                        <h3 class="text-lg font-extrabold text-slate-900 flex items-center">
-                            <i class="fa-solid fa-chart-simple mr-2" style="color: #ba7c21;"></i> Perbandingan Suara Antar Kandidat
-                        </h3>
-                        <p class="text-xs text-slate-500">Diagram perbandingan distribusi suara secara keseluruhan.</p>
-                    </div>
-                    <span class="text-xs font-bold text-slate-700 bg-slate-100 px-3.5 py-1.5 rounded-xl border border-slate-200 self-start">
-                        Total {{ number_format($totalVotes) }} Suara
-                    </span>
-                </div>
-
-                <div class="relative h-72 md:h-84 w-full flex items-center justify-center py-2">
-                    <canvas id="resultsChart"></canvas>
-                </div>
-
-                <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
-                    <span>* Diperbarui secara otomatis saat transaksi pembayaran selesai.</span>
-                    <span class="font-bold flex items-center gap-1" style="color: #ba7c21;">
-                        <i class="fa-solid fa-shield-check"></i> 100% Terverifikasi
-                    </span>
-                </div>
-            </div>
-
-            <!-- Right: Top Contributors / Sultan Voting -->
-            <div class="p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-sm bg-white flex flex-col justify-between space-y-6">
-                <div class="border-b border-slate-100 pb-4">
-                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center">
-                        <i class="fa-solid fa-fire mr-2 text-amber-500"></i> Top Pendukung Terbanyak
-                    </h3>
-                    <p class="text-xs text-slate-500">Voter dengan kontribusi suara terbesar.</p>
-                </div>
-
-                <!-- Top Voters List -->
-                <div class="space-y-3 flex-grow">
-                    @forelse($topVoters as $idx => $voter)
-                        <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-100 transition-all hover:bg-slate-50/80" style="background: #fbfbfb;">
-                            <div class="flex items-center space-x-3 min-w-0">
-                                <!-- Rank Medal / Number -->
-                                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs flex-shrink-0 {{ $idx === 0 ? 'text-white shadow-sm' : 'bg-slate-100 text-slate-600 border border-slate-200' }}" style="{{ $idx === 0 ? 'background: linear-gradient(135deg, #ba7c21, #9b5f1a);' : '' }}">
-                                    @if($idx === 0)
-                                        <i class="fa-solid fa-crown text-[10px]"></i>
+                                <div class="absolute top-3.5 left-3.5" data-rank-badge>
+                                    @if($rank === 1)
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-extrabold bg-gold-600 text-white shadow-md">
+                                            <i class="fa-solid fa-crown text-[10px]"></i>
+                                            <span>Peringkat #1</span>
+                                        </span>
+                                    @elseif($rank === 2)
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-extrabold bg-[#162750] text-white shadow-md">
+                                            <span>Peringkat #2</span>
+                                        </span>
                                     @else
-                                        {{ $idx + 1 }}
+                                        <span class="inline-flex items-center px-3 py-1 rounded-xl text-[11px] font-bold bg-slate-800/90 text-white">
+                                            Posisi #{{ $rank }}
+                                        </span>
                                     @endif
                                 </div>
 
-                                <div class="min-w-0">
-                                    <div class="text-xs font-extrabold text-slate-900 truncate">
-                                        {{ $voter->voter_display_name ?: 'Pendukung Anonim' }}
-                                    </div>
-                                    <div class="text-[11px] text-slate-500 truncate flex items-center space-x-1">
-                                        <span>Untuk:</span>
-                                        <span class="font-bold text-[#ba7c21]">{{ $voter->candidate ? $voter->candidate->name : '-' }}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="text-right flex-shrink-0 ml-2">
-                                <span class="px-2.5 py-1 rounded-xl text-xs font-black shadow-sm" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                                    +{{ number_format($voter->total_qty) }} Suara
-                                </span>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="text-center py-8 text-slate-400 space-y-2">
-                            <i class="fa-solid fa-users text-3xl opacity-30"></i>
-                            <p class="text-xs">Belum ada data pendukung yang tercatat.</p>
-                        </div>
-                    @endforelse
-                </div>
-
-                <!-- Info note -->
-                <div class="p-3.5 rounded-2xl text-xs flex items-center space-x-2" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                    <i class="fa-solid fa-circle-info text-[#ba7c21]"></i>
-                    <span>Setiap suara Anda langsung membantu posisi kandidat naik di klasemen!</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Recent Voter Activity Feed ("Riwayat & Nama-Nama yang Vote") -->
-        <div class="rounded-3xl border border-slate-200/80 p-6 md:p-8 space-y-6 shadow-sm bg-white">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
-                <div>
-                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center">
-                        <i class="fa-solid fa-bolt mr-2 text-[#ba7c21]"></i> Riwayat Dukungan Suara Terkini
-                    </h3>
-                    <p class="text-xs text-slate-500">Daftar voter yang baru saja memberikan suara secara real-time.</p>
-                </div>
-                <span class="text-xs text-slate-500 flex items-center self-start">
-                    <span class="w-2 h-2 rounded-full animate-pulse mr-1.5" style="background: #ba7c21;"></span>
-                    Menampilkan 15 transaksi terakhir
-                </span>
-            </div>
-
-            @if($recentVotes->isEmpty())
-                <div class="text-center py-12 text-slate-400 space-y-3">
-                    <div class="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto text-slate-400 text-2xl border border-slate-200">
-                        <i class="fa-regular fa-paper-plane"></i>
-                    </div>
-                    <div class="space-y-1">
-                        <p class="text-sm font-bold text-slate-800">Belum Ada Suara yang Masuk</p>
-                        <p class="text-xs text-slate-500">Jadilah pendukung pertama yang memberikan suara untuk kandidat favorit Anda!</p>
-                    </div>
-                    @if($event->isOpen())
-                        <div class="pt-2">
-                            <a href="{{ route('event.show', $event->slug) }}" class="inline-flex items-center px-5 py-2.5 rounded-xl text-xs font-bold text-white transition-all shadow-md" style="background: linear-gradient(135deg, #ba7c21, #9b5f1a);">
-                                Berikan Suara Pertama
-                            </a>
-                        </div>
-                    @endif
-                </div>
-            @else
-                <div class="divide-y divide-slate-100">
-                    @foreach($recentVotes as $vote)
-                        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 px-2 rounded-2xl transition-colors">
-                            <div class="flex items-center space-x-3.5 min-w-0">
-                                <!-- Avatar initial -->
-                                @php
-                                    $displayName = $vote->voter_name ?: 'Voter #' . substr($vote->voter_identifier, 0, 6);
-                                    $initial = strtoupper(substr($displayName, 0, 1));
-                                @endphp
-                                <div class="w-10 h-10 rounded-2xl text-white font-black text-sm flex items-center justify-center flex-shrink-0 shadow-sm" style="background: linear-gradient(135deg, #ba7c21, #9b5f1a);">
-                                    {{ $initial }}
-                                </div>
-
-                                <div class="min-w-0">
-                                    <div class="flex items-center space-x-2">
-                                        <span class="font-bold text-slate-900 text-sm truncate">{{ $displayName }}</span>
-                                        <span class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 flex-shrink-0">
-                                            <i class="fa-solid fa-check text-[8px] mr-1"></i> Terverifikasi
-                                        </span>
-                                    </div>
-                                    <div class="text-xs text-slate-600 flex flex-wrap items-center gap-1.5 mt-0.5">
-                                        <span>memberikan dukungan untuk</span>
-                                        @if($vote->candidate)
-                                            <span class="font-bold" style="color: #9b5f1a;">
-                                                No. {{ sprintf("%02d", $vote->candidate->candidate_number) }} - {{ $vote->candidate->name }}
-                                            </span>
-                                        @else
-                                            <span class="font-semibold text-slate-500">Kandidat</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between sm:justify-end space-x-4 flex-shrink-0">
-                                <div class="text-right">
-                                    <span class="px-3 py-1 rounded-xl text-xs font-black shadow-sm inline-block" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                                        +{{ number_format($vote->quantity) }} Suara
+                                <div class="absolute top-3.5 right-3.5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 font-mono font-extrabold text-xs shadow-sm">
+                                        #{{ sprintf('%02d', $candidate->candidate_number) }}
                                     </span>
                                 </div>
-                                <span class="text-xs text-slate-400 whitespace-nowrap">
-                                    <i class="fa-regular fa-clock mr-1 text-[10px]"></i>
-                                    {{ $vote->voted_at ? $vote->voted_at->diffForHumans() : $vote->created_at->diffForHumans() }}
-                                </span>
+                            </div>
+
+                            <!-- Details & Progress -->
+                            <div class="p-6 flex-grow flex flex-col justify-between space-y-4">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-gold-700">
+                                            Kandidat No. {{ sprintf('%02d', $candidate->candidate_number) }}
+                                        </span>
+                                        @if($candidate->category)
+                                            <span class="px-2 py-0.5 rounded-md bg-gold-50 text-gold-800 border border-gold-200/80 text-[10px] font-bold truncate max-w-[140px]">
+                                                {{ $candidate->category->name }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <h3 class="text-lg font-extrabold text-slate-950 truncate mt-0.5">
+                                        {{ $candidate->name }}
+                                    </h3>
+                                </div>
+
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5">
+                                    <div class="flex items-end justify-between">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Perolehan</span>
+                                            <span data-cand-votes class="text-2xl font-extrabold text-slate-950 font-mono">{{ number_format($votes, 0, ',', '.') }}</span>
+                                            <span class="text-xs text-slate-500 font-semibold ml-0.5">suara</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Porsi</span>
+                                            <span data-cand-pct class="text-xl font-extrabold text-gold-700 font-mono">{{ $pct }}%</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="w-full h-2.5 rounded-full bg-slate-200/80 overflow-hidden">
+                                        <div
+                                            data-cand-bar
+                                            class="h-full rounded-full transition-all duration-700 ease-out"
+                                            style="width: {{ $pct }}%; background-color: {{ $barColor }};"
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                @if($event->isOpen())
+                                    <a href="{{ route('event.show', array_filter(['slug' => $event->slug, 'category' => $candidate->category?->slug])) }}" class="btn-gold w-full py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-check-to-slot"></i>
+                                        <span>Dukung No. {{ sprintf('%02d', $candidate->candidate_number) }}</span>
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     @endforeach
                 </div>
             @endif
-        </div>
-    @endif
-</div>
+        </section>
 
-<!-- Toast notification for copy link -->
-<div id="copy-toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-slate-900 border border-amber-500/40 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-3">
-        <div class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs">
-            <i class="fa-solid fa-check"></i>
-        </div>
-        <span class="text-xs font-semibold">Tautan hasil voting berhasil disalin!</span>
-    </div>
+        <!-- Bottom Split: Top Supporters + Live Recent Activity Feed -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Top Supporters (5 cols) -->
+            <div class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-2xs space-y-4">
+                <div class="pb-3 border-b border-slate-100">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Top Pendukung</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Partisipan dengan kontribusi suara terbesar.</p>
+                </div>
+
+                <div id="top-voters-list" class="space-y-2.5">
+                    @forelse($topVoters as $idx => $voter)
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs flex-shrink-0 {{ $idx === 0 ? 'bg-gold-500 text-white' : 'bg-white border border-slate-200 text-slate-700' }}">
+                                    {{ $idx + 1 }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-900 truncate">{{ $voter->voter_display_name ?: 'Pendukung Anonim' }}</p>
+                                    <p class="text-[11px] text-slate-500 truncate">Untuk <strong class="text-gold-700">{{ $voter->candidate ? $voter->candidate->name : '-' }}</strong></p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-gold-50 text-gold-800 text-xs font-bold font-mono ml-2 flex-shrink-0">
+                                +{{ number_format($voter->total_qty, 0, ',', '.') }}
+                            </span>
+                        </div>
+                    @empty
+                        <div class="py-10 text-center text-slate-400 text-xs">Belum ada kontribusi tercatat.</div>
+                    @endforelse
+                </div>
+            </div>
+
+            <!-- Live Recent Activity Feed (7 cols) -->
+            <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-2xs space-y-4">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Aktivitas Suara Masuk Terkini</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">15 dukungan suara terakhir yang berhasil diverifikasi.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/70">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Live
+                    </span>
+                </div>
+
+                @if($recentVotes->isEmpty())
+                    <div id="recent-votes-list" class="py-10 text-center text-xs text-slate-400">
+                        Belum ada suara tercatat. Jadilah pendukung pertama!
+                    </div>
+                @else
+                    <div id="recent-votes-list" class="divide-y divide-slate-100">
+                        @foreach($recentVotes as $vote)
+                            @php
+                                $displayName = $vote->voter_name ?: 'Voter #' . substr($vote->voter_identifier, 0, 6);
+                                $initial = strtoupper(substr($displayName, 0, 1));
+                            @endphp
+                            <div class="py-3 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-full bg-slate-100 text-[#162750] font-bold text-xs flex items-center justify-center flex-shrink-0">
+                                        {{ $initial }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 text-xs sm:text-sm truncate">{{ $displayName }}</p>
+                                        <p class="text-[11px] text-slate-500 truncate">
+                                            Memilih
+                                            @if($vote->candidate)
+                                                <strong class="text-slate-700">#{{ sprintf('%02d', $vote->candidate->candidate_number) }} {{ $vote->candidate->name }}</strong>
+                                            @else
+                                                <span>Kandidat</span>
+                                            @endif
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="text-right flex-shrink-0">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold font-mono">
+                                        +{{ number_format($vote->quantity, 0, ',', '.') }}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400 block mt-0.5">
+                                        {{ $vote->voted_at ? $vote->voted_at->diffForHumans() : $vote->created_at->diffForHumans() }}
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+    @endif
+
 </div>
 @endsection
 
 @section('scripts')
 @if(!isset($error) && $candidates->isNotEmpty())
-    <!-- Load Chart.js from CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const ctx = document.getElementById('resultsChart').getContext('2d');
-            
-            const labels = [@foreach($candidates as $c) "No. {{ sprintf('%02d', $c->candidate_number) }} - {{ $c->name }}", @endforeach];
-            const data = [@foreach($candidates as $c) {{ $c->votes_sum_quantity ?? 0 }}, @endforeach];
-            
-            new Chart(ctx, {
+        const pubPalette = @json($chartPalette);
+        let pubCandLabels = @json($candidates->map(fn($c) => '#' . sprintf('%02d', $c->candidate_number) . ' ' . $c->name)->values());
+        let pubCandNums = @json($candidates->map(fn($c) => sprintf('%02d', $c->candidate_number))->values());
+        let pubCandPhotos = @json($candidates->map(fn($c) => $c->photo ? asset($c->photo) : null)->values());
+        let pubCandData = @json($candidates->map(fn($c) => (int) ($c->votes_sum_quantity ?? 0))->values());
+        let pubTotalVotes = {{ (int) $totalVotes }};
+        const pubTrend7d = @json($chart7d);
+        const pubTrend30d = @json($chart30d);
+
+        let resultsChart = null;
+        let doughnutChart = null;
+        let trendChart = null;
+        let currentBarAxis = 'x';
+        const avatarImgCache = {};
+
+        function getAvatarImage(url) {
+            if (!url) return null;
+            if (!avatarImgCache[url]) {
+                const img = new Image();
+                img.onload = () => { if (resultsChart) resultsChart.draw(); };
+                img.src = url;
+                avatarImgCache[url] = img;
+            }
+            return avatarImgCache[url];
+        }
+
+        const pubBarAvatarPlugin = {
+            id: 'pubBarAvatars',
+            afterDatasetsDraw(chart) {
+                const { ctx, chartArea } = chart;
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || !meta.data) return;
+                const isHorizontal = chart.options.indexAxis === 'y';
+                const r = 14;
+
+                meta.data.forEach((bar, i) => {
+                    const color = pubPalette[i % pubPalette.length];
+                    const cx = isHorizontal ? Math.min(chartArea.right - r - 2, bar.x + r + 8) : bar.x;
+                    const cy = isHorizontal ? bar.y : Math.max(chartArea.top + r + 2, bar.y - r - 8);
+                    const img = getAvatarImage(pubCandPhotos[i]);
+
+                    ctx.save();
+                    // Soft shadow + white halo
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r + 1.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+
+                    if (img && img.complete && img.naturalWidth > 0) {
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                        ctx.clip();
+                        const s = Math.min(img.naturalWidth, img.naturalHeight);
+                        const sx = (img.naturalWidth - s) / 2;
+                        const sy = (img.naturalHeight - s) / 2;
+                        ctx.drawImage(img, sx, sy, s, s, cx - r, cy - r, r * 2, r * 2);
+                        ctx.restore();
+                        ctx.save();
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                        ctx.fillStyle = color;
+                        ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(pubCandNums[i] || String(i + 1), cx, cy + 0.5);
+                    }
+
+                    // Colored outer ring
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = color;
+                    ctx.stroke();
+                    ctx.restore();
+                });
+            }
+        };
+
+        function buildPubBarChart(axis = 'x') {
+            const canvas = document.getElementById('resultsChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            currentBarAxis = axis;
+            if (resultsChart) resultsChart.destroy();
+
+            pubCandPhotos.forEach((u) => getAvatarImage(u));
+
+            resultsChart = new Chart(canvas.getContext('2d'), {
                 type: 'bar',
                 data: {
-                    labels: labels,
+                    labels: pubCandLabels,
                     datasets: [{
                         label: 'Perolehan Suara',
-                        data: data,
-                        backgroundColor: [
-                            'rgba(186, 124, 33, 0.85)',   // Primary Gold
-                            'rgba(155, 95, 26, 0.85)',    // Dark Gold / Caramel
-                            'rgba(217, 119, 6, 0.85)',    // Warm Amber
-                            'rgba(180, 83, 9, 0.85)',     // Brown Gold
-                            'rgba(245, 158, 11, 0.85)',   // Honey Gold
-                            'rgba(120, 53, 15, 0.85)'     // Deep Caramel
-                        ],
-                        borderColor: [
-                            'rgb(186, 124, 33)',
-                            'rgb(155, 95, 26)',
-                            'rgb(217, 119, 6)',
-                            'rgb(180, 83, 9)',
-                            'rgb(245, 158, 11)',
-                            'rgb(120, 53, 15)'
-                        ],
-                        borderWidth: 1.5,
+                        data: pubCandData,
+                        backgroundColor: pubCandLabels.map((_, i) => pubPalette[i % pubPalette.length]),
                         borderRadius: 10,
-                        hoverBorderWidth: 2
+                        maxBarThickness: 44,
                     }]
                 },
+                plugins: [pubBarAvatarPlugin],
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    indexAxis: 'y',
+                    indexAxis: axis,
+                    layout: {
+                        padding: axis === 'y' ? { right: 44 } : { top: 40 }
+                    },
                     plugins: {
-                        legend: {
-                            display: false
-                        },
+                        legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                            titleColor: '#fff',
-                            bodyColor: '#e2e8f0',
-                            borderColor: 'rgba(186, 124, 33, 0.4)',
-                            borderWidth: 1,
-                            padding: 12,
-                            cornerRadius: 12,
+                            backgroundColor: '#162750',
+                            padding: 10,
+                            cornerRadius: 8,
                             displayColors: false,
                             callbacks: {
-                                label: function(context) {
-                                    return ` Total: ${context.parsed.x.toLocaleString()} suara`;
+                                label: (ctx) => {
+                                    const val = axis === 'x' ? ctx.parsed.y : ctx.parsed.x;
+                                    return `${Number(val).toLocaleString('id-ID')} suara sah`;
                                 }
                             }
                         }
                     },
                     scales: {
                         x: {
-                            grid: {
-                                color: 'rgba(0, 0, 0, 0.04)',
-                                drawBorder: false
-                            },
-                            ticks: {
-                                color: '#64748b',
-                                font: {
-                                    size: 11,
-                                    family: 'Instrument Sans, system-ui, sans-serif'
-                                },
-                                stepSize: 1
-                            }
+                            beginAtZero: true,
+                            grid: { display: axis === 'y', color: 'rgba(15, 23, 42, 0.05)' },
+                            ticks: { color: '#64748b', font: { size: 11 }, precision: 0 }
                         },
                         y: {
-                            grid: {
-                                display: false,
-                                drawBorder: false
-                            },
-                            ticks: {
-                                color: '#0f172a',
-                                font: {
-                                    size: 12,
-                                    weight: 'bold',
-                                    family: 'Instrument Sans, system-ui, sans-serif'
-                                }
-                            }
+                            beginAtZero: true,
+                            grid: { display: axis === 'x', color: 'rgba(15, 23, 42, 0.05)' },
+                            ticks: { color: '#0f172a', font: { size: 11, weight: '600' }, precision: 0 }
                         }
                     }
                 }
             });
+        }
+
+        function setPubBarOrientation(axis) {
+            buildPubBarChart(axis);
+            const btnV = document.getElementById('btn-pub-bar-v');
+            const btnH = document.getElementById('btn-pub-bar-h');
+            if (axis === 'y') {
+                btnH.className = 'px-2.5 py-1 rounded-md bg-white text-[#162750] shadow-2xs cursor-pointer transition';
+                btnV.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 cursor-pointer transition';
+            } else {
+                btnV.className = 'px-2.5 py-1 rounded-md bg-white text-[#162750] shadow-2xs cursor-pointer transition';
+                btnH.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 cursor-pointer transition';
+            }
+        }
+
+        function switchPubTrend(range) {
+            if (!trendChart) return;
+            const src = range === '30d' ? pubTrend30d : pubTrend7d;
+            trendChart.data.labels = src.labels;
+            trendChart.data.datasets[0].data = src.data;
+            trendChart.update();
+
+            const btn7 = document.getElementById('btn-pub-trend-7d');
+            const btn30 = document.getElementById('btn-pub-trend-30d');
+            if (range === '30d') {
+                btn30.className = 'px-2.5 py-1 rounded-md bg-white text-[#162750] shadow-2xs cursor-pointer transition';
+                btn7.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 cursor-pointer transition';
+            } else {
+                btn7.className = 'px-2.5 py-1 rounded-md bg-white text-[#162750] shadow-2xs cursor-pointer transition';
+                btn30.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 cursor-pointer transition';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof Chart === 'undefined') return;
+
+            buildPubBarChart('x');
+
+            const dCanvas = document.getElementById('resultsDoughnutChart');
+            if (dCanvas) {
+                const hasVotes = pubTotalVotes > 0;
+                doughnutChart = new Chart(dCanvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: hasVotes ? pubCandLabels : ['Belum ada suara'],
+                        datasets: [{
+                            data: hasVotes ? pubCandData : [1],
+                            backgroundColor: hasVotes ? pubCandLabels.map((_, i) => pubPalette[i % pubPalette.length]) : ['#e2e8f0'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            hoverOffset: hasVotes ? 6 : 0,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '72%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                enabled: hasVotes,
+                                backgroundColor: '#162750',
+                                padding: 10,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const val = ctx.parsed;
+                                        const pct = pubTotalVotes > 0 ? ((val / pubTotalVotes) * 100).toFixed(1) : 0;
+                                        return ` ${val.toLocaleString('id-ID')} suara (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const tCanvas = document.getElementById('resultsTrendChart');
+            if (tCanvas) {
+                trendChart = new Chart(tCanvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: pubTrend7d.labels,
+                        datasets: [{
+                            label: 'Suara Sah',
+                            data: pubTrend7d.data,
+                            borderColor: '#162750',
+                            backgroundColor: 'rgba(206, 146, 44, 0.14)',
+                            borderWidth: 2.5,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#b8791e',
+                            fill: true,
+                            tension: 0.35,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#162750',
+                                padding: 10,
+                                cornerRadius: 8,
+                                displayColors: false,
+                                callbacks: {
+                                    label: (ctx) => `${ctx.parsed.y.toLocaleString('id-ID')} suara`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 }, maxTicksLimit: 10 } },
+                            y: { beginAtZero: true, grid: { color: 'rgba(15, 23, 42, 0.05)' }, ticks: { color: '#94a3b8', font: { size: 11 }, precision: 0 } }
+                        }
+                    }
+                });
+            }
         });
 
-        // Auto-refresh logic
+        const resultsDataUrl = '{{ isset($selectedCategory) && $selectedCategory ? route("event.results.category.data", ["slug" => $event->slug, "categorySlug" => $selectedCategory->slug]) : route("event.results.data", $event->slug) }}';
         let autoRefreshInterval = null;
-        let refreshSeconds = 15;
+        const refreshSeconds = 15;
         let isRefreshing = true;
+        let isFetchingResults = false;
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+            }[m]));
+        }
+
+        function rankBadgeHtml(rank) {
+            if (rank === 1) return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-extrabold bg-gold-600 text-white shadow-md"><i class="fa-solid fa-crown text-[10px]"></i><span>Peringkat #1</span></span>';
+            if (rank === 2) return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-extrabold bg-[#162750] text-white shadow-md"><span>Peringkat #2</span></span>';
+            return `<span class="inline-flex items-center px-3 py-1 rounded-xl text-[11px] font-bold bg-slate-800/90 text-white">Posisi #${rank}</span>`;
+        }
+
+        async function fetchLiveResults() {
+            if (isFetchingResults || document.hidden) return;
+            isFetchingResults = true;
+            try {
+                const res = await fetch(resultsDataUrl, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                if (!res.ok) return;
+                const payload = await res.json();
+                if (!payload.authorized) return;
+
+                pubTotalVotes = Number(payload.total_votes || 0);
+                const totalVotesFmt = pubTotalVotes.toLocaleString('id-ID');
+                const totalVotersFmt = Number(payload.total_voters || 0).toLocaleString('id-ID');
+
+                const elVotes = document.getElementById('kpi-total-votes');
+                const elVoters = document.getElementById('kpi-total-voters');
+                const elChartBadge = document.getElementById('chart-total-badge');
+                const elDoughnutCenter = document.getElementById('doughnut-center-total');
+                if (elVotes) elVotes.textContent = totalVotesFmt;
+                if (elVoters) elVoters.textContent = totalVotersFmt;
+                if (elChartBadge) elChartBadge.textContent = `Total ${totalVotesFmt}`;
+                if (elDoughnutCenter) elDoughnutCenter.textContent = totalVotesFmt;
+
+                const leader = payload.candidates && payload.candidates[0];
+                if (leader) {
+                    const elLeaderPct = document.getElementById('kpi-leader-percent');
+                    const elLeaderName = document.getElementById('kpi-leader-name');
+                    const elLeaderVotes = document.getElementById('kpi-leader-votes');
+                    if (elLeaderPct) elLeaderPct.textContent = `${leader.percent}%`;
+                    if (elLeaderName) elLeaderName.textContent = pubTotalVotes > 0 ? leader.name : 'Belum ada suara';
+                    if (elLeaderVotes) elLeaderVotes.textContent = `${Number(leader.votes).toLocaleString('id-ID')} suara terkumpul`;
+                }
+
+                const grid = document.getElementById('candidates-grid');
+                if (grid && Array.isArray(payload.candidates)) {
+                    payload.candidates.forEach((cand) => {
+                        const card = grid.querySelector(`[data-candidate-card="${cand.id}"]`);
+                        if (!card) return;
+                        const votesEl = card.querySelector('[data-cand-votes]');
+                        const pctEl = card.querySelector('[data-cand-pct]');
+                        const barEl = card.querySelector('[data-cand-bar]');
+                        const badgeEl = card.querySelector('[data-rank-badge]');
+                        if (votesEl) votesEl.textContent = Number(cand.votes).toLocaleString('id-ID');
+                        if (pctEl) pctEl.textContent = `${cand.percent}%`;
+                        if (barEl) barEl.style.width = `${cand.percent}%`;
+                        if (badgeEl) badgeEl.innerHTML = rankBadgeHtml(cand.rank);
+                        if (cand.rank === 1 && cand.votes > 0) card.classList.add('ring-2', 'ring-gold-400/70');
+                        else card.classList.remove('ring-2', 'ring-gold-400/70');
+                        grid.appendChild(card);
+                    });
+
+                    pubCandLabels = payload.candidates.map((c) => `#${c.candidate_number} ${c.name}`);
+                    pubCandNums = payload.candidates.map((c) => c.candidate_number);
+                    pubCandPhotos = payload.candidates.map((c) => c.photo || null);
+                    pubCandData = payload.candidates.map((c) => c.votes);
+
+                    if (resultsChart) {
+                        resultsChart.data.labels = pubCandLabels;
+                        resultsChart.data.datasets[0].data = pubCandData;
+                        resultsChart.update('none');
+                    }
+                    if (doughnutChart && pubTotalVotes > 0) {
+                        doughnutChart.data.labels = pubCandLabels;
+                        doughnutChart.data.datasets[0].data = pubCandData;
+                        doughnutChart.data.datasets[0].backgroundColor = pubCandLabels.map((_, i) => pubPalette[i % pubPalette.length]);
+                        doughnutChart.options.plugins.tooltip.enabled = true;
+                        doughnutChart.update('none');
+                    }
+                }
+            } catch (err) {
+                console.warn('Live sync gagal sementara:', err);
+            } finally {
+                isFetchingResults = false;
+            }
+        }
 
         function startAutoRefresh() {
-            autoRefreshInterval = setInterval(() => {
-                window.location.reload();
-            }, refreshSeconds * 1000);
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            autoRefreshInterval = setInterval(fetchLiveResults, refreshSeconds * 1000);
         }
 
         function toggleAutoRefresh() {
@@ -592,47 +952,29 @@
             const label = document.getElementById('refresh-label');
             if (isRefreshing) {
                 clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
                 isRefreshing = false;
-                dot.classList.remove('animate-ping');
-                dot.style.background = '#94a3b8';
+                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
                 label.innerText = 'Live Sync: Off';
             } else {
                 startAutoRefresh();
                 isRefreshing = true;
-                dot.style.background = '#ba7c21';
-                dot.classList.add('animate-ping');
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
                 label.innerText = 'Live Sync: 15s';
+                fetchLiveResults();
             }
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && isRefreshing) fetchLiveResults();
+        });
 
         startAutoRefresh();
 
-        // Copy Share Link
         function copyShareLink() {
-            const url = window.location.href;
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(url).then(() => {
-                    showToast();
-                });
-            } else {
-                const temp = document.createElement('input');
-                document.body.appendChild(temp);
-                temp.value = url;
-                temp.select();
-                document.execCommand('copy');
-                document.body.removeChild(temp);
-                showToast();
-            }
-        }
-
-        function showToast() {
-            const toast = document.getElementById('copy-toast');
-            if (toast) {
-                toast.classList.remove('translate-y-20', 'opacity-0');
-                setTimeout(() => {
-                    toast.classList.add('translate-y-20', 'opacity-0');
-                }, 3000);
-            }
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                if (window.showAppToast) window.showAppToast('Tautan klasemen berhasil disalin!', 'success');
+            });
         }
     </script>
 @endif

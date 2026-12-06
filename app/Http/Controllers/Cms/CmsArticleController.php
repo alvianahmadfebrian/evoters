@@ -4,11 +4,19 @@ namespace App\Http\Controllers\Cms;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class CmsArticleController extends Controller
 {
+    public function __construct(protected ImageOptimizerService $imageOptimizer) {}
+
+    protected function clearArticleCaches(): void
+    {
+        Cache::forget('article_categories_list');
+    }
     /**
      * Display a listing of the articles.
      */
@@ -88,18 +96,17 @@ class CmsArticleController extends Controller
 
         // Process image upload
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            
-            if (!file_exists(public_path('uploads/articles'))) {
-                mkdir(public_path('uploads/articles'), 0755, true);
-            }
-            
-            $file->move(public_path('uploads/articles'), $filename);
-            $data['image'] = 'uploads/articles/' . $filename;
+            $data['image'] = $this->imageOptimizer->storeOptimized(
+                $request->file('image'),
+                'uploads/articles',
+                1400,
+                82,
+                6
+            );
         }
 
         Article::create($data);
+        $this->clearArticleCaches();
 
         return redirect()->route('cms.articles.index')->with('success', 'Berita berhasil dipublikasikan!');
     }
@@ -160,18 +167,17 @@ class CmsArticleController extends Controller
                 @unlink(public_path($article->image));
             }
 
-            $file = $request->file('image');
-            $filename = time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
-            
-            if (!file_exists(public_path('uploads/articles'))) {
-                mkdir(public_path('uploads/articles'), 0755, true);
-            }
-            
-            $file->move(public_path('uploads/articles'), $filename);
-            $data['image'] = 'uploads/articles/' . $filename;
+            $data['image'] = $this->imageOptimizer->storeOptimized(
+                $request->file('image'),
+                'uploads/articles',
+                1400,
+                82,
+                6
+            );
         }
 
         $article->update($data);
+        $this->clearArticleCaches();
 
         return redirect()->route('cms.articles.index')->with('success', 'Berita berhasil diperbarui!');
     }
@@ -186,6 +192,7 @@ class CmsArticleController extends Controller
         }
 
         $article->delete();
+        $this->clearArticleCaches();
 
         return redirect()->route('cms.articles.index')->with('success', 'Berita berhasil dihapus!');
     }

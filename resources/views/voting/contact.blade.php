@@ -1,238 +1,178 @@
 @extends('layouts.app')
 
-@section('title', 'Kontak Kami - eVoters')
-
-@push('styles')
-<style>
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(14px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .reveal { animation: fadeInUp 0.45s ease-out both; }
-    .contact-card {
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .contact-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.08);
-    }
-</style>
-@endpush
+@section('title', 'Hubungi Kami — eVoters.id')
 
 @section('content')
-<div class="space-y-12 relative overflow-hidden pb-16">
-    <!-- Glow Background Decorators -->
-    <div class="absolute -top-32 left-1/4 w-[500px] h-[500px] bg-[#ba7c21]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute top-[450px] right-1/4 w-[450px] h-[450px] bg-[#9b5f1a]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
+<div class="space-y-14 pb-16">
 
-    <!-- Hero Header -->
-    <section class="text-center max-w-3xl mx-auto space-y-4 pt-6 reveal">
-        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-            <i class="fa-solid fa-address-book"></i>
-            <span>Hubungi Kami</span>
+    <!-- Header -->
+    <section class="text-center max-w-3xl mx-auto space-y-4 pt-4">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold-50 text-gold-800 border border-gold-200/80">
+            <i class="fa-solid fa-headset text-gold-600"></i>
+            <span>Layanan Pelanggan & Kemitraan</span>
         </div>
-        <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight" style="color: #0f172a;">
-            Kontak & Informasi <span style="color: #ba7c21;">Resmi Usaha</span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 leading-tight">
+            Kontak & Informasi <span class="text-gradient-gold">Resmi Usaha</span>
         </h1>
-        <p class="text-base md:text-lg leading-relaxed max-w-2xl mx-auto" style="color: #475569;">
-            Kami siap membantu Anda. Jangan ragu untuk menghubungi kami jika memiliki pertanyaan seputar pelaksanaan event, kendala teknis, panduan transaksi, atau kerja sama.
+        <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Tim kami siap mendampingi pelaksanaan event pemilihan Anda, membantu kendala transaksi, maupun menjawab pertanyaan kerja sama.
         </p>
     </section>
 
-    <!-- 4 Main Contact Cards -->
-    <section class="max-w-5xl mx-auto reveal">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            <!-- Card 1: Alamat Usaha -->
-            <div class="contact-card glass-card rounded-3xl border border-slate-200/90 bg-white p-6 flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-location-dot"></i>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Alamat Usaha</span>
-                        <h3 class="text-base font-bold text-slate-800 mt-1">Kantor Operasional</h3>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        {{ config('company.address') }}
-                    </p>
+    <!-- 4 Contact Channels -->
+    <section class="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" data-reveal>
+        <div class="surface-card surface-card-hover rounded-3xl p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+                <div class="w-11 h-11 rounded-2xl bg-gold-50 border border-gold-200/70 text-gold-700 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-location-dot"></i>
                 </div>
-                <div class="pt-3 border-t border-slate-100 text-[11px] text-amber-700 font-semibold flex items-center gap-1.5">
-                    <i class="fa-solid fa-building-shield"></i>
-                    <span>Terdaftar & Terverifikasi</span>
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Alamat Operasional</span>
+                    <h3 class="text-base font-extrabold text-slate-950 mt-0.5">Kantor Resmi</h3>
                 </div>
+                <p class="text-xs text-slate-600 leading-relaxed">{{ config('company.address') }}</p>
             </div>
-
-            <!-- Card 2: Telepon & WhatsApp -->
-            <div class="contact-card glass-card rounded-3xl border border-slate-200/90 bg-white p-6 flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-phone"></i>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Nomor Telepon</span>
-                        <h3 class="text-base font-bold text-slate-800 mt-1">Customer Service</h3>
-                    </div>
-                    <p class="text-sm font-semibold text-slate-700">
-                        {{ config('company.phone') }}
-                    </p>
-                    <p class="text-xs text-slate-500">
-                        Melayani panggilan telepon & pesan WhatsApp cepat.
-                    </p>
-                </div>
-                <div class="pt-3 border-t border-slate-100">
-                    <a href="https://wa.me/{{ config('company.whatsapp') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 transition-colors">
-                        <i class="fa-brands fa-whatsapp text-sm"></i>
-                        <span>Kirim Pesan WhatsApp</span>
-                    </a>
-                </div>
+            <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span>Domisili Terverifikasi</span>
             </div>
+        </div>
 
-            <!-- Card 3: Email Resmi -->
-            <div class="contact-card glass-card rounded-3xl border border-slate-200/90 bg-white p-6 flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-envelope"></i>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Alamat Email</span>
-                        <h3 class="text-base font-bold text-slate-800 mt-1">Surat Elektronik</h3>
-                    </div>
-                    <p class="text-sm font-semibold text-slate-700 break-all">
-                        {{ config('company.email') }}
-                    </p>
-                    <p class="text-xs text-slate-500">
-                        Untuk penawaran kemitraan, bantuan akun, dan klaim refund.
-                    </p>
+        <div class="surface-card surface-card-hover rounded-3xl p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center text-lg">
+                    <i class="fa-brands fa-whatsapp"></i>
                 </div>
-                <div class="pt-3 border-t border-slate-100">
-                    <a href="mailto:{{ config('company.email') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 transition-colors">
-                        <i class="fa-solid fa-paper-plane text-xs"></i>
-                        <span>Kirim Email Langsung</span>
-                    </a>
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Telepon & Chat</span>
+                    <h3 class="text-base font-extrabold text-slate-950 mt-0.5">WhatsApp CS</h3>
                 </div>
+                <p class="text-sm font-extrabold text-slate-900">{{ config('company.phone') }}</p>
+                <p class="text-xs text-slate-500 leading-relaxed">Respon cepat untuk bantuan tiket voting dan konsultasi event.</p>
             </div>
-
-            <!-- Card 4: Jam Operasional -->
-            <div class="contact-card glass-card rounded-3xl border border-slate-200/90 bg-white p-6 flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-clock"></i>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Jam Operasional</span>
-                        <h3 class="text-base font-bold text-slate-800 mt-1">Waktu Pelayanan</h3>
-                    </div>
-                    <p class="text-xs font-semibold text-slate-700">
-                        {{ config('company.hours') }}
-                    </p>
-                    <p class="text-xs text-slate-500">
-                        Server voting otomatis beroperasi 24 jam sehari, 7 hari seminggu.
-                    </p>
-                </div>
-                <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 font-medium flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-                    <span>Sistem Aktif 24/7</span>
-                </div>
+            <div class="pt-3 border-t border-slate-100">
+                <a href="https://wa.me/{{ config('company.whatsapp') }}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-gold-700 hover:text-gold-800 inline-flex items-center gap-1.5">
+                    <span>Kirim Pesan</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
             </div>
+        </div>
 
+        <div class="surface-card surface-card-hover rounded-3xl p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+                <div class="w-11 h-11 rounded-2xl bg-sapphire-50 border border-sapphire-200/70 text-sapphire-700 flex items-center justify-center text-lg">
+                    <i class="fa-regular fa-envelope"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Surat Elektronik</span>
+                    <h3 class="text-base font-extrabold text-slate-950 mt-0.5">Email Resmi</h3>
+                </div>
+                <p class="text-xs font-bold text-slate-800 break-all">{{ config('company.email') }}</p>
+                <p class="text-xs text-slate-500 leading-relaxed">Untuk proposal kemitraan, administrasi, dan pengajuan klaim.</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100">
+                <a href="mailto:{{ config('company.email') }}" class="text-xs font-bold text-gold-700 hover:text-gold-800 inline-flex items-center gap-1.5">
+                    <span>Tulis Email</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="surface-card surface-card-hover rounded-3xl p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+                <div class="w-11 h-11 rounded-2xl bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center text-lg">
+                    <i class="fa-regular fa-clock"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Waktu Layanan</span>
+                    <h3 class="text-base font-extrabold text-slate-950 mt-0.5">Jam Operasional</h3>
+                </div>
+                <p class="text-xs font-bold text-slate-800">{{ config('company.hours') }}</p>
+                <p class="text-xs text-slate-500 leading-relaxed">Sistem server voting & gerbang QRIS beroperasi otomatis 24/7.</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-emerald-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>Server Aktif 24/7</span>
+            </div>
         </div>
     </section>
 
-    <!-- Company Detail & Quick Assistance Grid -->
-    <section class="max-w-5xl mx-auto reveal">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            
-            <!-- Left Column: Company Profile & Verification Compliance Box -->
-            <div class="glass-card rounded-3xl border border-slate-200/90 bg-white p-8 md:p-10 space-y-6 shadow-md">
-                <div class="space-y-2">
-                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <span>Legalitas Usaha</span>
-                    </div>
-                    <h2 class="text-2xl font-extrabold text-slate-900">Identitas Resmi Pengelola</h2>
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        Platform <strong>eVoters.id</strong> dikelola langsung di bawah naungan manajemen usaha resmi:
-                    </p>
-                </div>
-
-                <div class="space-y-4 text-sm text-slate-700">
-                    <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                        <i class="fa-solid fa-building text-[#ba7c21] mt-0.5 flex-shrink-0"></i>
-                        <div>
-                            <span class="text-xs text-slate-400 block font-medium">Nama Usaha / Lembaga:</span>
-                            <span class="font-bold text-slate-800">{{ config('company.name') }}</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                        <i class="fa-solid fa-map-location-dot text-[#ba7c21] mt-0.5 flex-shrink-0"></i>
-                        <div>
-                            <span class="text-xs text-slate-400 block font-medium">Domisili Kantor Operasional:</span>
-                            <span class="font-semibold text-slate-800 leading-relaxed">{{ config('company.address') }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-[#fcf5e2] border border-[#f7e6bb] text-xs text-[#9b5f1a] leading-relaxed flex items-start gap-3">
-                    <i class="fa-solid fa-circle-check text-[#ba7c21] text-sm mt-0.5"></i>
-                    <div>
-                        <strong>Komitmen Transparansi:</strong> Data kontak dan alamat usaha ini sepenuhnya sinkron dan terdaftar pada gerbang pembayaran iPaymu untuk menjamin kenyamanan dan keamanan transaksi para pemilih.
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Column: Direct Message / WhatsApp Quick Connect -->
-            <div class="glass-card rounded-3xl border border-slate-200/90 bg-white p-8 md:p-10 space-y-6 shadow-md flex flex-col justify-between">
-                <div class="space-y-3">
-                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                        <i class="fa-solid fa-headset"></i>
-                        <span>Respon Cepat</span>
-                    </div>
-                    <h2 class="text-2xl font-extrabold text-slate-900">Konsultasi & Layanan Cepat</h2>
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        Butuh respon instan mengenai event voting Anda atau kendala transaksi? Hubungi customer support kami secara langsung melalui WhatsApp atau asisten virtual kami.
-                    </p>
-                </div>
-
-                <div class="space-y-4">
-                    <!-- WhatsApp Action Box -->
-                    <div class="p-5 rounded-2xl text-white space-y-3 shadow-lg shadow-[#ba7c21]/20" style="background: linear-gradient(135deg, #ba7c21, #9b5f1a);">
-                        <div class="flex items-center gap-3">
-                            <span class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-xl">
-                                <i class="fa-brands fa-whatsapp"></i>
-                            </span>
-                            <div>
-                                <h4 class="font-bold text-base">WhatsApp Resmi CS</h4>
-                                <p class="text-xs text-amber-100">Aktif pada jam kerja operasional</p>
-                            </div>
-                        </div>
-                        <p class="text-xs text-amber-50 leading-relaxed">
-                            Hubungi langsung nomor: <strong>{{ config('company.phone') }}</strong> untuk penanganan darurat tiket voting atau pembayaran.
-                        </p>
-                        <a href="https://wa.me/{{ config('company.whatsapp') }}?text=Halo%20Admin%20eVoters,%20saya%20membutuhkan%20informasi%20terkait%20platform%20voting" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-white text-[#9b5f1a] font-bold text-xs py-3 px-4 rounded-xl shadow hover:bg-slate-50 transition-colors">
-                            Buka WhatsApp Sekarang <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
-                        </a>
-                    </div>
-
-                    <!-- Email Contact Box -->
-                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold text-slate-700">Kirim Email Resmi</p>
-                            <p class="text-xs text-slate-500">{{ config('company.email') }}</p>
-                        </div>
-                        <a href="mailto:{{ config('company.email') }}" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs py-2 px-4 rounded-xl transition-all">
-                            Tulis Pesan
-                        </a>
-                    </div>
-                </div>
-
-                <p class="text-[11px] text-slate-400 text-center">
-                    Kami biasanya membalas pesan WhatsApp dalam waktu kurang dari 30 menit pada jam kerja.
+    <!-- Legal Compliance & Quick Connect -->
+    <section class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8" data-reveal>
+        <div class="surface-card rounded-[2rem] p-8 sm:p-10 space-y-6">
+            <div class="space-y-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-gold-50 text-gold-800 border border-gold-200/80">
+                    <i class="fa-solid fa-building-shield text-gold-600"></i>
+                    <span>Kepatuhan & Legalitas</span>
+                </span>
+                <h2 class="text-2xl font-extrabold text-slate-950">Identitas Resmi Pengelola</h2>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Seluruh layanan <strong>eVoters.id</strong> dioperasikan secara resmi dengan identitas usaha yang telah diverifikasi:
                 </p>
             </div>
 
+            <div class="space-y-3">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                    <i class="fa-solid fa-building text-gold-600 mt-0.5"></i>
+                    <div>
+                        <span class="text-[11px] text-slate-400 font-semibold block">Nama Badan / Pengelola</span>
+                        <span class="text-sm font-extrabold text-slate-900">{{ config('company.name') }}</span>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                    <i class="fa-solid fa-map-location-dot text-gold-600 mt-0.5"></i>
+                    <div>
+                        <span class="text-[11px] text-slate-400 font-semibold block">Alamat Terdaftar</span>
+                        <span class="text-xs font-bold text-slate-800 leading-relaxed">{{ config('company.address') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-gold-50/80 border border-gold-200/80 text-xs text-gold-900 leading-relaxed flex items-start gap-3">
+                <i class="fa-solid fa-shield-halved text-gold-700 mt-0.5"></i>
+                <p>
+                    <strong>Transparansi Payment Gateway:</strong> Informasi identitas dan kontak usaha ini tersinkronisasi penuh dengan mitra penyelenggara gerbang pembayaran resmi QRIS / iPaymu.
+                </p>
+            </div>
+        </div>
+
+        <div class="surface-dark rounded-[2rem] p-8 sm:p-10 flex flex-col justify-between space-y-6">
+            <div class="space-y-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-gold-500/15 text-gold-300 border border-gold-400/25">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Bantuan Prioritas</span>
+                </span>
+                <h2 class="text-2xl font-extrabold text-white">Butuh Bantuan Cepat?</h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Hubungi tim dukungan pelanggan kami secara langsung melalui WhatsApp resmi untuk penanganan cepat terkait aktivasi event, verifikasi transaksi, atau kemitraan.
+                </p>
+            </div>
+
+            <div class="space-y-3">
+                <a
+                    href="https://wa.me/{{ config('company.whatsapp') }}?text=Halo%20Admin%20eVoters.id,%20saya%20membutuhkan%20informasi%20terkait%20platform%20voting."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-gold w-full py-3.5 px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2"
+                >
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Chat WhatsApp Sekarang ({{ config('company.phone') }})</span>
+                </a>
+
+                <a
+                    href="mailto:{{ config('company.email') }}"
+                    class="w-full py-3 px-5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                >
+                    <i class="fa-regular fa-envelope"></i>
+                    <span>Kirim Email ke {{ config('company.email') }}</span>
+                </a>
+            </div>
+
+            <p class="text-[11px] text-slate-400 text-center">
+                Rata-rata waktu tanggap pesan WhatsApp kurang dari 15–30 menit pada jam operasional.
+            </p>
         </div>
     </section>
+
 </div>
 @endsection

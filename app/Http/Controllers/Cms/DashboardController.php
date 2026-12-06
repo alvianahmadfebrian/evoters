@@ -8,8 +8,8 @@ use App\Models\Candidate;
 use App\Models\Vote;
 use App\Models\Token;
 use App\Services\IpaymuService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -24,48 +24,52 @@ class DashboardController extends Controller
             $ipaymuData = null;
         }
 
+        $startOfMonth = now()->startOfMonth();
+
         $stats = [
             'total_events' => Event::count(),
             'active_events' => Event::where('status', 'active')->count(),
             'total_candidates' => Candidate::count(),
-            'total_votes' => (int)Vote::where('payment_status', 'completed')->sum('quantity'),
+            'total_votes' => (int) Vote::where('payment_status', 'completed')->sum('quantity'),
+            'votes_this_month' => (int) Vote::where('payment_status', 'completed')->where('voted_at', '>=', $startOfMonth)->sum('quantity'),
             'total_tokens' => Token::count(),
             'used_tokens' => Token::where('is_used', true)->count(),
-            'total_revenue' => (float)Vote::where('payment_status', 'completed')->sum('amount'),
+            'total_revenue' => (float) Vote::where('payment_status', 'completed')->sum('amount'),
+            'revenue_this_month' => (float) Vote::where('payment_status', 'completed')->where('voted_at', '>=', $startOfMonth)->sum('amount'),
             'ipaymu_balance' => $ipaymuData['merchant_balance'] ?? null,
             'ipaymu_va' => $ipaymuData['va'] ?? config('services.ipaymu.va', env('IPAYMU_VA', '')),
+        ];
+
+        // Build 30-day & 7-day daily vote series for Ringkasan Suara chart
+        $since30d = now()->subDays(29)->startOfDay();
+        $rawDaily = Vote::where('payment_status', 'completed')
+            ->where('voted_at', '>=', $since30d)
+            ->selectRaw('DATE(voted_at) as vote_date, SUM(quantity) as total_qty')
+            ->groupBy('vote_date')
+            ->pluck('total_qty', 'vote_date');
+
+        $chart30d = ['labels' => [], 'data' => []];
+        for ($i = 29; $i >= 0; $i--) {
+            $d = Carbon::today()->subDays($i);
+            $key = $d->format('Y-m-d');
+            $chart30d['labels'][] = $d->format('j M');
+            $chart30d['data'][] = (int) ($rawDaily[$key] ?? 0);
+        }
+
+        $chart7d = [
+            'labels' => array_slice($chart30d['labels'], -7),
+            'data' => array_slice($chart30d['data'], -7),
         ];
 
         // Recent events
         $recentEvents = Event::orderBy('created_at', 'desc')->take(5)->get();
 
-        // Recent votes with event & candidate info
-        $recentVotes = Vote::where('payment_status', 'completed')
-            ->with(['event', 'candidate'])
-            ->orderBy('voted_at', 'desc')
-            ->take(5)
+        // Recent votes/transactions with event & candidate info
+        $recentVotes = Vote::with(['event:id,title,slug,price,voting_type', 'candidate:id,name,candidate_number'])
+            ->orderByDesc('created_at')
+            ->take(8)
             ->get();
 
-        // Get database info
-        $dbConnection = config('database.default');
-        $dbSize = 'Unknown';
-        if ($dbConnection === 'sqlite') {
-            $dbPath = config('database.connections.sqlite.database');
-            if (file_exists($dbPath)) {
-                $sizeBytes = filesize($dbPath);
-                if ($sizeBytes >= 1048576) {
-                    $dbSize = round($sizeBytes / 1048576, 2) . ' MB';
-                } elseif ($sizeBytes >= 1024) {
-                    $dbSize = round($sizeBytes / 1024, 2) . ' KB';
-                } else {
-                    $dbSize = $sizeBytes . ' bytes';
-                }
-            }
-        } else {
-            $dbName = config('database.connections.mysql.database');
-            $dbSize = "MySQL: {$dbName}";
-        }
-
-        return view('cms.dashboard', compact('stats', 'recentEvents', 'recentVotes', 'dbSize'));
+        return view('cms.dashboard', compact('stats', 'recentEvents', 'recentVotes', 'chart7d', 'chart30d'));
     }
 }

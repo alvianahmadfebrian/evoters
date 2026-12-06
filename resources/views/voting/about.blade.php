@@ -1,155 +1,121 @@
 @extends('layouts.app')
 
-@section('title', 'About - eVoters')
-
-@push('styles')
-<style>
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(14px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .reveal { animation: fadeInUp 0.5s ease-out both; }
-    .reveal-1 { animation-delay: 0.05s; }
-    .reveal-2 { animation-delay: 0.12s; }
-    .reveal-3 { animation-delay: 0.19s; }
-    .reveal-4 { animation-delay: 0.26s; }
-    @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
-
-    .feature-row { transition: background-color 0.25s ease; }
-    .feature-row:hover { background: #fffdfa; }
-    .feature-row:hover .feature-icon { transform: scale(1.06); }
-    .feature-icon { transition: transform 0.25s ease; }
-
-    .stat-box { transition: transform 0.25s ease, box-shadow 0.25s ease; }
-    .stat-box:hover { transform: translateY(-3px); }
-</style>
-@endpush
+@section('title', 'Tentang Kami — eVoters.id')
 
 @section('content')
-<div class="space-y-16 relative overflow-hidden pb-16">
-    <!-- Glow Background Decorators -->
-    <div class="absolute -top-40 left-1/4 w-[600px] h-[600px] bg-[#ba7c21]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute top-[500px] right-1/4 w-[500px] h-[500px] bg-[#9b5f1a]/[0.04] rounded-full blur-3xl pointer-events-none"></div>
+<div class="space-y-16 pb-16">
 
-    <!-- ==================== HERO ==================== -->
-    <section class="text-center max-w-3xl mx-auto space-y-5 pt-8 reveal">
-        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-            <i class="fa-solid fa-crown"></i>
-            <span>About Us</span>
+    <!-- Hero -->
+    <section class="text-center max-w-3xl mx-auto space-y-4 pt-4">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold-50 text-gold-800 border border-gold-200/80">
+            <i class="fa-solid fa-shield-halved text-gold-600"></i>
+            <span>Profil & Integritas Platform</span>
         </div>
-        <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight" style="color: #0f172a;">
-            Platform Voting Online <br class="hidden sm:inline">
-            <span style="color: #ba7c21;">Lebih Praktis & Transparan</span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 leading-tight">
+            Membangun Standar Baru <span class="text-gradient-gold">Demokrasi Digital</span>
         </h1>
+        <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Menghadirkan teknologi pemungutan suara daring yang praktis, terukur, transparan, dan terpercaya bagi institusi, komunitas, serta penyelenggara kompetisi di Indonesia.
+        </p>
     </section>
 
-    <!-- Card 1: Apa Itu E-Voters.id? -->
-    <section class="max-w-5xl mx-auto reveal reveal-1 mb-6">
-        <div class="glass-card rounded-3xl border border-slate-100 shadow-md p-8 md:p-12 bg-gradient-to-br from-white via-white to-amber-50/[0.08]">
-            <div class="max-w-4xl space-y-5">
-                <div class="space-y-1.5">
-                    <span class="text-xs md:text-sm font-bold uppercase tracking-wider" style="color: #ba7c21;">Kenali Platform Kami</span>
-                    <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight" style="color: #0f172a;">
-                        Apa Itu <span style="color: #ba7c21;">E-Voters.id</span>?
-                    </h2>
-                    <div class="w-16 h-0.5 rounded-full mt-2" style="background: #ba7c21;"></div>
-                </div>
-                <div class="space-y-4 text-base md:text-lg leading-relaxed text-justify" style="color: #475569;">
+    <!-- About Overview Card -->
+    <section class="max-w-5xl mx-auto" data-reveal>
+        <div class="surface-card rounded-[2rem] p-8 sm:p-12 relative overflow-hidden">
+            <div class="absolute -right-24 -top-24 w-72 h-72 bg-gold-200/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="max-w-3xl space-y-5 relative z-10">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-gold-700">Mengenal eVoters.id</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+                    Apa Itu <span class="text-gold-700">eVoters.id</span>?
+                </h2>
+                <div class="space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed">
                     <p>
-                        <strong>E-Voters.id</strong> adalah platform pemungutan suara online modern yang dirancang untuk mendigitalisasi proses demokrasi secara praktis, aman, dan transparan.
+                        <strong class="text-slate-900">eVoters.id</strong> adalah platform pemungutan suara online modern yang dirancang khusus untuk mendigitalisasi proses pemilihan dan apresiasi publik secara cepat, aman, serta akuntabel.
                     </p>
                     <p>
-                        Kami memudahkan berbagai organisasi, komunitas, sekolah, dan perusahaan untuk menyelenggarakan voting dengan pengiriman token voting unik, pemantauan hasil secara real-time, hingga sistem pembayaran terintegrasi — dikemas dalam antarmuka yang ramah pengguna.
+                        Kami memudahkan berbagai organisasi, sekolah, universitas, komunitas kreatif, hingga perusahaan dalam menyelenggarakan voting — mulai dari distribusi token unik sekali pakai, pemantauan grafik klasemen secara <em>real-time</em>, hingga pembayaran dukungan terintegrasi berstandar QRIS Nasional.
                     </p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Card 2: Visi & Misi (Side-by-Side Cards) -->
-    <section class="max-w-5xl mx-auto reveal reveal-1 mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Visi -->
-            <div class="glass-card rounded-3xl border border-slate-100 shadow-md p-8 md:p-10 bg-gradient-to-br from-white via-white to-amber-50/[0.08] space-y-4">
-                <div>
-                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                        <i class="fa-solid fa-compass"></i>
-                        <span>Visi</span>
-                    </div>
-                </div>
-                <h3 class="text-xl md:text-2xl font-bold" style="color: #0f172a;">Menjadi Pionir E-Voting Terpercaya</h3>
-                <p class="text-sm md:text-base leading-relaxed text-justify" style="color: #475569;">
-                    Menjadikan E-Voters.id sebagai platform rujukan utama dalam pelaksanaan pemungutan suara digital skala nasional yang berintegritas, menjamin kerahasiaan pemilih, serta menghapus kecurangan secara sistemik.
-                </p>
+    <!-- Vision & Mission Split -->
+    <section class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-7" data-reveal>
+        <div class="surface-card surface-card-hover rounded-[2rem] p-8 sm:p-10 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-gold-50 border border-gold-200/80 text-gold-700 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-compass"></i>
             </div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-gold-700 block">Visi Utama</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-950">Pionir E-Voting Berintegritas Nasional</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Menjadikan eVoters.id sebagai platform rujukan utama pelaksanaan pemungutan suara digital skala nasional yang menjamin keabsahan data, kerahasiaan pemilih, serta mengeliminasi potensi manipulasi secara sistemik.
+            </p>
+        </div>
 
-            <!-- Misi -->
-            <div class="glass-card rounded-3xl border border-slate-100 shadow-md p-8 md:p-10 bg-gradient-to-br from-white via-white to-amber-50/[0.08] space-y-4">
-                <div>
-                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                        <i class="fa-solid fa-bullseye"></i>
-                        <span>Misi</span>
-                    </div>
-                </div>
-                <h3 class="text-xl md:text-2xl font-bold" style="color: #0f172a;">Fokus Target Kerja</h3>
-                <ul class="space-y-3 text-sm md:text-base pt-1 text-justify" style="color: #475569;">
-                    <li class="flex items-start space-x-3">
-                        <span class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style="background: #fcf5e2; color: #ba7c21;">
-                            <i class="fa-solid fa-check text-xs"></i>
-                        </span>
-                        <span>Mengembangkan platform E-Voters.id dengan antarmuka (UI/UX) yang ramah pengguna bagi berbagai kalangan usia.</span>
-                    </li>
-                    <li class="flex items-start space-x-3">
-                        <span class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style="background: #fcf5e2; color: #ba7c21;">
-                            <i class="fa-solid fa-check text-xs"></i>
-                        </span>
-                        <span>Menerapkan enkripsi data dan sistem keamanan ketat pada E-Voters.id untuk menjamin kerahasiaan suara voter.</span>
-                    </li>
-                    <li class="flex items-start space-x-3">
-                        <span class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style="background: #fcf5e2; color: #ba7c21;">
-                            <i class="fa-solid fa-check text-xs"></i>
-                        </span>
-                        <span>Mendorong efisiensi logistik melalui E-Voters.id guna meminimalisir kertas suara fisik secara ramah lingkungan.</span>
-                    </li>
-                </ul>
+        <div class="surface-card surface-card-hover rounded-[2rem] p-8 sm:p-10 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-sapphire-50 border border-sapphire-200/80 text-sapphire-700 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-bullseye"></i>
             </div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-sapphire-700 block">Misi Strategis</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-950">Fokus & Komitmen Layanan</h3>
+            <ul class="space-y-3 text-sm text-slate-600 pt-1">
+                <li class="flex items-start gap-3">
+                    <span class="w-5 h-5 rounded-full bg-gold-100 text-gold-700 flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <span>Merancang antarmuka (UI/UX) intuitif yang nyaman diakses oleh seluruh lapisan usia dan perangkat.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="w-5 h-5 rounded-full bg-gold-100 text-gold-700 flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <span>Menerapkan enkripsi data serta audit transaksi ketat untuk menjaga validitas setiap suara.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="w-5 h-5 rounded-full bg-gold-100 text-gold-700 flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <span>Mendorong efisiensi biaya dan kelestarian lingkungan melalui transformasi surat suara nir-kertas (paperless).</span>
+                </li>
+            </ul>
         </div>
     </section>
 
-    <!-- ==================== OWNER PROFILE ==================== -->
-    <section class="max-w-5xl mx-auto reveal reveal-1">
-        <div class="glass-card rounded-3xl border border-slate-100 shadow-md overflow-hidden bg-gradient-to-br from-white via-white to-amber-50/[0.08]">
-            <div class="flex flex-col md:flex-row md:items-center gap-10 p-8 md:p-12">
-                <!-- Left: Photo -->
-                <div class="w-full md:w-2/5 flex justify-center">
-                    <div class="relative w-60 h-80 md:w-72 md:h-96 rounded-3xl overflow-hidden shadow-lg border-4 border-white bg-slate-100 flex-shrink-0">
-                        <img src="{{ asset('images/owner_profile.jpg') }}" alt="Aries Mulyono" class="w-full h-full object-cover rounded-[20px]">
+    <!-- Founder Profile -->
+    <section class="max-w-5xl mx-auto" data-reveal>
+        <div class="surface-card rounded-[2rem] overflow-hidden p-8 sm:p-12">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="md:col-span-5 flex justify-center">
+                    <div class="relative w-64 h-80 sm:w-72 sm:h-96 rounded-3xl overflow-hidden shadow-xl border-4 border-white ring-1 ring-slate-200/80 bg-slate-100">
+                        <img src="{{ asset('images/owner_profile.jpg') }}" alt="Aries Mulyono — Founder eVoters.id" loading="lazy" decoding="async" class="w-full h-full object-cover">
                     </div>
                 </div>
-                
-                <!-- Right: Owner Info -->
-                <div class="w-full md:w-3/5 space-y-5">
-                    <div class="space-y-1.5">
-                        <span class="inline-flex items-center space-x-1.5 text-[11px] font-semibold px-3 py-1 rounded-full mb-1" style="background: #fcf5e2; border: 1px solid #f7e6bb; color: #9b5f1a;">
-                            <i class="fa-solid fa-user-tie text-[9px]"></i>
-                            <span>Founder E-Voters.id</span>
+
+                <div class="md:col-span-7 space-y-5">
+                    <div class="space-y-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-gold-50 text-gold-800 border border-gold-200/80">
+                            <i class="fa-solid fa-user-tie text-[10px]"></i>
+                            <span>Founder & Initiator</span>
                         </span>
-                        <h3 class="text-3xl font-extrabold" style="color: #0f172a;">Aries Mulyono</h3>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">Aries Mulyono</h3>
                     </div>
-                    <div class="space-y-4 text-base md:text-lg leading-relaxed" style="color: #475569;">
-                        <p class="text-justify">
-                            Aries Mulyono adalah pemilik sekaligus pendiri E-Voters.id. Selain aktif mengembangkan platform digital ini, beliau juga berkecimpung luas di bidang event organizer, konsultan musik, dan dikenal sebagai aktivis marching band serta pegiat dunia musik tanah air.
+
+                    <div class="space-y-3.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+                        <p>
+                            Aries Mulyono adalah pendiri sekaligus pemilik <strong class="text-slate-900">eVoters.id</strong>. Selain aktif mengembangkan ekosistem digital ini, beliau berpengalaman luas di bidang manajemen penyelenggaraan acara (<em>event organizer</em>), konsultan musik, serta dikenal sebagai penggiat aktif komunitas marching band dan musik tanah air.
                         </p>
-                        <p class="text-justify">
-                            Berbekal pengalaman tersebut, Aries menginisiasi pengembangan E-Voters.id dengan komitmen untuk menghadirkan sistem pemungutan suara digital yang aman, praktis, transparan, dan ramah lingkungan bagi berbagai organisasi, sekolah, maupun instansi di Indonesia.
+                        <p>
+                            Berangkat dari kebutuhan nyata di lapangan akan penghitungan suara yang objektif dan bebas intervensi, beliau menginisiasi eVoters.id untuk menghadirkan solusi pemungutan suara digital yang aman, praktis, transparan, dan kredibel.
                         </p>
-                        <p class="text-justify">
-                            Melalui E-Voters.id, Aries berharap dapat mendorong terwujudnya proses demokrasi yang lebih efisien dan modern, sekaligus memperkuat kepercayaan publik terhadap sistem pemilihan digital di berbagai lapisan masyarakat.
+                        <p>
+                            Melalui inovasi berkelanjutan, eVoters.id berkomitmen memperkuat kepercayaan publik terhadap sistem pemilihan dan apresiasi digital di berbagai institusi Indonesia.
                         </p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
 </div>
 @endsection
