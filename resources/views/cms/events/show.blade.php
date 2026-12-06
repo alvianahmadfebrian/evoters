@@ -626,7 +626,6 @@
 @endsection
 
 @section('scripts')
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script>
     let currentQrFileName = 'QR-Tim.png';
     const teamQrLogoImg = new Image();
@@ -678,8 +677,12 @@
         const qrSize = 720;
         const src = document.createElement('canvas');
 
+        if (typeof window.renderEvotersQrToCanvas !== 'function') {
+            return;
+        }
+
         try {
-            await QRCode.toCanvas(src, url, {
+            await window.renderEvotersQrToCanvas(src, url, {
                 width: qrSize,
                 margin: 2,
                 errorCorrectionLevel: 'H',

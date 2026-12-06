@@ -307,7 +307,6 @@
 @endsection
 
 @section('scripts')
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script>
     const qrEventsData = @json($eventsPayload);
     const evotersLogoSrc = @json(asset('images/logo2.png'));
@@ -597,8 +596,12 @@
         const qrSize = 560;
         const srcQr = document.createElement('canvas');
 
+        if (typeof window.renderEvotersQrToCanvas !== 'function') {
+            return null;
+        }
+
         try {
-            await QRCode.toCanvas(srcQr, url, {
+            await window.renderEvotersQrToCanvas(srcQr, url, {
                 width: qrSize,
                 margin: 2,
                 errorCorrectionLevel: 'H',
@@ -960,6 +963,9 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         onEventChange();
+        renderBrandedQr();
+    });
+    window.addEventListener('evoters-qr-ready', () => {
         renderBrandedQr();
     });
 </script>

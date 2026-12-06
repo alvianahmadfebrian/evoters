@@ -1,4 +1,13 @@
 {
+  "node_modules/qrcode/lib/browser.js": {
+    "file": "assets/browser-BvnGYiiL.js",
+    "name": "browser",
+    "src": "node_modules/qrcode/lib/browser.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
   "resources/css/app.css": {
     "file": "assets/app-BTLAvK9u.css",
     "name": "app",
@@ -9,12 +18,13 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-ROMHN0kc.js",
+    "file": "assets/app-CaNcFW8h.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
-      "resources/js/hero-webgl.js"
+      "resources/js/hero-webgl.js",
+      "node_modules/qrcode/lib/browser.js"
     ]
   },
   "resources/js/hero-webgl.js": {

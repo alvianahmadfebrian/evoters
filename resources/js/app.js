@@ -197,3 +197,21 @@ window.showAppToast = function (message, type = 'success') {
         setTimeout(() => toast.remove(), 300);
     }, 3400);
 };
+
+// Self-hosted ISO/IEC 18004 QR Code helper (lazy-loaded via Vite, zero external CDN dependency)
+let _qrLibPromise = null;
+window.renderEvotersQrToCanvas = async function (canvas, text, opts = {}) {
+    if (!_qrLibPromise) {
+        _qrLibPromise = import('qrcode');
+    }
+    const mod = await _qrLibPromise;
+    const QR = mod.default || mod;
+    return QR.toCanvas(canvas, text, {
+        width: 560,
+        margin: 2,
+        errorCorrectionLevel: 'H',
+        color: { dark: '#0f172a', light: '#ffffff' },
+        ...opts,
+    });
+};
+window.dispatchEvent(new Event('evoters-qr-ready'));
