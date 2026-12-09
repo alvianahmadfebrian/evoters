@@ -324,6 +324,8 @@ class VotingController extends Controller
             $qrisData = $this->ipaymuService->createDirectQris($vote, $candidate, $event, $name, $quantity);
             if ($qrisData) {
                 $vote->update([
+                    'ipaymu_trx_id' => isset($qrisData['transaction_id']) ? (string) $qrisData['transaction_id'] : $vote->ipaymu_trx_id,
+                    'ipaymu_fee' => (float) ($qrisData['fee'] ?? 0),
                     'qr_image' => $qrisData['qr_image'] ?? null,
                     'qr_string' => $qrisData['qr_string'] ?? null,
                     'payment_url' => $qrisData['qr_image'] ?? null,
@@ -909,6 +911,7 @@ class VotingController extends Controller
                         'payment_status' => 'completed',
                         'is_locked' => (bool) ($verification['is_locked'] ?? false),
                         'ipaymu_trx_id' => $verification['trx_id'] ?? $vote->ipaymu_trx_id,
+                        'ipaymu_fee' => $verification['fee'] !== null ? (float) $verification['fee'] : $vote->ipaymu_fee,
                         'voted_at' => now(),
                     ]);
 
@@ -916,12 +919,17 @@ class VotingController extends Controller
                         'vote_id' => $vote->id,
                         'reference_id' => $referenceId,
                         'amount' => $vote->amount,
+                        'ipaymu_fee' => $vote->ipaymu_fee,
                     ]);
                     return response()->json(['message' => 'Notification processed successfully.']);
                 }
 
                 if ($verification['status'] === 'failed') {
-                    $vote->update(['payment_status' => 'failed']);
+                    $vote->update([
+                        'payment_status' => 'failed',
+                        'ipaymu_trx_id' => $verification['trx_id'] ?? $vote->ipaymu_trx_id,
+                        'ipaymu_fee' => $verification['fee'] !== null ? (float) $verification['fee'] : $vote->ipaymu_fee,
+                    ]);
                     Log::info('Vote marked as failed via verified iPaymu webhook', [
                         'vote_id' => $vote->id,
                         'reference_id' => $referenceId,

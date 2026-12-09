@@ -15,6 +15,7 @@ class Vote extends Model
         'payment_status',
         'is_locked',
         'amount',
+        'ipaymu_fee',
         'payment_ref',
         'ipaymu_trx_id',
         'payment_url',
@@ -27,9 +28,18 @@ class Vote extends Model
 
     protected $casts = [
         'is_locked' => 'boolean',
+        'ipaymu_fee' => 'float',
         'voted_at' => 'datetime',
         'payment_expired_at' => 'datetime',
     ];
+
+    /**
+     * Net amount received by merchant after deducting iPaymu transaction fee.
+     */
+    public function getNetAmountAttribute(): float
+    {
+        return max(0, (float) $this->amount - (float) ($this->ipaymu_fee ?? 0));
+    }
 
     /**
      * Get the event that owns the vote.

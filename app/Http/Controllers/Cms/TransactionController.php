@@ -58,13 +58,22 @@ class TransactionController extends Controller
             ->when($request->filled('date_from'), fn($q) => $q->whereDate('created_at', '>=', $request->input('date_from')))
             ->when($request->filled('date_to'), fn($q) => $q->whereDate('created_at', '<=', $request->input('date_to')));
 
+        $completedAmount = (float) (clone $summaryBase)->where('payment_status', 'completed')->sum('amount');
+        $completedFee = (float) (clone $summaryBase)->where('payment_status', 'completed')->sum('ipaymu_fee');
+        $lockedAmount = (float) (clone $summaryBase)->where('is_locked', true)->sum('amount');
+        $lockedFee = (float) (clone $summaryBase)->where('is_locked', true)->sum('ipaymu_fee');
+
         $summary = [
             'total_trx' => (clone $summaryBase)->count(),
             'completed_trx' => (clone $summaryBase)->where('payment_status', 'completed')->count(),
-            'completed_amount' => (float) (clone $summaryBase)->where('payment_status', 'completed')->sum('amount'),
+            'completed_amount' => $completedAmount,
+            'completed_fee' => $completedFee,
+            'completed_net' => max(0, $completedAmount - $completedFee),
             'completed_votes' => (int) (clone $summaryBase)->where('payment_status', 'completed')->sum('quantity'),
             'locked_trx' => (clone $summaryBase)->where('is_locked', true)->count(),
-            'locked_amount' => (float) (clone $summaryBase)->where('is_locked', true)->sum('amount'),
+            'locked_amount' => $lockedAmount,
+            'locked_fee' => $lockedFee,
+            'locked_net' => max(0, $lockedAmount - $lockedFee),
             'pending_trx' => (clone $summaryBase)->where('payment_status', 'pending')->count(),
             'pending_amount' => (float) (clone $summaryBase)->where('payment_status', 'pending')->sum('amount'),
             'failed_trx' => (clone $summaryBase)->where('payment_status', 'failed')->count(),
@@ -84,7 +93,7 @@ class TransactionController extends Controller
     }
 
     /**
-     * Sync Locked & iPaymu Transaction IDs directly from iPaymu /api/v2/history (fast, <2s).
+     * Sync Locked, iPaymu Transaction IDs, and iPaymu Fees directly from iPaymu /api/v2/history.
      */
     public function syncIpaymu(IpaymuService $ipaymuService)
     {
@@ -92,8 +101,11 @@ class TransactionController extends Controller
             return back()->with('error', 'Kredensial iPaymu (IPAYMU_VA / IPAYMU_API_KEY) belum dikonfigurasi di .env.');
         }
 
+        @set_time_limit(120);
+
         $lockedRefs = [];
         $trxByRef = [];
+        $feeByRef = [];
         $gotAnyPage = false;
 
         // Pass 1: Fetch ALL Locked transactions via lockStatus=1 (max 20/page per iPaymu API -> 33 locked rows = 2 fast calls)
@@ -116,6 +128,9 @@ class TransactionController extends Controller
                 if (isset($row['TransactionId'])) {
                     $trxByRef[$ref] = (string) $row['TransactionId'];
                 }
+                if (isset($row['Fee'])) {
+                    $feeByRef[$ref] = (float) $row['Fee'];
+                }
                 if (!empty($row['IsLocked'])) {
                     $lockedRefs[$ref] = true;
                 }
@@ -131,8 +146,19 @@ class TransactionController extends Controller
             return back()->with('error', 'Gagal mengambil riwayat transaksi dari API iPaymu. Silakan coba sesaat lagi.');
         }
 
-        // Pass 2: Fetch 2 latest general pages (40 recent rows) to populate iPaymu TransactionId
-        for ($page = 1; $page <= 2; $page++) {
+        // Pass 2: Fetch general history to populate iPaymu Fee & TransactionId.
+        // If older completed/pending paid votes still have missing fee (0), backfill across pages once;
+        // subsequent syncs only fetch the 2 latest pages (<1s).
+        $needsFeeBackfill = Vote::where('amount', '>', 0)
+            ->whereIn('payment_status', ['completed', 'pending'])
+            ->where(function ($q) {
+                $q->whereNull('ipaymu_fee')->orWhere('ipaymu_fee', '<=', 0);
+            })
+            ->exists();
+
+        $maxGeneralPages = $needsFeeBackfill ? 65 : 2;
+
+        for ($page = 1; $page <= $maxGeneralPages; $page++) {
             $data = $ipaymuService->getTransactionHistory($page, 20);
             if (!$data) {
                 break;
@@ -143,10 +169,16 @@ class TransactionController extends Controller
             }
             foreach ($rows as $row) {
                 $ref = trim((string) ($row['ReferenceId'] ?? ''));
-                if ($ref !== '' && isset($row['TransactionId'])) {
+                if ($ref === '') {
+                    continue;
+                }
+                if (isset($row['TransactionId'])) {
                     $trxByRef[$ref] = (string) $row['TransactionId'];
                 }
-                if ($ref !== '' && !empty($row['IsLocked'])) {
+                if (isset($row['Fee'])) {
+                    $feeByRef[$ref] = (float) $row['Fee'];
+                }
+                if (!empty($row['IsLocked'])) {
                     $lockedRefs[$ref] = true;
                 }
             }
@@ -167,19 +199,28 @@ class TransactionController extends Controller
                 ->update(['is_locked' => false]);
         }
 
-        // Update matching votes with is_locked & ipaymu_trx_id
-        $allRefs = array_keys($trxByRef);
+        // Update matching votes with is_locked, ipaymu_trx_id, and ipaymu_fee in chunks
+        $allRefs = array_values(array_unique(array_merge(array_keys($trxByRef), array_keys($feeByRef))));
         $syncedCount = 0;
-        if (!empty($allRefs)) {
-            $votes = Vote::whereIn('payment_ref', $allRefs)->get();
+
+        foreach (array_chunk($allRefs, 200) as $refChunk) {
+            $votes = Vote::whereIn('payment_ref', $refChunk)->get();
             foreach ($votes as $vote) {
                 $isLocked = isset($lockedRefs[$vote->payment_ref]);
                 $trxId = $trxByRef[$vote->payment_ref] ?? $vote->ipaymu_trx_id;
+                $fee = array_key_exists($vote->payment_ref, $feeByRef)
+                    ? (float) $feeByRef[$vote->payment_ref]
+                    : (float) ($vote->ipaymu_fee ?? 0);
 
-                if ($vote->is_locked !== $isLocked || $vote->ipaymu_trx_id !== $trxId) {
+                if (
+                    $vote->is_locked !== $isLocked
+                    || $vote->ipaymu_trx_id !== $trxId
+                    || abs((float) ($vote->ipaymu_fee ?? 0) - $fee) > 0.001
+                ) {
                     $vote->update([
                         'is_locked' => $isLocked,
                         'ipaymu_trx_id' => $trxId,
+                        'ipaymu_fee' => $fee,
                     ]);
                 }
                 $syncedCount++;
@@ -187,10 +228,11 @@ class TransactionController extends Controller
         }
 
         $totalLockedInDb = Vote::where('is_locked', true)->count();
+        $totalFeeInDb = (float) Vote::where('payment_status', 'completed')->sum('ipaymu_fee');
 
         return back()->with(
             'success',
-            "Sinkronisasi iPaymu selesai! {$totalLockedInDb} transaksi berstatus Locked ditemukan (dari {$syncedCount} transaksi diperiksa)."
+            "Sinkronisasi iPaymu selesai! {$totalLockedInDb} transaksi Locked & potongan biaya Rp " . number_format($totalFeeInDb, 0, ',', '.') . " berhasil disinkronkan ({$syncedCount} transaksi diperiksa)."
         );
     }
 }

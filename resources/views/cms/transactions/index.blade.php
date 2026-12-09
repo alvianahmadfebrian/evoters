@@ -36,6 +36,14 @@
             <p class="text-[11px] text-slate-400 font-medium">
                 {{ number_format($summary['completed_trx'], 0, ',', '.') }} trx &bull; {{ number_format($summary['completed_votes'], 0, ',', '.') }} suara
             </p>
+            @if(($summary['completed_fee'] ?? 0) > 0)
+                <p class="text-[10px] font-mono font-semibold text-rose-500">
+                    Biaya Rp {{ number_format($summary['completed_fee'], 0, ',', '.') }}
+                </p>
+                <p class="text-[10px] font-mono font-bold text-slate-600">
+                    Bersih Rp {{ number_format($summary['completed_net'], 0, ',', '.') }}
+                </p>
+            @endif
         </div>
 
         <a href="{{ route('cms.transactions.index', array_merge(request()->except('page'), ['status' => 'locked'])) }}" class="bg-white border border-purple-200/80 hover:border-purple-400 rounded-2xl p-4 shadow-2xs space-y-1.5 transition-colors block">
@@ -51,6 +59,14 @@
             <p class="text-[11px] text-slate-400 font-medium">
                 {{ number_format($summary['locked_trx'], 0, ',', '.') }} transaksi ditahan
             </p>
+            @if(($summary['locked_fee'] ?? 0) > 0)
+                <p class="text-[10px] font-mono font-semibold text-rose-500">
+                    Biaya Rp {{ number_format($summary['locked_fee'], 0, ',', '.') }}
+                </p>
+                <p class="text-[10px] font-mono font-bold text-purple-700/80">
+                    Bersih Rp {{ number_format($summary['locked_net'], 0, ',', '.') }}
+                </p>
+            @endif
         </a>
 
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-1.5">
@@ -209,12 +225,17 @@
                                 </p>
                             </td>
 
-                            <!-- Amount & Votes -->
+                            <!-- Amount, iPaymu Fee & Votes -->
                             <td class="px-4 py-4 whitespace-nowrap font-mono">
                                 @if($tx->amount > 0)
                                     <p class="text-[13px] font-extrabold {{ $tx->payment_status === 'completed' ? 'text-emerald-600' : 'text-slate-900' }}">
                                         Rp {{ number_format($tx->amount, 0, ',', '.') }}
                                     </p>
+                                    @if((float) ($tx->ipaymu_fee ?? 0) > 0)
+                                        <p class="text-[11px] font-semibold text-rose-500 mt-0.5">
+                                            Biaya Rp {{ number_format($tx->ipaymu_fee, 0, ',', '.') }}
+                                        </p>
+                                    @endif
                                     <p class="text-[11px] font-sans font-semibold text-gold-700 mt-0.5">
                                         +{{ number_format($tx->quantity, 0, ',', '.') }} suara
                                     </p>

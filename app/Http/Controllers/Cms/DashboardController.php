@@ -26,6 +26,9 @@ class DashboardController extends Controller
 
         $startOfMonth = now()->startOfMonth();
 
+        $totalRevenue = (float) Vote::where('payment_status', 'completed')->sum('amount');
+        $totalFee = (float) Vote::where('payment_status', 'completed')->sum('ipaymu_fee');
+
         $stats = [
             'total_events' => Event::count(),
             'active_events' => Event::where('status', 'active')->count(),
@@ -34,7 +37,9 @@ class DashboardController extends Controller
             'votes_this_month' => (int) Vote::where('payment_status', 'completed')->where('voted_at', '>=', $startOfMonth)->sum('quantity'),
             'total_tokens' => Token::count(),
             'used_tokens' => Token::where('is_used', true)->count(),
-            'total_revenue' => (float) Vote::where('payment_status', 'completed')->sum('amount'),
+            'total_revenue' => $totalRevenue,
+            'total_fee' => $totalFee,
+            'net_revenue' => max(0, $totalRevenue - $totalFee),
             'revenue_this_month' => (float) Vote::where('payment_status', 'completed')->where('voted_at', '>=', $startOfMonth)->sum('amount'),
             'ipaymu_balance' => $ipaymuData['merchant_balance'] ?? null,
             'ipaymu_va' => $ipaymuData['va'] ?? config('services.ipaymu.va', env('IPAYMU_VA', '')),

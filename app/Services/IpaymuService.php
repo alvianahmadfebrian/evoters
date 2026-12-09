@@ -389,6 +389,7 @@ class IpaymuService
         $remoteDesc = strtolower((string) ($txData['StatusDesc'] ?? ''));
         $isLocked = !empty($txData['IsLocked']) || str_contains($remoteDesc, 'lock');
         $remoteTrxId = isset($txData['TransactionId']) ? (string) $txData['TransactionId'] : $trxId;
+        $remoteFee = isset($txData['Fee']) ? (float) $txData['Fee'] : null;
 
         if ($remoteStatus === 1 || $remoteStatus === 6 || $remoteDesc === 'berhasil' || $remoteDesc === 'success') {
             return [
@@ -396,6 +397,7 @@ class IpaymuService
                 'status' => 'completed',
                 'is_locked' => $isLocked,
                 'trx_id' => $remoteTrxId,
+                'fee' => $remoteFee,
                 'reason' => 'Verified via iPaymu server-to-server inquiry.',
             ];
         }
@@ -406,6 +408,7 @@ class IpaymuService
                 'status' => 'failed',
                 'is_locked' => false,
                 'trx_id' => $remoteTrxId,
+                'fee' => $remoteFee,
                 'reason' => 'Transaction marked failed/expired by iPaymu.',
             ];
         }
@@ -415,6 +418,7 @@ class IpaymuService
             'status' => 'pending',
             'is_locked' => $isLocked,
             'trx_id' => $remoteTrxId,
+            'fee' => $remoteFee,
             'reason' => 'Transaction still pending at iPaymu.',
         ];
     }

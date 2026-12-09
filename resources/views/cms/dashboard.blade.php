@@ -54,10 +54,15 @@
                 </div>
             </div>
 
-            <div class="relative z-10 pt-5">
+            <div class="relative z-10 pt-5 space-y-1">
                 <p class="text-[11px] font-medium text-white/65">
                     Akumulasi seluruh transaksi voting terverifikasi
                 </p>
+                @if(($stats['total_fee'] ?? 0) > 0)
+                    <p class="text-[11px] font-mono text-gold-300/90">
+                        Bersih Rp {{ number_format($stats['net_revenue'], 0, ',', '.') }} &bull; Biaya iPaymu Rp {{ number_format($stats['total_fee'], 0, ',', '.') }}
+                    </p>
+                @endif
             </div>
         </div>
 
@@ -180,17 +185,25 @@
                                 </td>
                                 <td class="px-4 py-3.5 whitespace-nowrap font-mono">
                                     @if($vote->amount > 0)
-                                        <span class="font-bold {{ $vote->payment_status === 'completed' ? 'text-emerald-600' : 'text-rose-600' }}">
+                                        <span class="font-bold {{ $vote->payment_status === 'completed' ? 'text-emerald-600' : 'text-slate-900' }}">
                                             Rp {{ number_format($vote->amount, 0, ',', '.') }}
                                         </span>
-                                        <span class="text-[10px] text-slate-400 block">+{{ $vote->quantity }} suara</span>
+                                        @if((float) ($vote->ipaymu_fee ?? 0) > 0)
+                                            <span class="text-[10px] font-semibold text-rose-500 block">Biaya Rp {{ number_format($vote->ipaymu_fee, 0, ',', '.') }}</span>
+                                        @endif
+                                        <span class="text-[10px] font-sans text-slate-400 block">+{{ $vote->quantity }} suara</span>
                                     @else
                                         <span class="font-bold text-[#162750]">+{{ $vote->quantity }} suara</span>
                                         <span class="text-[10px] text-slate-400 block">Gratis</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5 whitespace-nowrap">
-                                    @if($vote->payment_status === 'completed')
+                                    @if($vote->is_locked)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-[10px]">
+                                            <i class="fa-solid fa-lock text-[9px]"></i>
+                                            <span>Locked</span>
+                                        </span>
+                                    @elseif($vote->payment_status === 'completed')
                                         <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">
                                             Berhasil
                                         </span>
