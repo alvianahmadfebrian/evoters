@@ -254,6 +254,15 @@
                     </div>
                 @endif
 
+                @if(session('error'))
+                    <div id="cms-session-error-alert" class="mb-5 px-4 py-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium">
+                        <span>{{ session('error') }}</span>
+                        <button onclick="document.getElementById('cms-session-error-alert').remove()" class="text-rose-600 hover:text-rose-800 p-1 cursor-pointer">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                @endif
+
                 @if($errors->any())
                     <div id="cms-error-alert" class="mb-5 px-4 py-3.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs">
                         <div class="flex items-start justify-between gap-3">

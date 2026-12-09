@@ -282,20 +282,23 @@ class IpaymuService
 
     /**
      * Fetch transaction history page from iPaymu /api/v2/history to sync Locked / settlement status.
+     * Note: iPaymu /api/v2/history caps `limit` at 20 per page.
      */
-    public function getTransactionHistory(int $page = 1, int $limit = 50, array $extra = []): ?array
+    public function getTransactionHistory(int $page = 1, int $limit = 20, array $extra = []): ?array
     {
         if (!$this->isConfigured()) {
             return null;
         }
+
+        $safeLimit = max(1, min(20, $limit));
 
         $url = $this->baseUrl . '/api/v2/history';
         $method = 'POST';
         $body = array_merge([
             'account' => $this->va,
             'order' => 'DESC',
-            'limit' => $limit,
-            'page' => $page,
+            'limit' => $safeLimit,
+            'page' => max(1, $page),
         ], $extra);
 
         try {
@@ -318,6 +321,7 @@ class IpaymuService
             } else {
                 Log::warning('iPaymu getTransactionHistory HTTP error', [
                     'http_status' => $response->status(),
+                    'body' => substr($response->body(), 0, 500),
                 ]);
             }
         } catch (\Exception $e) {

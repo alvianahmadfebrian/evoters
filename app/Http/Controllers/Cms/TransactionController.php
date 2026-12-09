@@ -96,9 +96,9 @@ class TransactionController extends Controller
         $trxByRef = [];
         $gotAnyPage = false;
 
-        // Pass 1: Fetch ALL Locked transactions via lockStatus=1 (50/page -> 33 locked rows = 1 single API call!)
-        for ($page = 1; $page <= 10; $page++) {
-            $data = $ipaymuService->getTransactionHistory($page, 50, ['lockStatus' => 1]);
+        // Pass 1: Fetch ALL Locked transactions via lockStatus=1 (max 20/page per iPaymu API -> 33 locked rows = 2 fast calls)
+        for ($page = 1; $page <= 15; $page++) {
+            $data = $ipaymuService->getTransactionHistory($page, 20, ['lockStatus' => 1]);
             if (!$data) {
                 break;
             }
@@ -131,9 +131,9 @@ class TransactionController extends Controller
             return back()->with('error', 'Gagal mengambil riwayat transaksi dari API iPaymu. Silakan coba sesaat lagi.');
         }
 
-        // Pass 2: Fetch 2 latest general pages (100 recent rows) to populate iPaymu TransactionId
+        // Pass 2: Fetch 2 latest general pages (40 recent rows) to populate iPaymu TransactionId
         for ($page = 1; $page <= 2; $page++) {
-            $data = $ipaymuService->getTransactionHistory($page, 50);
+            $data = $ipaymuService->getTransactionHistory($page, 20);
             if (!$data) {
                 break;
             }
