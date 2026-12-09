@@ -283,7 +283,7 @@ class IpaymuService
     /**
      * Fetch transaction history page from iPaymu /api/v2/history to sync Locked / settlement status.
      */
-    public function getTransactionHistory(int $page = 1, int $limit = 100): ?array
+    public function getTransactionHistory(int $page = 1, int $limit = 50, array $extra = []): ?array
     {
         if (!$this->isConfigured()) {
             return null;
@@ -291,11 +291,12 @@ class IpaymuService
 
         $url = $this->baseUrl . '/api/v2/history';
         $method = 'POST';
-        $body = [
+        $body = array_merge([
+            'account' => $this->va,
             'order' => 'DESC',
             'limit' => $limit,
             'page' => $page,
-        ];
+        ], $extra);
 
         try {
             $jsonBody = json_encode($body, JSON_UNESCAPED_SLASHES);
@@ -382,11 +383,15 @@ class IpaymuService
         // Authoritative status from iPaymu server (Status: 1/6 = berhasil/settled, 0 = pending, -2 = expired/failed)
         $remoteStatus = (int) ($txData['Status'] ?? -99);
         $remoteDesc = strtolower((string) ($txData['StatusDesc'] ?? ''));
+        $isLocked = !empty($txData['IsLocked']) || str_contains($remoteDesc, 'lock');
+        $remoteTrxId = isset($txData['TransactionId']) ? (string) $txData['TransactionId'] : $trxId;
 
         if ($remoteStatus === 1 || $remoteStatus === 6 || $remoteDesc === 'berhasil' || $remoteDesc === 'success') {
             return [
                 'verified' => true,
                 'status' => 'completed',
+                'is_locked' => $isLocked,
+                'trx_id' => $remoteTrxId,
                 'reason' => 'Verified via iPaymu server-to-server inquiry.',
             ];
         }
@@ -395,6 +400,8 @@ class IpaymuService
             return [
                 'verified' => true,
                 'status' => 'failed',
+                'is_locked' => false,
+                'trx_id' => $remoteTrxId,
                 'reason' => 'Transaction marked failed/expired by iPaymu.',
             ];
         }
@@ -402,6 +409,8 @@ class IpaymuService
         return [
             'verified' => true,
             'status' => 'pending',
+            'is_locked' => $isLocked,
+            'trx_id' => $remoteTrxId,
             'reason' => 'Transaction still pending at iPaymu.',
         ];
     }

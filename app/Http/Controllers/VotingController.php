@@ -907,6 +907,8 @@ class VotingController extends Controller
                 if ($verification['status'] === 'completed') {
                     $vote->update([
                         'payment_status' => 'completed',
+                        'is_locked' => (bool) ($verification['is_locked'] ?? false),
+                        'ipaymu_trx_id' => $verification['trx_id'] ?? $vote->ipaymu_trx_id,
                         'voted_at' => now(),
                     ]);
 

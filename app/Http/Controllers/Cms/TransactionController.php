@@ -93,73 +93,102 @@ class TransactionController extends Controller
         }
 
         $syncedCount = 0;
-        $lockedCount = 0;
-        $maxPages = 15; // Up to 1.500 latest transactions
+        $lockedRefs = [];
+        $trxByRef = [];
+        $gotAnyPage = false;
 
-        for ($page = 1; $page <= $maxPages; $page++) {
-            $data = $ipaymuService->getTransactionHistory($page, 100);
+        // Pass 1: Fetch transactions specifically filtered by lockStatus=1 (fast, pulls all Locked rows immediately)
+        for ($page = 1; $page <= 10; $page++) {
+            $data = $ipaymuService->getTransactionHistory($page, 50, ['lockStatus' => 1]);
             if (!$data) {
-                if ($page === 1) {
-                    return back()->with('error', 'Gagal mengambil riwayat transaksi dari API iPaymu. Silakan coba sesaat lagi.');
-                }
                 break;
             }
-
+            $gotAnyPage = true;
             $rows = $data['Transaction'] ?? [];
             if (empty($rows) || !is_array($rows)) {
                 break;
             }
 
-            $refs = [];
-            $byRef = [];
             foreach ($rows as $row) {
                 $ref = trim((string) ($row['ReferenceId'] ?? ''));
                 if ($ref === '') {
                     continue;
                 }
-                $refs[] = $ref;
-                $byRef[$ref] = $row;
-            }
-
-            if (!empty($refs)) {
-                $votes = Vote::whereIn('payment_ref', $refs)->get();
-                foreach ($votes as $vote) {
-                    $row = $byRef[$vote->payment_ref] ?? null;
-                    if (!$row) {
-                        continue;
-                    }
-
-                    $statusDesc = strtolower((string) ($row['StatusDesc'] ?? ''));
-                    $statusCode = (int) ($row['Status'] ?? -99);
-                    $isLocked = str_contains($statusDesc, 'lock')
-                        || $statusCode === 7
-                        || !empty($row['IsLocked']);
-
-                    $trxId = isset($row['TransactionId']) ? (string) $row['TransactionId'] : $vote->ipaymu_trx_id;
-
-                    if ($vote->is_locked !== $isLocked || $vote->ipaymu_trx_id !== $trxId) {
-                        $vote->update([
-                            'is_locked' => $isLocked,
-                            'ipaymu_trx_id' => $trxId,
-                        ]);
-                    }
-
-                    $syncedCount++;
-                    if ($isLocked) {
-                        $lockedCount++;
-                    }
+                if (isset($row['TransactionId'])) {
+                    $trxByRef[$ref] = (string) $row['TransactionId'];
+                }
+                $statusDesc = strtolower((string) ($row['StatusDesc'] ?? ''));
+                $isLocked = !empty($row['IsLocked']) || str_contains($statusDesc, 'lock');
+                if ($isLocked) {
+                    $lockedRefs[$ref] = true;
                 }
             }
 
             $totalPages = (int) ($data['Pagination']['total_page'] ?? $page);
-            if ($page >= $totalPages) {
+            if ($page >= $totalPages || count($rows) < 50) {
                 break;
             }
         }
 
+        // Pass 2: Also scan recent general history (up to 1.000 latest) to populate iPaymu TransactionId & verify IsLocked
+        for ($page = 1; $page <= 20; $page++) {
+            $data = $ipaymuService->getTransactionHistory($page, 50);
+            if (!$data) {
+                break;
+            }
+            $gotAnyPage = true;
+            $rows = $data['Transaction'] ?? [];
+            if (empty($rows) || !is_array($rows)) {
+                break;
+            }
+
+            foreach ($rows as $row) {
+                $ref = trim((string) ($row['ReferenceId'] ?? ''));
+                if ($ref === '') {
+                    continue;
+                }
+                if (isset($row['TransactionId'])) {
+                    $trxByRef[$ref] = (string) $row['TransactionId'];
+                }
+                $statusDesc = strtolower((string) ($row['StatusDesc'] ?? ''));
+                if (!empty($row['IsLocked']) || str_contains($statusDesc, 'lock')) {
+                    $lockedRefs[$ref] = true;
+                }
+            }
+
+            $totalPages = (int) ($data['Pagination']['total_page'] ?? $page);
+            if ($page >= $totalPages || count($rows) < 50) {
+                break;
+            }
+        }
+
+        if (!$gotAnyPage) {
+            return back()->with('error', 'Gagal mengambil riwayat transaksi dari API iPaymu. Silakan coba sesaat lagi.');
+        }
+
+        // Update matching votes in DB
+        $allRefs = array_keys($trxByRef);
+        if (!empty($allRefs)) {
+            $votes = Vote::whereIn('payment_ref', $allRefs)->get();
+            foreach ($votes as $vote) {
+                $isLocked = isset($lockedRefs[$vote->payment_ref]);
+                $trxId = $trxByRef[$vote->payment_ref] ?? $vote->ipaymu_trx_id;
+
+                if ($vote->is_locked !== $isLocked || $vote->ipaymu_trx_id !== $trxId) {
+                    $vote->update([
+                        'is_locked' => $isLocked,
+                        'ipaymu_trx_id' => $trxId,
+                    ]);
+                }
+                $syncedCount++;
+            }
+        }
+
+        $totalLockedInDb = Vote::where('is_locked', true)->count();
+
         return back()->with(
             'success',
-            "Sinkronisasi iPaymu selesai: {$syncedCount} transaksi diperiksa, {$lockedCount} transaksi berstatus Locked."
+            "Sinkronisasi iPaymu selesai: {$syncedCount} transaksi diperiksa, {$totalLockedInDb} transaksi berstatus Locked."
         );
     }
 }
