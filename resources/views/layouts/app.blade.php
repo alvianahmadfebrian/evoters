@@ -43,6 +43,9 @@
             opacity: 1;
             transform: translateY(0);
         }
+        .evoters-ad-wrapper:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+            display: none !important;
+        }
     </style>
 
     @if (!request()->routeIs('vote.pay'))

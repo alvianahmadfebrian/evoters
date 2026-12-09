@@ -115,6 +115,9 @@
                     {!! nl2br(e($article->content)) !!}
                 </div>
 
+                <!-- AdSense Slot: Article Detail -->
+                <x-ad-slot slot="article" />
+
                 <!-- Article Footer -->
                 <footer class="pt-6 mt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-center gap-2 text-xs">

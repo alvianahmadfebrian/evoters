@@ -325,6 +325,9 @@
         @endif
     </section>
 
+    <!-- AdSense Slot: Event Ballot Page (below candidates so voting stays distraction-free) -->
+    <x-ad-slot slot="ballot" />
+
 </div>
 @endsection
 

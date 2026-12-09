@@ -333,6 +333,9 @@
             </section>
         @endif
 
+        <!-- AdSense Slot: Live Results Page -->
+        <x-ad-slot slot="results" />
+
         <!-- Category Leaders Summary (shown on "Semua Kategori" when event has categories) -->
         @if(isset($categorySummaries) && $categorySummaries->isNotEmpty())
             <section class="space-y-4">

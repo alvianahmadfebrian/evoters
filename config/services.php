@@ -47,5 +47,15 @@ return [
         'base_url' => env('IPAYMU_BASE_URL', 'https://my.ipaymu.com'),
     ],
 
+    'adsense' => [
+        'client' => env('ADSENSE_CLIENT', 'ca-pub-5897300949648850'),
+        'slots' => [
+            'home' => env('ADSENSE_SLOT_HOME'),
+            'ballot' => env('ADSENSE_SLOT_BALLOT'),
+            'results' => env('ADSENSE_SLOT_RESULTS'),
+            'article' => env('ADSENSE_SLOT_ARTICLE'),
+        ],
+    ],
+
 ];
 

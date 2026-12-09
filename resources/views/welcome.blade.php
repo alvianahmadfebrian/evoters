@@ -393,6 +393,9 @@
         </div>
     </section>
 
+    <!-- AdSense Slot: Homepage -->
+    <x-ad-slot slot="home" />
+
     <!-- ==================== LATEST NEWS & ARTICLES ==================== -->
     <section class="space-y-8" data-reveal>
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200/70">
