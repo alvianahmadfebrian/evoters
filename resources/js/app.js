@@ -223,15 +223,6 @@ window.dispatchEvent(new Event('evoters-qr-ready'));
         return;
     }
 
-    // Block right-click context menu except inside editable inputs/textareas
-    document.addEventListener('contextmenu', (e) => {
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) {
-            return;
-        }
-        e.preventDefault();
-    });
-
     // Prevent dragging images out of the page
     document.addEventListener('dragstart', (e) => {
         if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'img') {
