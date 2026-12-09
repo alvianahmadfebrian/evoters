@@ -6,68 +6,98 @@
 @section('content')
 <div class="space-y-6">
 
+    <!-- Top Header & iPaymu Sync Button -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-950">Riwayat Transaksi &amp; Status iPaymu</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pantau status Berhasil, Menunggu Pembayaran, Gagal, dan transaksi Locked dari iPaymu.</p>
+        </div>
+        <form action="{{ route('cms.transactions.sync') }}" method="POST">
+            @csrf
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#162750] hover:bg-[#1e3468] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer">
+                <i class="fa-solid fa-arrows-rotate text-[11px] text-gold-300"></i>
+                <span>Sinkronisasi Status iPaymu</span>
+            </button>
+        </form>
+    </div>
+
     <!-- Summary KPI Strip (iPaymu Statistik Style) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1.5">
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-1.5">
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Transaksi Berhasil</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Berhasil</span>
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
                     <i class="fa-solid fa-check"></i>
                 </span>
             </div>
-            <p class="text-lg sm:text-xl font-extrabold text-emerald-600 font-mono">
+            <p class="text-base sm:text-lg font-extrabold text-emerald-600 font-mono truncate">
                 Rp {{ number_format($summary['completed_amount'], 0, ',', '.') }}
             </p>
             <p class="text-[11px] text-slate-400 font-medium">
-                {{ number_format($summary['completed_trx'], 0, ',', '.') }} transaksi &bull; {{ number_format($summary['completed_votes'], 0, ',', '.') }} suara sah
+                {{ number_format($summary['completed_trx'], 0, ',', '.') }} trx &bull; {{ number_format($summary['completed_votes'], 0, ',', '.') }} suara
             </p>
         </div>
 
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1.5">
+        <a href="{{ route('cms.transactions.index', array_merge(request()->except('page'), ['status' => 'locked'])) }}" class="bg-white border border-purple-200/80 hover:border-purple-400 rounded-2xl p-4 shadow-2xs space-y-1.5 transition-colors block">
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Menunggu Pembayaran</span>
+                <span class="text-[10px] font-bold text-purple-600 uppercase tracking-wider">Locked (iPaymu)</span>
+                <span class="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-lock"></i>
+                </span>
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-purple-700 font-mono truncate">
+                Rp {{ number_format($summary['locked_amount'], 0, ',', '.') }}
+            </p>
+            <p class="text-[11px] text-slate-400 font-medium">
+                {{ number_format($summary['locked_trx'], 0, ',', '.') }} transaksi ditahan
+            </p>
+        </a>
+
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-1.5">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pending</span>
                 <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs">
                     <i class="fa-regular fa-clock"></i>
                 </span>
             </div>
-            <p class="text-lg sm:text-xl font-extrabold text-amber-600 font-mono">
+            <p class="text-base sm:text-lg font-extrabold text-amber-600 font-mono truncate">
                 Rp {{ number_format($summary['pending_amount'], 0, ',', '.') }}
             </p>
             <p class="text-[11px] text-slate-400 font-medium">
-                {{ number_format($summary['pending_trx'], 0, ',', '.') }} transaksi pending
+                {{ number_format($summary['pending_trx'], 0, ',', '.') }} menunggu bayar
             </p>
         </div>
 
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1.5">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-1.5">
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Transaksi</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Transaksi</span>
                 <span class="w-7 h-7 rounded-lg bg-[#162750]/10 text-[#162750] flex items-center justify-center text-xs">
                     <i class="fa-solid fa-receipt"></i>
                 </span>
             </div>
-            <p class="text-lg sm:text-xl font-extrabold text-[#162750] font-mono">
+            <p class="text-base sm:text-lg font-extrabold text-[#162750] font-mono">
                 {{ number_format($summary['total_trx'], 0, ',', '.') }}
             </p>
             @php
                 $successRate = $summary['total_trx'] > 0 ? round(($summary['completed_trx'] / $summary['total_trx']) * 100, 1) : 0;
             @endphp
             <p class="text-[11px] text-slate-400 font-medium">
-                Tingkat keberhasilan {{ $successRate }}%
+                Keberhasilan {{ $successRate }}%
             </p>
         </div>
 
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-1.5">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-1.5 col-span-2 lg:col-span-1">
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Gagal / Expired</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Gagal / Expired</span>
                 <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs">
                     <i class="fa-solid fa-xmark"></i>
                 </span>
             </div>
-            <p class="text-lg sm:text-xl font-extrabold text-rose-600 font-mono">
+            <p class="text-base sm:text-lg font-extrabold text-rose-600 font-mono">
                 {{ number_format($summary['failed_trx'], 0, ',', '.') }}
             </p>
             <p class="text-[11px] text-slate-400 font-medium">
-                Transaksi tidak selesai
+                Tidak selesai
             </p>
         </div>
     </div>
@@ -93,6 +123,7 @@
                 <label class="block text-[11px] font-bold text-slate-500">Status</label>
                 <select name="status" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:border-gold-500 focus:outline-none">
                     <option value="">Semua Status</option>
+                    <option value="locked" {{ request('status') === 'locked' ? 'selected' : '' }}>Locked (iPaymu)</option>
                     <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Berhasil</option>
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Pembayaran</option>
                     <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>Gagal / Expired</option>
@@ -157,7 +188,7 @@
                             <!-- ID, Ref + Copy, Timestamp (exact iPaymu left column style) -->
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="font-extrabold font-mono text-slate-900 text-[13px]">#{{ $tx->id }}</span>
+                                    <span class="font-extrabold font-mono text-slate-900 text-[13px]">#{{ $tx->ipaymu_trx_id ?: $tx->id }}</span>
                                     @if($tx->payment_ref)
                                         <button
                                             type="button"
@@ -220,7 +251,12 @@
 
                             <!-- Status Pill (iPaymu style) -->
                             <td class="px-6 py-4 text-right whitespace-nowrap">
-                                @if($tx->payment_status === 'completed')
+                                @if($tx->is_locked)
+                                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200/80 font-bold text-[11px]">
+                                        <i class="fa-solid fa-lock text-[9px]"></i>
+                                        <span>Locked</span>
+                                    </span>
+                                @elseif($tx->payment_status === 'completed')
                                     <span class="inline-flex items-center px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[11px]">
                                         Berhasil
                                     </span>

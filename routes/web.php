@@ -93,6 +93,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
         // Full Transactions & Votes History (iPaymu List Transaksi style)
         Route::get('/transactions', [TransactionController::class, 'index'])->name('cms.transactions.index');
+        Route::post('/transactions/sync-ipaymu', [TransactionController::class, 'syncIpaymu'])->name('cms.transactions.sync');
 
         // Articles / News CRUD
         Route::get('/articles', [CmsArticleController::class, 'index'])->name('cms.articles.index');

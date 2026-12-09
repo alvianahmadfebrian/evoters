@@ -13,8 +13,10 @@ class Vote extends Model
         'voter_name',
         'voter_identifier',
         'payment_status',
+        'is_locked',
         'amount',
         'payment_ref',
+        'ipaymu_trx_id',
         'payment_url',
         'qr_image',
         'qr_string',
@@ -24,6 +26,7 @@ class Vote extends Model
     ];
 
     protected $casts = [
+        'is_locked' => 'boolean',
         'voted_at' => 'datetime',
         'payment_expired_at' => 'datetime',
     ];

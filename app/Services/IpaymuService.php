@@ -281,6 +281,52 @@ class IpaymuService
     }
 
     /**
+     * Fetch transaction history page from iPaymu /api/v2/history to sync Locked / settlement status.
+     */
+    public function getTransactionHistory(int $page = 1, int $limit = 100): ?array
+    {
+        if (!$this->isConfigured()) {
+            return null;
+        }
+
+        $url = $this->baseUrl . '/api/v2/history';
+        $method = 'POST';
+        $body = [
+            'order' => 'DESC',
+            'limit' => $limit,
+            'page' => $page,
+        ];
+
+        try {
+            $jsonBody = json_encode($body, JSON_UNESCAPED_SLASHES);
+
+            $response = $this->httpClient(15)
+                ->withHeaders($this->signedHeaders($method, $jsonBody))
+                ->withBody($jsonBody, 'application/json')
+                ->post($url);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                if (isset($data['Status']) && (int) $data['Status'] === 200 && isset($data['Data'])) {
+                    return $data['Data'];
+                }
+                Log::warning('iPaymu getTransactionHistory non-200', [
+                    'status' => $data['Status'] ?? null,
+                    'message' => $data['Message'] ?? null,
+                ]);
+            } else {
+                Log::warning('iPaymu getTransactionHistory HTTP error', [
+                    'http_status' => $response->status(),
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('iPaymu getTransactionHistory exception: ' . $e->getMessage());
+        }
+
+        return null;
+    }
+
+    /**
      * Strictly verify an incoming iPaymu webhook callback via server-to-server transaction inquiry.
      *
      * @return array{verified: bool, status: string, reason: string}
