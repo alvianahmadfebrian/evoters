@@ -67,7 +67,7 @@ class DashboardController extends Controller
         // Recent votes/transactions with event & candidate info
         $recentVotes = Vote::with(['event:id,title,slug,price,voting_type', 'candidate:id,name,candidate_number'])
             ->orderByDesc('created_at')
-            ->take(8)
+            ->take(10)
             ->get();
 
         return view('cms.dashboard', compact('stats', 'recentEvents', 'recentVotes', 'chart7d', 'chart30d'));

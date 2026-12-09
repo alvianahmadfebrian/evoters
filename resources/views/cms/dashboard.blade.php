@@ -120,7 +120,7 @@
         <div class="lg:col-span-8 bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-2xs">
             <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100">
                 <h3 class="text-sm sm:text-base font-bold text-slate-900">Suara &amp; Transaksi Terbaru</h3>
-                <a href="{{ route('cms.events.index') }}" class="text-xs font-bold text-[#162750] hover:text-gold-700 inline-flex items-center gap-1 transition-colors">
+                <a href="{{ route('cms.transactions.index') }}" class="text-xs font-bold text-[#162750] hover:text-gold-700 inline-flex items-center gap-1 transition-colors">
                     <span>Lihat semua</span>
                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
                 </a>

@@ -80,6 +80,7 @@
                 @else
                     @php
                         $isDashboard = request()->routeIs('cms.dashboard');
+                        $isTransactions = request()->routeIs('cms.transactions.*');
                         $isEventsManage = (request()->routeIs('cms.events.*') && !request()->routeIs('cms.events.create')) || request()->routeIs('cms.candidates.*');
                         $isEventsCreate = request()->routeIs('cms.events.create');
                         $isQrGenerator = request()->routeIs('cms.qr.*');
@@ -93,6 +94,14 @@
                         <a href="{{ route('cms.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] transition-colors {{ $isDashboard ? 'bg-white/15 text-white font-semibold shadow-2xs' : 'text-white/75 hover:text-white hover:bg-white/10 font-medium' }}">
                             <i class="fa-solid fa-house w-4 text-center text-xs {{ $isDashboard ? 'text-gold-300' : 'text-white/60' }}"></i>
                             <span>Dashboard</span>
+                        </a>
+
+                        <a href="{{ route('cms.transactions.index') }}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] transition-colors {{ $isTransactions ? 'bg-white/15 text-white font-semibold shadow-2xs' : 'text-white/75 hover:text-white hover:bg-white/10 font-medium' }}">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-receipt w-4 text-center text-xs {{ $isTransactions ? 'text-gold-300' : 'text-white/60' }}"></i>
+                                <span>List Transaksi</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right text-[10px] text-white/40"></i>
                         </a>
                     </div>
 

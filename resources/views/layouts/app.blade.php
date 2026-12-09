@@ -122,20 +122,6 @@
                                 </button>
                             </form>
                         </div>
-                    @else
-                        <a
-                            href="{{ route('login') }}"
-                            class="text-[13px] font-semibold text-slate-700 hover:text-slate-950 px-3.5 py-2 rounded-xl hover:bg-slate-100/80 transition-colors"
-                        >
-                            Masuk
-                        </a>
-                        <a
-                            href="{{ route('register') }}"
-                            class="btn-gold text-[13px] font-bold px-4.5 py-2.5 rounded-xl inline-flex items-center gap-1.5"
-                        >
-                            <span>Daftar Akun</span>
-                            <i class="fa-solid fa-arrow-right text-[11px]"></i>
-                        </a>
                     @endauth
                 </div>
 
@@ -169,8 +155,8 @@
                     </a>
                 @endforeach
 
-                <div class="pt-3 mt-2 border-t border-slate-100">
-                    @auth
+                @auth
+                    <div class="pt-3 mt-2 border-t border-slate-100">
                         @if(Auth::user()->canAccessCms())
                             <a
                                 href="{{ Auth::user()->isEventAdmin() ? route('cms.events.show', Auth::user()->event_id) : route('cms.dashboard') }}"
@@ -195,17 +181,8 @@
                                 </button>
                             </form>
                         </div>
-                    @else
-                        <div class="grid grid-cols-2 gap-2.5 pt-1">
-                            <a href="{{ route('login') }}" class="btn-soft text-center py-2.5 rounded-xl text-xs font-bold">
-                                Masuk
-                            </a>
-                            <a href="{{ route('register') }}" class="btn-gold text-center py-2.5 rounded-xl text-xs font-bold">
-                                Daftar Akun
-                            </a>
-                        </div>
-                    @endauth
-                </div>
+                    </div>
+                @endauth
             </div>
         </div>
     </header>

@@ -11,6 +11,7 @@ use App\Http\Controllers\Cms\EventAccountController;
 use App\Http\Controllers\Cms\TokenController;
 use App\Http\Controllers\Cms\CmsArticleController;
 use App\Http\Controllers\Cms\QrGeneratorController;
+use App\Http\Controllers\Cms\TransactionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -89,6 +90,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
         // Branded QR Code Generator
         Route::get('/qr-generator', [QrGeneratorController::class, 'index'])->name('cms.qr.index');
+
+        // Full Transactions & Votes History (iPaymu List Transaksi style)
+        Route::get('/transactions', [TransactionController::class, 'index'])->name('cms.transactions.index');
 
         // Articles / News CRUD
         Route::get('/articles', [CmsArticleController::class, 'index'])->name('cms.articles.index');
