@@ -45,6 +45,12 @@
         }
     </style>
 
+    @if (!request()->routeIs('vote.pay'))
+        <!-- Google AdSense -->
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5897300949648850"
+             crossorigin="anonymous"></script>
+    @endif
+
     @stack('styles')
 </head>
 <body class="bg-app-canvas text-slate-900 min-h-screen flex flex-col antialiased selection:bg-gold-200/60 selection:text-gold-900">
