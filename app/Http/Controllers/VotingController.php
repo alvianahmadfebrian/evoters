@@ -638,7 +638,7 @@ class VotingController extends Controller
             'total_voters' => $data['totalVoters'],
             'status' => $event->status,
             'is_open' => $event->isOpen(),
-            'candidates' => $data['candidates']->map(function ($c, $index) use ($totalVotes) {
+            'candidates' => $data['candidates']->map(function ($c, $index) use ($totalVotes, $event) {
                 $votes = (int)($c->votes_sum_quantity ?? 0);
                 return [
                     'id' => $c->id,
