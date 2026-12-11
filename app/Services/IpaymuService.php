@@ -64,6 +64,19 @@ class IpaymuService
     }
 
     /**
+     * Sanitize user/candidate text for iPaymu JSON payload so emojis or broken UTF-8 never invalidate signature.
+     */
+    protected function sanitizeText(?string $text, string $fallback, int $maxLength = 50): string
+    {
+        $clean = preg_replace('/[^A-Za-z0-9\s\.\-\_\,\(\)\:\#]/', '', (string) $text);
+        $clean = trim(preg_replace('/\s+/', ' ', (string) $clean));
+        if ($clean === '') {
+            return $fallback;
+        }
+        return substr($clean, 0, $maxLength);
+    }
+
+    /**
      * Create iPaymu Redirect Checkout URL for a vote.
      */
     public function createCheckoutUrl(Vote $vote, Candidate $candidate, Event $event, string $name, int $quantity): ?string
@@ -75,7 +88,9 @@ class IpaymuService
         $url = $this->baseUrl . '/api/v2/payment';
         $method = 'POST';
 
-        $productName = 'Vote: ' . substr($candidate->name, 0, 45);
+        $safeCandidate = $this->sanitizeText($candidate->name, 'Kandidat', 45);
+        $safeBuyer = $this->sanitizeText($name, 'Pendukung Anonim', 50);
+        $productName = 'Vote: ' . $safeCandidate;
         $unitPrice = (int) $event->price;
 
         $photoUrl = null;
@@ -89,12 +104,12 @@ class IpaymuService
             'product' => [$productName],
             'qty' => [(int) $quantity],
             'price' => [$unitPrice],
-            'description' => ['Dukungan suara untuk ' . substr($candidate->name, 0, 45)],
+            'description' => ['Dukungan suara untuk ' . $safeCandidate],
             'returnUrl' => route('event.results', $event->slug),
             'cancelUrl' => route('vote.pay', $vote->id),
             'notifyUrl' => route('payment.notification'),
             'referenceId' => $vote->payment_ref,
-            'buyerName' => $name ?: 'Voter',
+            'buyerName' => $safeBuyer,
             'buyerEmail' => 'voter@e-voters.id',
             'buyerPhone' => '0895324380409',
         ];
@@ -118,7 +133,10 @@ class IpaymuService
                 }
                 Log::error('iPaymu API non-200 Status', ['status' => $data['Status'] ?? null, 'message' => $data['Message'] ?? null]);
             } else {
-                Log::error('iPaymu API HTTP Error', ['http_status' => $response->status()]);
+                Log::error('iPaymu API HTTP Error', [
+                    'http_status' => $response->status(),
+                    'body' => substr($response->body(), 0, 300),
+                ]);
             }
         } catch (\Exception $e) {
             Log::error('iPaymu Checkout Exception: ' . $e->getMessage());
@@ -140,7 +158,8 @@ class IpaymuService
         $method = 'POST';
 
         $totalAmount = (int) ($event->price * $quantity);
-        $buyerName = !empty($name) ? substr($name, 0, 50) : 'Voter';
+        $buyerName = $this->sanitizeText($name, 'Pendukung Anonim', 50);
+        $safeCandidate = $this->sanitizeText($candidate->name, 'Kandidat', 45);
         $buyerPhone = !empty($phone) ? $phone : ('0812' . random_int(10000000, 99999999));
         $buyerEmail = !empty($email) ? $email : ('voter.' . substr(hash('sha256', $vote->id . '|' . $vote->payment_ref), 0, 8) . '@evoters.id');
 
@@ -153,7 +172,7 @@ class IpaymuService
             'referenceId' => $vote->payment_ref,
             'paymentMethod' => 'qris',
             'paymentChannel' => 'mpm',
-            'description' => 'Vote: ' . substr($candidate->name, 0, 45) . ' (' . $quantity . ' vote)',
+            'description' => 'Vote: ' . $safeCandidate . ' (' . $quantity . ' vote)',
         ];
 
         try {
@@ -185,7 +204,10 @@ class IpaymuService
                 }
                 Log::error('iPaymu Direct QRIS non-200 Status', ['status' => $data['Status'] ?? null, 'message' => $data['Message'] ?? null]);
             } else {
-                Log::error('iPaymu Direct QRIS HTTP Error', ['http_status' => $response->status()]);
+                Log::error('iPaymu Direct QRIS HTTP Error', [
+                    'http_status' => $response->status(),
+                    'body' => substr($response->body(), 0, 300),
+                ]);
             }
         } catch (\Exception $e) {
             Log::error('iPaymu Direct QRIS Exception: ' . $e->getMessage());
@@ -212,7 +234,7 @@ class IpaymuService
         try {
             $jsonBody = json_encode($body, JSON_UNESCAPED_SLASHES);
 
-            $response = $this->httpClient(8)
+            $response = $this->httpClient(15)
                 ->withHeaders($this->signedHeaders($method, $jsonBody))
                 ->withBody($jsonBody, 'application/json')
                 ->post($url);
