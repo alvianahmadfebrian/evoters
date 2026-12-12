@@ -126,6 +126,79 @@
         </div>
     </section>
 
+    <!-- Official Winners Banner (auto-shown once event ends) -->
+    @if($event->hasEnded() && isset($endedCategoryWinners) && $endedCategoryWinners->isNotEmpty())
+        <section class="rounded-3xl bg-gradient-to-br from-[#0f1c3b] via-[#162750] to-[#1d346b] text-white p-6 sm:p-8 shadow-xl border border-gold-400/30 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+                <div class="space-y-1">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-400/20 border border-gold-300/40 text-gold-200 text-[10px] font-extrabold uppercase tracking-widest">
+                        <i class="fa-solid fa-trophy text-gold-300"></i>
+                        <span>Pemungutan Suara Telah Selesai</span>
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                        Juara Terfavorit &amp; Podium 1, 2, 3 per Kategori
+                    </h2>
+                </div>
+                <a href="{{ route('event.results', $event->slug) }}" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-2 self-start sm:self-auto transition-colors">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Lihat Hasil Lengkap &amp; Grafik</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach($endedCategoryWinners as $catWin)
+                    @php
+                        $top3 = $catWin['top3'] ?? [];
+                        $fav = $top3[0] ?? null;
+                        $runners = array_slice($top3, 1, 2);
+                    @endphp
+                    <div class="bg-white text-slate-900 rounded-2xl p-5 shadow-md space-y-3.5">
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                            <h3 class="text-sm font-extrabold text-slate-950 truncate">{{ $catWin['name'] }}</h3>
+                            <span class="text-[11px] font-mono font-bold text-slate-500 flex-shrink-0">{{ number_format($catWin['total_votes'], 0, ',', '.') }} suara</span>
+                        </div>
+
+                        @if($fav && $fav['votes'] > 0)
+                            <div class="rounded-xl bg-gradient-to-br from-amber-50 to-gold-50 border border-gold-300/80 p-3.5 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold-500 text-slate-950 text-[10px] font-extrabold uppercase">
+                                        <i class="fa-solid fa-crown text-[9px]"></i>
+                                        <span>Juara Terfavorit &bull; #1</span>
+                                    </span>
+                                    <span class="font-mono text-xs font-extrabold text-gold-800">{{ $fav['percent'] }}%</span>
+                                </div>
+                                <p class="text-sm font-extrabold text-slate-950 leading-snug">
+                                    <span class="font-mono text-gold-800">#{{ $fav['candidate_number'] }}</span> {{ $fav['name'] }}
+                                </p>
+                                <p class="text-xs font-mono font-bold text-emerald-700">
+                                    {{ number_format($fav['votes'], 0, ',', '.') }} suara sah
+                                </p>
+                            </div>
+                        @else
+                            <p class="text-xs text-slate-400 italic">Belum ada suara masuk.</p>
+                        @endif
+
+                        @if(!empty($runners))
+                            <div class="space-y-1.5">
+                                @foreach($runners as $r)
+                                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="px-2 py-0.5 rounded-md {{ $r['rank'] === 2 ? 'bg-slate-200 text-slate-700' : 'bg-orange-100 text-orange-800' }} text-[10px] font-extrabold flex-shrink-0">
+                                                Juara {{ $r['rank'] }}
+                                            </span>
+                                            <span class="font-bold text-slate-900 truncate">#{{ $r['candidate_number'] }} {{ $r['name'] }}</span>
+                                        </div>
+                                        <span class="font-mono font-bold text-slate-700 flex-shrink-0">{{ number_format($r['votes'], 0, ',', '.') }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <!-- Ballot Candidates Section -->
     <section class="space-y-8">
         <div class="text-center max-w-xl mx-auto space-y-2">

@@ -201,7 +201,62 @@ class VotingController extends Controller
             }
         }
 
-        return view('voting.event', compact('event', 'preselectedCandidate'));
+        $endedCategoryWinners = collect();
+        if ($event->hasEnded() && $event->show_results !== 'never') {
+            $rankedCandidates = $event->candidates()
+                ->with('category:id,name,slug')
+                ->withSum('votes', 'quantity')
+                ->get()
+                ->sortByDesc(fn($c) => (int) ($c->votes_sum_quantity ?? 0))
+                ->values();
+
+            if ($event->categories->isNotEmpty()) {
+                $grouped = $rankedCandidates->groupBy('category_id');
+                $endedCategoryWinners = $event->categories->map(function ($cat) use ($grouped) {
+                    $catList = ($grouped->get($cat->id) ?? collect())
+                        ->sortByDesc(fn($c) => (int) ($c->votes_sum_quantity ?? 0))
+                        ->values();
+                    $catTotal = (int) $catList->sum(fn($c) => (int) ($c->votes_sum_quantity ?? 0));
+
+                    return [
+                        'name' => $cat->name,
+                        'slug' => $cat->slug,
+                        'total_votes' => $catTotal,
+                        'top3' => $catList->take(3)->values()->map(function ($c, $idx) use ($catTotal) {
+                            $v = (int) ($c->votes_sum_quantity ?? 0);
+                            return [
+                                'rank' => $idx + 1,
+                                'candidate_number' => sprintf('%02d', $c->candidate_number),
+                                'name' => $c->name,
+                                'photo' => $c->photo,
+                                'votes' => $v,
+                                'percent' => $catTotal > 0 ? round(($v / $catTotal) * 100, 1) : 0,
+                            ];
+                        })->all(),
+                    ];
+                });
+            } elseif ($rankedCandidates->isNotEmpty()) {
+                $overallTotal = (int) $rankedCandidates->sum(fn($c) => (int) ($c->votes_sum_quantity ?? 0));
+                $endedCategoryWinners = collect([[
+                    'name' => 'Klasemen Utama',
+                    'slug' => null,
+                    'total_votes' => $overallTotal,
+                    'top3' => $rankedCandidates->take(3)->values()->map(function ($c, $idx) use ($overallTotal) {
+                        $v = (int) ($c->votes_sum_quantity ?? 0);
+                        return [
+                            'rank' => $idx + 1,
+                            'candidate_number' => sprintf('%02d', $c->candidate_number),
+                            'name' => $c->name,
+                            'photo' => $c->photo,
+                            'votes' => $v,
+                            'percent' => $overallTotal > 0 ? round(($v / $overallTotal) * 100, 1) : 0,
+                        ];
+                    })->all(),
+                ]]);
+            }
+        }
+
+        return view('voting.event', compact('event', 'preselectedCandidate', 'endedCategoryWinners'));
     }
 
     /**
@@ -555,6 +610,19 @@ class VotingController extends Controller
                 $leader = $catCandidates->first();
                 $leaderVotes = $leader ? (int) ($leader->votes_sum_quantity ?? 0) : 0;
 
+                $top3 = $catCandidates->take(3)->values()->map(function ($c, $idx) use ($catTotalVotes) {
+                    $v = (int) ($c->votes_sum_quantity ?? 0);
+                    return [
+                        'id' => $c->id,
+                        'rank' => $idx + 1,
+                        'candidate_number' => sprintf('%02d', $c->candidate_number),
+                        'name' => $c->name,
+                        'photo' => $c->photo,
+                        'votes' => $v,
+                        'percent' => $catTotalVotes > 0 ? round(($v / $catTotalVotes) * 100, 1) : 0,
+                    ];
+                })->all();
+
                 return [
                     'id' => $cat->id,
                     'name' => $cat->name,
@@ -562,8 +630,11 @@ class VotingController extends Controller
                     'candidates_count' => $cat->candidates_count,
                     'total_votes' => $catTotalVotes,
                     'leader_name' => ($leader && $leaderVotes > 0) ? $leader->name : 'Belum ada suara',
+                    'leader_number' => $leader ? sprintf('%02d', $leader->candidate_number) : null,
+                    'leader_photo' => $leader?->photo,
                     'leader_votes' => $leaderVotes,
                     'leader_percent' => $catTotalVotes > 0 ? round(($leaderVotes / $catTotalVotes) * 100, 1) : 0,
+                    'top3' => $top3,
                 ];
             });
         }

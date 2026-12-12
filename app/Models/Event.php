@@ -100,4 +100,16 @@ class Event extends Model
 
         return true;
     }
+
+    /**
+     * Check whether the voting period for this event has officially ended.
+     */
+    public function hasEnded(): bool
+    {
+        if ($this->status === 'closed') {
+            return true;
+        }
+
+        return $this->end_time !== null && now()->greaterThanOrEqualTo($this->end_time);
+    }
 }

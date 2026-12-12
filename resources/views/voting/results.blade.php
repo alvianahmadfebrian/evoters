@@ -148,6 +148,193 @@
             </section>
         @endif
 
+        <!-- Official Winners & Juara Terfavorit per Kategori (auto-shown once event ends) -->
+        @if($event->hasEnded() && $totalVotes > 0)
+            <section class="rounded-3xl bg-gradient-to-br from-[#0f1c3b] via-[#162750] to-[#1d346b] text-white p-6 sm:p-8 relative overflow-hidden shadow-xl border border-gold-400/30 space-y-6">
+                <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-gold-400/10 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-white/[0.04] blur-2xl pointer-events-none"></div>
+
+                <!-- Header Banner -->
+                <div class="relative z-10 text-center max-w-2xl mx-auto space-y-2">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-400/20 border border-gold-300/40 text-gold-200 text-[11px] font-extrabold uppercase tracking-widest">
+                        <i class="fa-solid fa-trophy text-gold-300"></i>
+                        <span>Hasil Resmi Pemilihan</span>
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                        {{ isset($selectedCategory) && $selectedCategory ? 'Juara Terfavorit & Podium — ' . $selectedCategory->name : 'Juara Terfavorit & Podium 1, 2, 3 per Kategori' }}
+                    </h2>
+                    <p class="text-xs sm:text-sm text-white/75">
+                        Pemungutan suara telah resmi ditutup. Selamat kepada para pemenang dengan perolehan suara terverifikasi tertinggi!
+                    </p>
+                </div>
+
+                @if(isset($categorySummaries) && $categorySummaries->isNotEmpty() && empty($selectedCategory))
+                    <!-- All Categories Mode: Each Category shows Juara Terfavorit (#1) + Juara 2 & 3 -->
+                    <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        @foreach($categorySummaries as $catSum)
+                            @php
+                                $top3 = $catSum['top3'] ?? [];
+                                $fav = $top3[0] ?? null;
+                                $runners = array_slice($top3, 1, 2);
+                            @endphp
+                            <div class="bg-white text-slate-900 rounded-2xl p-5 shadow-lg border border-gold-300/40 flex flex-col justify-between gap-4">
+                                <div class="space-y-4">
+                                    <!-- Category Header -->
+                                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                                        <div class="min-w-0">
+                                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold-700 block">Kategori</span>
+                                            <h3 class="text-base font-extrabold text-slate-950 truncate">{{ $catSum['name'] }}</h3>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-mono text-[11px] font-bold flex-shrink-0">
+                                            {{ number_format($catSum['total_votes'], 0, ',', '.') }} suara
+                                        </span>
+                                    </div>
+
+                                    <!-- Juara Terfavorit (#1) Highlight -->
+                                    @if($fav && $fav['votes'] > 0)
+                                        <div class="rounded-2xl bg-gradient-to-br from-amber-50 via-gold-50 to-amber-100/70 border border-gold-300/80 p-4 space-y-2.5">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">
+                                                    <i class="fa-solid fa-crown text-[9px]"></i>
+                                                    <span>Juara Terfavorit &bull; #1</span>
+                                                </span>
+                                                <span class="font-mono text-xs font-extrabold text-gold-800">{{ $fav['percent'] }}%</span>
+                                            </div>
+                                            <div class="flex items-center gap-3">
+                                                @if(!empty($fav['photo']))
+                                                    <img src="{{ asset($fav['photo']) }}" alt="{{ $fav['name'] }}" class="w-12 h-12 rounded-xl object-cover border-2 border-gold-400 flex-shrink-0">
+                                                @elseif($event->banner_image)
+                                                    <div class="w-12 h-12 rounded-xl bg-white border-2 border-gold-400 p-1 flex items-center justify-center flex-shrink-0">
+                                                        <img src="{{ asset($event->banner_image) }}" alt="{{ $event->title }}" class="w-full h-full object-contain">
+                                                    </div>
+                                                @else
+                                                    <div class="w-12 h-12 rounded-xl bg-[#162750] text-gold-300 font-mono font-extrabold text-sm flex items-center justify-center flex-shrink-0">
+                                                        #{{ $fav['candidate_number'] }}
+                                                    </div>
+                                                @endif
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-extrabold text-slate-950 leading-snug">
+                                                        <span class="font-mono text-gold-800">#{{ $fav['candidate_number'] }}</span> {{ $fav['name'] }}
+                                                    </p>
+                                                    <p class="text-xs font-mono font-bold text-emerald-700 mt-0.5">
+                                                        {{ number_format($fav['votes'], 0, ',', '.') }} suara sah
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <p class="text-xs text-slate-400 italic">Belum ada suara masuk pada kategori ini.</p>
+                                    @endif
+
+                                    <!-- Juara 2 & Juara 3 -->
+                                    @if(!empty($runners))
+                                        <div class="space-y-2">
+                                            @foreach($runners as $r)
+                                                @php
+                                                    $isSecond = $r['rank'] === 2;
+                                                    $rankBg = $isSecond ? 'bg-slate-200 text-slate-700' : 'bg-orange-100 text-orange-800';
+                                                    $rankLabel = $isSecond ? 'Juara 2' : 'Juara 3';
+                                                @endphp
+                                                <div class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                                    <div class="flex items-center gap-2.5 min-w-0">
+                                                        <span class="px-2 py-0.5 rounded-md {{ $rankBg }} text-[10px] font-extrabold flex-shrink-0">
+                                                            {{ $rankLabel }}
+                                                        </span>
+                                                        <p class="text-xs font-bold text-slate-900 truncate">
+                                                            <span class="font-mono text-slate-500">#{{ $r['candidate_number'] }}</span> {{ $r['name'] }}
+                                                        </p>
+                                                    </div>
+                                                    <div class="text-right flex-shrink-0 font-mono">
+                                                        <span class="text-xs font-extrabold text-slate-900 block">{{ number_format($r['votes'], 0, ',', '.') }}</span>
+                                                        <span class="text-[10px] text-slate-400">{{ $r['percent'] }}%</span>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <a href="{{ route('event.results.category', ['slug' => $event->slug, 'categorySlug' => $catSum['slug']]) }}" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-[#162750] text-slate-700 hover:text-white text-xs font-bold text-center transition-colors">
+                                    Lihat Podium &amp; Grafik {{ $catSum['name'] }} &rarr;
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <!-- Single Category or Uncategorized Event: Executive 3-Column Podium (2nd - 1st Juara Terfavorit - 3rd) -->
+                    @php
+                        $podiumTop = $candidates->take(3)->values();
+                        $p1 = $podiumTop->get(0);
+                        $p2 = $podiumTop->get(1);
+                        $p3 = $podiumTop->get(2);
+                        $orderedPodium = collect([
+                            $p2 ? ['rank' => 2, 'item' => $p2] : null,
+                            $p1 ? ['rank' => 1, 'item' => $p1] : null,
+                            $p3 ? ['rank' => 3, 'item' => $p3] : null,
+                        ])->filter();
+                    @endphp
+                    <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 items-end max-w-4xl mx-auto">
+                        @foreach($orderedPodium as $slot)
+                            @php
+                                $c = $slot['item'];
+                                $rk = $slot['rank'];
+                                $cv = (int) ($c->votes_sum_quantity ?? 0);
+                                $cp = $totalVotes > 0 ? round(($cv / $totalVotes) * 100, 1) : 0;
+                                $isGold = $rk === 1;
+                                $isSilver = $rk === 2;
+                            @endphp
+                            <div class="rounded-2xl p-5 text-center space-y-3 {{ $isGold ? 'bg-gradient-to-b from-amber-50 to-white text-slate-950 border-2 border-gold-400 shadow-2xl md:-translate-y-3 order-1 md:order-2' : ($isSilver ? 'bg-white/95 text-slate-900 border border-slate-200 order-2 md:order-1' : 'bg-white/95 text-slate-900 border border-orange-200/80 order-3') }}">
+                                <div>
+                                    @if($isGold)
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
+                                            <i class="fa-solid fa-crown text-[10px]"></i>
+                                            <span>Juara Terfavorit &bull; Juara 1</span>
+                                        </span>
+                                    @elseif($isSilver)
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200 text-slate-800 text-[11px] font-extrabold uppercase tracking-wider">
+                                            <i class="fa-solid fa-medal text-[10px] text-slate-500"></i>
+                                            <span>Juara 2</span>
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] font-extrabold uppercase tracking-wider">
+                                            <i class="fa-solid fa-award text-[10px] text-orange-600"></i>
+                                            <span>Juara 3</span>
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <div class="flex justify-center">
+                                    @if($c->photo)
+                                        <img src="{{ asset($c->photo) }}" alt="{{ $c->name }}" class="{{ $isGold ? 'w-20 h-20 border-4 border-gold-400' : 'w-16 h-16 border-2 border-slate-200' }} rounded-2xl object-cover shadow-md">
+                                    @elseif($event->banner_image)
+                                        <div class="{{ $isGold ? 'w-20 h-20 border-4 border-gold-400' : 'w-16 h-16 border-2 border-slate-200' }} rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-md">
+                                            <img src="{{ asset($event->banner_image) }}" alt="{{ $event->title }}" class="w-full h-full object-contain">
+                                        </div>
+                                    @else
+                                        <div class="{{ $isGold ? 'w-20 h-20 bg-[#162750] text-gold-300 text-xl' : 'w-16 h-16 bg-slate-800 text-white text-base' }} rounded-2xl font-mono font-extrabold flex items-center justify-center shadow-md">
+                                            #{{ sprintf('%02d', $c->candidate_number) }}
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div>
+                                    <span class="text-[11px] font-mono font-bold text-gold-700">NO. {{ sprintf('%02d', $c->candidate_number) }}</span>
+                                    <h3 class="{{ $isGold ? 'text-lg' : 'text-sm' }} font-extrabold text-slate-950 leading-snug mt-0.5">{{ $c->name }}</h3>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 flex items-center justify-center gap-3 font-mono">
+                                    <span class="{{ $isGold ? 'text-base text-emerald-700' : 'text-sm text-slate-800' }} font-extrabold">
+                                        {{ number_format($cv, 0, ',', '.') }} suara
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">{{ $cp }}%</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+        @endif
+
         <!-- Top Row: Hero Navy Leader Card + 3 KPI Cards -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Hero Leader Card -->
@@ -158,7 +345,7 @@
                 <div class="relative z-10 flex items-center justify-between gap-2">
                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300">
                         <i class="fa-solid fa-crown text-[11px]"></i>
-                        <span>Peringkat #1 Saat Ini</span>
+                        <span>{{ $event->hasEnded() ? 'Juara Terfavorit (#1)' : 'Peringkat #1 Saat Ini' }}</span>
                     </span>
                     <span id="kpi-leader-percent" class="px-2.5 py-0.5 rounded-full bg-white/15 text-white font-mono font-bold text-xs">
                         {{ $leaderPercent }}%
@@ -219,11 +406,11 @@
                 <div class="bg-white border border-slate-200/90 rounded-2xl p-5 flex flex-col justify-between shadow-2xs">
                     <div class="space-y-1.5">
                         <p class="text-xs font-medium text-slate-500">Status pemilihan</p>
-                        <p class="text-lg font-extrabold {{ $event->status === 'active' ? 'text-emerald-600' : 'text-slate-700' }}">
-                            @if($event->status === 'active')
+                        <p class="text-lg font-extrabold {{ $event->isOpen() ? 'text-emerald-600' : 'text-slate-700' }}">
+                            @if($event->hasEnded())
+                                Telah Selesai
+                            @elseif($event->isOpen())
                                 Berlangsung
-                            @elseif($event->status === 'closed')
-                                Telah Ditutup
                             @else
                                 {{ ucfirst($event->status) }}
                             @endif
