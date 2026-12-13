@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Pembayaran QRIS Resmi — eVoters.id')
+@section('title', 'Pembayaran QRIS Resmi — e-Voters.id')
+@section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 <div class="max-w-xl mx-auto py-4 sm:py-8">

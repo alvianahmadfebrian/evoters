@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Direktori Event Voting — eVoters.id')
+@section('title', 'Direktori Event Voting Online — e-Voters.id')
+@section('meta_description', 'Temukan daftar event voting online dan kompetisi resmi yang sedang berlangsung di e-Voters.id. Dukung kandidat favorit Anda secara cepat dan transparan.')
 
 @section('content')
 <div class="space-y-10 pb-12">

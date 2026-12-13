@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'eVoters.id — Platform Voting Digital Terpercaya, Cepat & Transparan')
+@section('title', 'e-Voters.id (eVoters) — Platform E-Voting & Voting Online Terpercaya #1')
+@section('meta_description', 'e-Voters.id (eVoters) adalah platform e-voting dan voting online terpercaya di Indonesia untuk kompetisi, marching band, sekolah, kampus, dan event resmi dengan hasil real-time dan QRIS otomatis.')
+@section('canonical', url('/'))
 
 @section('content')
 <div class="space-y-24 pb-12">

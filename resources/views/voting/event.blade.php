@@ -1,6 +1,30 @@
 @extends('layouts.app')
 
-@section('title', (isset($preselectedCandidate) && $preselectedCandidate ? 'Vote ' . $preselectedCandidate->name . ' — ' : '') . $event->title . ' — eVoters.id')
+@section('title', (isset($preselectedCandidate) && $preselectedCandidate ? 'Vote ' . $preselectedCandidate->name . ' — ' : '') . $event->title . ' — e-Voters.id')
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) ($event->description ?: 'Berikan suara dukungan Anda untuk kandidat favorit pada ' . $event->title . ' secara online, cepat, dan transparan di e-Voters.id.')), 158))
+@section('og_image', $event->banner_image ? asset($event->banner_image) : asset('images/logo2.png'))
+
+@push('structured_data')
+<script type="application/ld+json">
+    {!! json_encode(array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Event',
+        'name' => $event->title,
+        'description' => \Illuminate\Support\Str::limit(strip_tags((string) ($event->description ?: 'Voting digital resmi ' . $event->title . ' di e-Voters.id')), 250),
+        'startDate' => $event->start_time ? $event->start_time->toIso8601String() : null,
+        'endDate' => $event->end_time ? $event->end_time->toIso8601String() : null,
+        'eventAttendanceMode' => 'https://schema.org/OnlineEventAttendanceMode',
+        'eventStatus' => 'https://schema.org/EventScheduled',
+        'image' => [$event->banner_image ? asset($event->banner_image) : asset('images/logo2.png')],
+        'url' => route('event.show', $event->slug),
+        'organizer' => [
+            '@type' => 'Organization',
+            'name' => 'e-Voters.id',
+            'url' => 'https://e-voters.id',
+        ],
+    ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
 
 @section('content')
 <div class="space-y-10 pb-14">

@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin/
+Disallow: /cms-admin/
+Disallow: /vote/
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://e-voters.id/sitemap.xml

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\VotingController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Cms\DashboardController;
 use App\Http\Controllers\Cms\CmsEventController;
 use App\Http\Controllers\Cms\CategoryController;
@@ -18,6 +19,9 @@ use App\Http\Controllers\Cms\TransactionController;
 | Web Routes
 |--------------------------------------------------------------------------
 */
+
+// Dynamic SEO XML Sitemap
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Public Voter Routes
 Route::get('/', [VotingController::class, 'index'])->name('home');

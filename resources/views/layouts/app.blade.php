@@ -8,10 +8,78 @@
     <meta name="theme-color" content="#ffffff">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'eVoters.id — Platform Voting Digital Terpercaya & Real-Time')</title>
+    @php
+        $seoTitle = trim($__env->yieldContent('title', 'e-Voters.id (eVoters) — Platform E-Voting & Voting Online Terpercaya #1 di Indonesia'));
+        $seoDescription = trim($__env->yieldContent('meta_description', 'e-Voters.id (eVoters) adalah platform e-voting dan voting online terpercaya di Indonesia untuk kompetisi, marching band, sekolah, kampus, dan event resmi dengan hasil real-time dan pembayaran QRIS otomatis.'));
+        $seoKeywords = trim($__env->yieldContent('meta_keywords', 'e-voters, e-voters.id, evoters, evoters.id, platform voting online, e-voting indonesia, voting digital, voting qris, voting lomba online, hasil voting real-time'));
+        $seoRobots = trim($__env->yieldContent('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'));
+        $seoCanonical = trim($__env->yieldContent('canonical', url()->current()));
+        $seoOgType = trim($__env->yieldContent('og_type', 'website'));
+        $seoOgImage = trim($__env->yieldContent('og_image', asset('images/logo2.png')));
+    @endphp
 
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="/images/logo2.png" type="image/png">
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta name="keywords" content="{{ $seoKeywords }}">
+    <meta name="author" content="e-Voters.id">
+    <meta name="robots" content="{{ $seoRobots }}">
+    <link rel="canonical" href="{{ $seoCanonical }}">
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="{{ $seoOgType }}">
+    <meta property="og:site_name" content="e-Voters.id">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:image" content="{{ $seoOgImage }}">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    <meta name="twitter:image" content="{{ $seoOgImage }}">
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" href="{{ asset('images/logo2.png') }}?v=20261207" type="image/png">
+    <link rel="shortcut icon" href="{{ asset('images/logo2.png') }}?v=20261207" type="image/png">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}?v=20261207">
+
+    <!-- Structured Data (JSON-LD): Organization & WebSite Brand Identity -->
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'Organization',
+                    '@id' => 'https://e-voters.id/#organization',
+                    'name' => 'e-Voters.id',
+                    'alternateName' => ['e-Voters', 'eVoters', 'eVoters.id'],
+                    'url' => 'https://e-voters.id',
+                    'logo' => [
+                        '@type' => 'ImageObject',
+                        'url' => asset('images/logo2.png'),
+                    ],
+                    'description' => 'Platform e-voting dan voting online terpercaya di Indonesia dengan penghitungan suara real-time dan pembayaran QRIS resmi.',
+                ],
+                [
+                    '@type' => 'WebSite',
+                    '@id' => 'https://e-voters.id/#website',
+                    'url' => 'https://e-voters.id',
+                    'name' => 'e-Voters.id',
+                    'alternateName' => ['e-Voters', 'eVoters', 'eVoters.id'],
+                    'inLanguage' => 'id-ID',
+                    'publisher' => ['@id' => 'https://e-voters.id/#organization'],
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => 'https://e-voters.id/?search={search_term_string}',
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+    @stack('structured_data')
 
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

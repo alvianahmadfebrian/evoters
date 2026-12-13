@@ -1,6 +1,40 @@
 @extends('layouts.app')
 
-@section('title', $article->title . ' — Berita eVoters.id')
+@section('title', $article->title . ' — Berita e-Voters.id')
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $article->content), 158))
+@section('og_type', 'article')
+@section('og_image', $article->image ? asset($article->image) : asset('images/logo2.png'))
+
+@push('structured_data')
+<script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'NewsArticle',
+        'headline' => $article->title,
+        'description' => \Illuminate\Support\Str::limit(strip_tags((string) $article->content), 200),
+        'image' => [$article->image ? asset($article->image) : asset('images/logo2.png')],
+        'datePublished' => $article->created_at ? $article->created_at->toIso8601String() : now()->toIso8601String(),
+        'dateModified' => $article->updated_at ? $article->updated_at->toIso8601String() : now()->toIso8601String(),
+        'author' => [
+            '@type' => 'Organization',
+            'name' => 'Redaksi e-Voters.id',
+            'url' => 'https://e-voters.id',
+        ],
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => 'e-Voters.id',
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => asset('images/logo2.png'),
+            ],
+        ],
+        'mainEntityOfPage' => [
+            '@type' => 'WebPage',
+            '@id' => route('news.show', $article->slug),
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
 
 @section('content')
 @php

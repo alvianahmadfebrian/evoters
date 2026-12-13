@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Berita & Liputan Terkini — eVoters.id')
+@section('title', 'Berita & Liputan Terkini — e-Voters.id')
+@section('meta_description', 'Baca berita terbaru, liputan event kompetisi, pengumuman pemenang, dan panduan voting digital resmi di portal berita e-Voters.id.')
 
 @section('content')
 @php

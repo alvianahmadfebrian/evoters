@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', (isset($selectedCategory) && $selectedCategory ? 'Hasil ' . $selectedCategory->name . ' — ' : 'Hasil & Klasemen: ') . $event->title . ' — eVoters.id')
+@section('title', (isset($selectedCategory) && $selectedCategory ? 'Hasil ' . $selectedCategory->name . ' — ' : 'Hasil & Klasemen: ') . $event->title . ' — e-Voters.id')
+@section('meta_description', 'Pantau hasil live, grafik perolehan suara, klasemen, dan Juara Terfavorit ' . $event->title . (isset($selectedCategory) && $selectedCategory ? ' kategori ' . $selectedCategory->name : '') . ' secara real-time di e-Voters.id.')
+@section('og_image', $event->banner_image ? asset($event->banner_image) : asset('images/logo2.png'))
 
 @section('content')
 @php
