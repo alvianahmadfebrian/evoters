@@ -1,51 +1,106 @@
 @extends('layouts.app')
 
-@section('title', 'e-Voters.id (eVoters) — Platform E-Voting & Voting Online Terpercaya #1')
-@section('meta_description', 'e-Voters.id (eVoters) adalah platform e-voting dan voting online terpercaya di Indonesia untuk kompetisi, marching band, sekolah, kampus, dan event resmi dengan hasil real-time dan QRIS otomatis.')
+@section('title', 'e-Voters.id — Platform Voting Online, E-Voting & Polling QRIS #1 Indonesia')
+@section('meta_description', 'e-Voters.id (eVoters) adalah platform voting online dan e-voting terpercaya di Indonesia untuk lomba, kompetisi, marching band, sekolah, kampus, dan event resmi dengan hasil real-time serta pembayaran QRIS otomatis.')
+@section('meta_keywords', 'e-voters, e-voters.id, evoters, voting online, platform voting online, voting online berbayar, voting online qris, polling online, e-voting indonesia, voting lomba online, jasa voting online, pemungutan suara online, voting marching band, hasil voting real-time')
 @section('canonical', url('/'))
+
+@push('structured_data')
+<script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'SoftwareApplication',
+                'name' => 'e-Voters.id — Platform Voting Online & E-Voting',
+                'alternateName' => ['e-Voters', 'eVoters', 'e-Voters.id'],
+                'applicationCategory' => 'BusinessApplication',
+                'operatingSystem' => 'Web',
+                'url' => 'https://e-voters.id',
+                'description' => 'Platform voting online, polling digital, dan e-voting berbayar maupun gratis dengan pembayaran QRIS resmi serta grafik hasil real-time di Indonesia.',
+                'offers' => [
+                    '@type' => 'Offer',
+                    'price' => '0',
+                    'priceCurrency' => 'IDR',
+                ],
+            ],
+            [
+                '@type' => 'FAQPage',
+                'mainEntity' => [
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Apa itu platform voting online e-Voters.id?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'e-Voters.id (eVoters) adalah platform voting online dan e-voting digital di Indonesia untuk berbagai kompetisi, lomba marching band, pemilihan duta, sekolah, kampus, dan event resmi dengan penghitungan suara real-time dan integrasi QRIS otomatis.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Bagaimana cara membuat voting online berbayar menggunakan QRIS?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Panitia event cukup mendaftarkan event dan daftar kandidat di e-Voters.id. Sistem otomatis membuat halaman voting online, link khusus per tim, QR Code, gerbang pembayaran QRIS instan, serta grafik klasemen live leaderboard secara transparan.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Apakah pemilih bisa melakukan voting online tanpa daftar akun?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Ya. e-Voters.id mendukung Quick Vote tanpa perlu registrasi akun sehingga penonton dan pendukung dapat langsung memilih kandidat favorit, scan QRIS, dan suara langsung tercatat otomatis secara real-time.',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
 
 @section('content')
 <div class="space-y-24 pb-12">
 
-    <!-- ==================== HERO SECTION ==================== -->
-    <section class="relative pt-2 lg:pt-8">
-        <!-- Subtle Ambient Glows -->
-        <div class="absolute -top-20 -left-24 w-96 h-96 bg-gold-300/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute top-12 right-0 w-96 h-96 bg-sapphire-300/15 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- ==================== FLAGSHIP HERO STAGE ==================== -->
+    <section class="hero-stage rounded-[2.25rem] p-6 sm:p-10 lg:p-14 relative overflow-hidden">
+        <!-- Subtle Architectural Dot Grid -->
+        <div class="absolute inset-0 bg-grid-subtle opacity-60 pointer-events-none"></div>
+        <!-- Iridescent Top Hairline -->
+        <div class="absolute inset-x-0 top-0 h-[3px] rgb-hairline opacity-80"></div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center relative z-10">
             <!-- Left Column: Copy, Search & Trust Indicators -->
             <div class="lg:col-span-7 space-y-7 text-left">
                 <!-- Executive Pill -->
-                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-gold-200/90 shadow-2xs">
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/95 border border-gold-300/80 shadow-xs">
                     <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-500 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-gold-600"></span>
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
-                    <span class="text-xs font-bold text-gold-800 tracking-wide">Ekosistem E-Voting #1 Terenkripsi & Real-Time</span>
+                    <span class="text-xs font-extrabold text-[#162750] tracking-wide">Ekosistem E-Voting #1 Terenkripsi &amp; Real-Time</span>
                 </div>
 
                 <!-- Headline -->
-                <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-slate-950 leading-[1.12]">
-                    Wujudkan Pemilihan yang
-                    <span class="text-gradient-gold block mt-1">Akurat, Modern & Transparan</span>
+                <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-[#0d1833] leading-[1.1]">
+                    Platform Voting Online &amp; E-Voting
+                    <span class="text-gradient-gold block mt-1.5">Akurat, Cepat &amp; Transparan</span>
                 </h1>
 
                 <!-- Subtitle -->
-                <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-                    Solusi pemungutan suara digital berstandar profesional untuk institusi pendidikan, kompetisi, asosiasi, hingga korporasi. Dilengkapi penghitungan suara instan, verifikasi token unik, dan gerbang QRIS resmi otomatis.
+                <p class="text-sm sm:text-base lg:text-[17px] text-slate-600 leading-relaxed max-w-2xl">
+                    <strong class="text-[#162750]">e-Voters.id</strong> menghadirkan solusi voting online dan pemungutan suara digital profesional untuk lomba, kompetisi, sekolah, kampus, asosiasi, hingga event korporasi. Dilengkapi hasil live real-time, QR Code per tim, dan pembayaran QRIS resmi otomatis.
                 </p>
 
                 <!-- Command Search Bar -->
                 <div class="max-w-xl pt-1">
-                    <form action="{{ route('home') }}" method="GET" class="p-1.5 rounded-2xl bg-white border border-slate-200/90 shadow-lg shadow-slate-900/[0.04] flex flex-col sm:flex-row gap-2 focus-within:border-gold-400 focus-within:ring-4 focus-within:ring-gold-500/10 transition-all">
+                    <form action="{{ route('home') }}" method="GET" class="p-1.5 rounded-2xl bg-white border border-[#162750]/12 shadow-xl shadow-[#162750]/[0.08] flex flex-col sm:flex-row gap-2 focus-within:border-gold-400 focus-within:ring-4 focus-within:ring-gold-400/20 transition-all">
                         <div class="relative flex-grow flex items-center">
-                            <i class="fa-solid fa-magnifying-glass text-slate-400 pl-3.5 text-sm pointer-events-none"></i>
+                            <i class="fa-solid fa-magnifying-glass text-[#162750]/45 pl-3.5 text-sm pointer-events-none"></i>
                             <input
                                 type="text"
                                 name="search"
                                 value="{{ request('search') }}"
-                                placeholder="Cari event pemilihan yang sedang berlangsung..."
+                                placeholder="Cari event voting yang sedang berlangsung..."
                                 class="w-full pl-3 pr-3 py-2.5 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
                             >
                             @if(request('search'))
@@ -62,51 +117,73 @@
                 </div>
 
                 <!-- Key Trust Metrics Strip -->
-                <div class="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-gold-50 border border-gold-200/70 text-gold-700 flex items-center justify-center text-xs flex-shrink-0">
+                <div class="pt-1 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+                    <div class="flex items-center gap-2.5 bg-white/90 border border-[#162750]/[0.08] rounded-2xl p-2.5 shadow-2xs hover:border-gold-300 transition-colors">
+                        <div class="w-8 h-8 rounded-xl bg-gold-50 border border-gold-200/80 text-gold-700 flex items-center justify-center text-xs flex-shrink-0">
                             <i class="fa-solid fa-bolt"></i>
                         </div>
-                        <div class="leading-tight">
-                            <p class="text-xs font-extrabold text-slate-900">Real-Time</p>
-                            <p class="text-[11px] text-slate-500">Live Klasemen</p>
+                        <div class="leading-tight min-w-0">
+                            <p class="text-xs font-extrabold text-[#162750]">Real-Time</p>
+                            <p class="text-[11px] text-slate-500 truncate">Live Klasemen</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-sapphire-50 border border-sapphire-200/70 text-sapphire-700 flex items-center justify-center text-xs flex-shrink-0">
+                    <div class="flex items-center gap-2.5 bg-white/90 border border-[#162750]/[0.08] rounded-2xl p-2.5 shadow-2xs hover:border-sapphire-300 transition-colors">
+                        <div class="w-8 h-8 rounded-xl bg-sapphire-50 border border-sapphire-200/80 text-sapphire-700 flex items-center justify-center text-xs flex-shrink-0">
                             <i class="fa-solid fa-shield-halved"></i>
                         </div>
-                        <div class="leading-tight">
-                            <p class="text-xs font-extrabold text-slate-900">Anti-Bot</p>
-                            <p class="text-[11px] text-slate-500">Validasi Ketat</p>
+                        <div class="leading-tight min-w-0">
+                            <p class="text-xs font-extrabold text-[#162750]">Anti-Bot</p>
+                            <p class="text-[11px] text-slate-500 truncate">Validasi Ketat</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center text-xs flex-shrink-0">
+                    <div class="flex items-center gap-2.5 bg-white/90 border border-[#162750]/[0.08] rounded-2xl p-2.5 shadow-2xs hover:border-emerald-300 transition-colors">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center text-xs flex-shrink-0">
                             <i class="fa-solid fa-qrcode"></i>
                         </div>
-                        <div class="leading-tight">
-                            <p class="text-xs font-extrabold text-slate-900">QRIS Instan</p>
-                            <p class="text-[11px] text-slate-500">Verifikasi Otomatis</p>
+                        <div class="leading-tight min-w-0">
+                            <p class="text-xs font-extrabold text-[#162750]">QRIS Instan</p>
+                            <p class="text-[11px] text-slate-500 truncate">Verifikasi Otomatis</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center text-xs flex-shrink-0">
+                    <div class="flex items-center gap-2.5 bg-white/90 border border-[#162750]/[0.08] rounded-2xl p-2.5 shadow-2xs hover:border-violet-300 transition-colors">
+                        <div class="w-8 h-8 rounded-xl bg-violet-50 border border-violet-200/80 text-violet-700 flex items-center justify-center text-xs flex-shrink-0">
                             <i class="fa-solid fa-server"></i>
                         </div>
-                        <div class="leading-tight">
-                            <p class="text-xs font-extrabold text-slate-900">99.9% Uptime</p>
-                            <p class="text-[11px] text-slate-500">Akses 24/7</p>
+                        <div class="leading-tight min-w-0">
+                            <p class="text-xs font-extrabold text-[#162750]">99.9% Uptime</p>
+                            <p class="text-[11px] text-slate-500 truncate">Akses 24/7</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Column: Frameless Floating 3D WebGL Hand + Smartphone -->
+            <!-- Right Column: Frameless Floating 3D WebGL Hand + Smartphone + Floating Live Badges -->
             <div class="lg:col-span-5 relative flex items-center justify-center">
-                <div class="relative w-full h-[460px] sm:h-[540px] flex items-center justify-center select-none">
-                    <!-- Soft Ambient Glow Behind 3D Phone -->
-                    <div class="absolute w-72 h-72 sm:w-88 sm:h-88 bg-gradient-to-tr from-gold-300/30 via-amber-200/15 to-sapphire-300/25 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative w-full h-[420px] sm:h-[500px] flex items-center justify-center select-none">
+                    <!-- Soft Iridescent Aurora Glow Behind 3D Phone -->
+                    <div class="absolute w-72 h-72 sm:w-88 sm:h-88 bg-gradient-to-tr from-gold-300/35 via-sapphire-300/25 to-violet-300/25 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <!-- Floating Live Micro-Badge Top-Left -->
+                    <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/95 border border-[#162750]/10 shadow-lg absolute top-8 left-0 z-20 animate-float">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </span>
+                        <div class="leading-tight">
+                            <p class="text-[11px] font-extrabold text-[#162750]">QRIS Terverifikasi</p>
+                            <p class="text-[10px] text-slate-500">Suara masuk &lt; 2 detik</p>
+                        </div>
+                    </div>
+
+                    <!-- Floating Live Micro-Badge Bottom-Right -->
+                    <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#162750] text-white border border-gold-400/30 shadow-xl absolute bottom-10 right-0 z-20 animate-float-reverse">
+                        <span class="w-8 h-8 rounded-xl bg-gold-400/20 text-gold-300 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-trophy"></i>
+                        </span>
+                        <div class="leading-tight">
+                            <p class="text-[11px] font-extrabold text-white">Podium Otomatis</p>
+                            <p class="text-[10px] text-gold-200">Juara 1, 2, 3 &amp; Terfavorit</p>
+                        </div>
+                    </div>
 
                     <!-- Transparent Frameless Three.js WebGL Canvas -->
                     <canvas
@@ -164,7 +241,7 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 @foreach($activeEvents as $idx => $event)
-                    <div class="surface-card surface-card-hover rounded-3xl overflow-hidden flex flex-col group" data-reveal data-reveal-delay="{{ ($idx % 3) * 80 }}">
+                    <div class="rgb-glow-card rounded-3xl overflow-hidden flex flex-col group" data-reveal data-reveal-delay="{{ ($idx % 3) * 80 }}">
                         <!-- Event Banner -->
                         <a href="{{ route('event.show', $event->slug) }}" class="relative h-52 w-full bg-slate-50 border-b border-slate-100 overflow-hidden flex items-center justify-center flex-shrink-0">
                             @if($event->banner_image)
@@ -280,118 +357,249 @@
         @endif
     </section>
 
-    <!-- ==================== SIMPLE CIRCULAR VOTING FLOW ==================== -->
-    <section id="voting-flow" class="py-4 space-y-12" data-reveal>
-        <!-- Minimal Section Heading -->
-        <div class="text-center space-y-2.5">
+    <!-- ==================== EXECUTIVE 4-STEP VOTING FLOW ==================== -->
+    <section id="voting-flow" class="space-y-9" data-reveal>
+        <div class="text-center max-w-2xl mx-auto space-y-2">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-50 border border-gold-200/80 text-[11px] font-extrabold uppercase tracking-widest text-gold-800">
                 <i class="fa-solid fa-route text-gold-600 text-[10px]"></i>
                 <span>Alur Voting</span>
             </div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0d1833] tracking-tight">
                 4 Langkah Mudah <span class="text-gradient-gold">Memberikan Suara</span>
             </h2>
+            <p class="text-sm text-slate-500">
+                Proses cepat tanpa ribet registrasi — cukup pilih kandidat favorit Anda dan pantau perolehan suaranya secara live.
+            </p>
         </div>
 
-        <!-- Circular Nodes + Connecting Arrows -->
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center md:items-start justify-between gap-2 md:gap-1 px-2">
-
-            <!-- STEP 01 -->
-            <div class="flex flex-col items-center text-center group w-40 sm:w-44 flex-shrink-0" data-reveal data-reveal-delay="0">
-                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-2 border-gold-200/80 shadow-[0_12px_28px_-8px_rgba(184,121,30,0.18)] flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-gold-400">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-gold-500 to-gold-700 text-white flex items-center justify-center text-xl sm:text-2xl shadow-md transition-transform duration-300 group-hover:scale-105">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Step 01 -->
+            <div class="rgb-glow-card rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between gap-5 group" data-reveal data-reveal-delay="0">
+                <span class="absolute -top-3 right-4 font-mono text-6xl font-black text-[#162750]/[0.04] select-none pointer-events-none group-hover:text-gold-500/[0.10] transition-colors">01</span>
+                <div class="flex items-center justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-white flex items-center justify-center text-lg shadow-md shadow-gold-500/20 group-hover:scale-105 transition-transform">
                         <i class="fa-solid fa-calendar-check"></i>
                     </div>
-                    <span class="absolute -top-0.5 -right-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-900 text-gold-300 border-2 border-white text-[11px] font-extrabold font-mono flex items-center justify-center shadow-sm">
-                        01
-                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-gold-50 border border-gold-200/80 text-gold-800 font-mono text-[10px] font-extrabold">LANGKAH 01</span>
                 </div>
-                <h3 class="mt-4 text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-gold-700 transition-colors">
-                    Pilih Event
-                </h3>
+                <div class="space-y-1.5">
+                    <h3 class="text-base font-extrabold text-[#0d1833] group-hover:text-gold-700 transition-colors">Pilih Event</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Cari event kompetisi yang sedang berlangsung atau scan langsung QR Code panitia.</p>
+                </div>
             </div>
 
-            <!-- ARROW 01 -> 02 -->
-            <div class="flex items-center justify-center md:flex-grow md:h-28 py-1 md:py-0 select-none" aria-hidden="true">
-                <svg class="hidden md:block w-full min-w-[44px] max-w-[120px] h-7 text-gold-500 overflow-visible" viewBox="0 0 100 28" fill="none">
-                    <line x1="4" y1="14" x2="86" y2="14" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" class="opacity-55" />
-                    <path d="M80 7.5L90 14L80 20.5" stroke="#b8791e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-x" />
-                </svg>
-                <svg class="block md:hidden w-7 h-10 text-gold-500 overflow-visible" viewBox="0 0 28 40" fill="none">
-                    <line x1="14" y1="2" x2="14" y2="30" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" class="opacity-55" />
-                    <path d="M8 25L14 33L20 25" stroke="#b8791e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-y" />
-                </svg>
-            </div>
-
-            <!-- STEP 02 -->
-            <div class="flex flex-col items-center text-center group w-40 sm:w-44 flex-shrink-0" data-reveal data-reveal-delay="80">
-                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-2 border-sapphire-200/80 shadow-[0_12px_28px_-8px_rgba(37,84,235,0.15)] flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-sapphire-400">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-sapphire-600 to-sapphire-800 text-white flex items-center justify-center text-xl sm:text-2xl shadow-md transition-transform duration-300 group-hover:scale-105">
+            <!-- Step 02 -->
+            <div class="rgb-glow-card rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between gap-5 group" data-reveal data-reveal-delay="70">
+                <span class="absolute -top-3 right-4 font-mono text-6xl font-black text-[#162750]/[0.04] select-none pointer-events-none group-hover:text-sapphire-500/[0.10] transition-colors">02</span>
+                <div class="flex items-center justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sapphire-500 to-sapphire-700 text-white flex items-center justify-center text-lg shadow-md shadow-sapphire-500/20 group-hover:scale-105 transition-transform">
                         <i class="fa-solid fa-user-check"></i>
                     </div>
-                    <span class="absolute -top-0.5 -right-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-900 text-white border-2 border-white text-[11px] font-extrabold font-mono flex items-center justify-center shadow-sm">
-                        02
-                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-sapphire-50 border border-sapphire-200/80 text-sapphire-800 font-mono text-[10px] font-extrabold">LANGKAH 02</span>
                 </div>
-                <h3 class="mt-4 text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-sapphire-700 transition-colors">
-                    Pilih Kandidat
-                </h3>
+                <div class="space-y-1.5">
+                    <h3 class="text-base font-extrabold text-[#0d1833] group-hover:text-sapphire-700 transition-colors">Pilih Kandidat</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Tentukan tim atau peserta favorit Anda sesuai kategori, lalu pilih jumlah suara dukungan.</p>
+                </div>
             </div>
 
-            <!-- ARROW 02 -> 03 -->
-            <div class="flex items-center justify-center md:flex-grow md:h-28 py-1 md:py-0 select-none" aria-hidden="true">
-                <svg class="hidden md:block w-full min-w-[44px] max-w-[120px] h-7 text-gold-500 overflow-visible" viewBox="0 0 100 28" fill="none">
-                    <line x1="4" y1="14" x2="86" y2="14" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" class="opacity-55" />
-                    <path d="M80 7.5L90 14L80 20.5" stroke="#b8791e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-x" />
-                </svg>
-                <svg class="block md:hidden w-7 h-10 text-gold-500 overflow-visible" viewBox="0 0 28 40" fill="none">
-                    <line x1="14" y1="2" x2="14" y2="30" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" class="opacity-55" />
-                    <path d="M8 25L14 33L20 25" stroke="#b8791e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-y" />
-                </svg>
-            </div>
-
-            <!-- STEP 03 -->
-            <div class="flex flex-col items-center text-center group w-40 sm:w-44 flex-shrink-0" data-reveal data-reveal-delay="160">
-                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-2 border-slate-200/90 shadow-[0_12px_28px_-8px_rgba(15,23,42,0.14)] flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-gold-400">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-slate-800 to-slate-950 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md transition-transform duration-300 group-hover:scale-105">
+            <!-- Step 03 -->
+            <div class="rgb-glow-card rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between gap-5 group" data-reveal data-reveal-delay="140">
+                <span class="absolute -top-3 right-4 font-mono text-6xl font-black text-[#162750]/[0.04] select-none pointer-events-none group-hover:text-violet-500/[0.10] transition-colors">03</span>
+                <div class="flex items-center justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#162750] to-[#0d1833] text-gold-300 flex items-center justify-center text-lg shadow-md shadow-[#162750]/25 group-hover:scale-105 transition-transform">
                         <i class="fa-solid fa-qrcode"></i>
                     </div>
-                    <span class="absolute -top-0.5 -right-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-900 text-gold-300 border-2 border-white text-[11px] font-extrabold font-mono flex items-center justify-center shadow-sm">
-                        03
-                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200/80 text-[#162750] font-mono text-[10px] font-extrabold">LANGKAH 03</span>
                 </div>
-                <h3 class="mt-4 text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-gold-700 transition-colors">
-                    Verifikasi Suara
-                </h3>
+                <div class="space-y-1.5">
+                    <h3 class="text-base font-extrabold text-[#0d1833] group-hover:text-[#162750] transition-colors">Scan QRIS / Token</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Selesaikan pembayaran cepat lewat QRIS semua bank &amp; e-wallet (atau masukkan token event gratis).</p>
+                </div>
             </div>
 
-            <!-- ARROW 03 -> 04 -->
-            <div class="flex items-center justify-center md:flex-grow md:h-28 py-1 md:py-0 select-none" aria-hidden="true">
-                <svg class="hidden md:block w-full min-w-[44px] max-w-[120px] h-7 text-emerald-500 overflow-visible" viewBox="0 0 100 28" fill="none">
-                    <line x1="4" y1="14" x2="86" y2="14" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" class="opacity-55" />
-                    <path d="M80 7.5L90 14L80 20.5" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-x" />
-                </svg>
-                <svg class="block md:hidden w-7 h-10 text-emerald-500 overflow-visible" viewBox="0 0 28 40" fill="none">
-                    <line x1="14" y1="2" x2="14" y2="30" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" class="opacity-55" />
-                    <path d="M8 25L14 33L20 25" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="animate-flow-arrow-y" />
-                </svg>
-            </div>
-
-            <!-- STEP 04 -->
-            <div class="flex flex-col items-center text-center group w-40 sm:w-44 flex-shrink-0" data-reveal data-reveal-delay="240">
-                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-2 border-emerald-200/90 shadow-[0_12px_28px_-8px_rgba(5,150,105,0.18)] flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-emerald-400">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center text-xl sm:text-2xl shadow-md transition-transform duration-300 group-hover:scale-105">
+            <!-- Step 04 -->
+            <div class="rgb-glow-card rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between gap-5 group" data-reveal data-reveal-delay="210">
+                <span class="absolute -top-3 right-4 font-mono text-6xl font-black text-[#162750]/[0.04] select-none pointer-events-none group-hover:text-emerald-500/[0.10] transition-colors">04</span>
+                <div class="flex items-center justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center text-lg shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
                         <i class="fa-solid fa-circle-check"></i>
                     </div>
-                    <span class="absolute -top-0.5 -right-0.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-600 text-white border-2 border-white text-[11px] font-extrabold font-mono flex items-center justify-center shadow-sm">
-                        04
-                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 font-mono text-[10px] font-extrabold">LANGKAH 04</span>
                 </div>
-                <h3 class="mt-4 text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
-                    Suara Tercatat
-                </h3>
+                <div class="space-y-1.5">
+                    <h3 class="text-base font-extrabold text-[#0d1833] group-hover:text-emerald-700 transition-colors">Suara Tercatat Live</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Suara langsung terverifikasi otomatis dan naik ke grafik &amp; klasemen secara real-time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== EXECUTIVE BENTO FEATURE SHOWCASE ==================== -->
+    <section class="space-y-9" data-reveal>
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#162750]/[0.06] border border-[#162750]/10 text-[11px] font-extrabold uppercase tracking-widest text-[#162750]">
+                <i class="fa-solid fa-sparkles text-gold-600"></i>
+                <span>Keunggulan Ekosistem</span>
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0d1833] tracking-tight">
+                Dirancang untuk Event Skala Kecil hingga Nasional
+            </h2>
+            <p class="text-sm text-slate-500">
+                Infrastruktur voting online profesional dengan kombinasi kecepatan, keamanan pembayaran resmi, dan tampilan modern.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Big Bento Card 1 (Dark Midnight Navy + Mini QRIS Verification UI) -->
+            <div class="lg:col-span-6 surface-dark rounded-3xl p-7 relative overflow-hidden flex flex-col justify-between gap-6 group">
+                <div class="absolute inset-x-0 top-0 h-[2px] rgb-hairline opacity-90"></div>
+                <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-gold-400/15 blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-10 -bottom-14 w-52 h-52 rounded-full bg-sapphire-500/20 blur-3xl pointer-events-none"></div>
+
+                <div class="space-y-3 relative z-10">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="w-11 h-11 rounded-2xl bg-gold-400/20 border border-gold-300/30 text-gold-300 flex items-center justify-center text-base">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-gold-200">Quick Vote Tanpa Login</span>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-white tracking-tight">Pembayaran QRIS Instan &amp; Otomatis</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Terintegrasi langsung dengan payment gateway resmi untuk semua bank &amp; e-wallet. Begitu pemilih selesai scan, suara langsung diverifikasi dan masuk ke klasemen.
+                    </p>
+                </div>
+
+                <!-- Embedded Mini Live Transaction Preview UI -->
+                <div class="relative z-10 rounded-2xl bg-white/[0.07] border border-white/12 p-4 backdrop-blur-sm space-y-3">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-white/80 inline-flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            QRIS Terkonfirmasi Otomatis
+                        </span>
+                        <span class="font-mono text-gold-300 font-bold">Real-Time</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0b1429]/80 border border-white/10">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-sm flex-shrink-0">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold text-white truncate">Dukungan Suara Masuk</p>
+                                <p class="text-[11px] text-slate-400 truncate">Pembayaran QRIS &bull; Terverifikasi</p>
+                            </div>
+                        </div>
+                        <div class="text-right font-mono flex-shrink-0">
+                            <span class="text-xs font-extrabold text-emerald-400 block">+25 Suara</span>
+                            <span class="text-[10px] text-slate-400">Sah</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
+            <!-- Big Bento Card 2 (Clean Executive White + Mini Live Leaderboard & Podium UI) -->
+            <div class="lg:col-span-6 rgb-glow-card rounded-3xl p-7 bg-gradient-to-br from-white via-white to-gold-50/60 flex flex-col justify-between gap-6">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-white flex items-center justify-center text-base shadow-md shadow-gold-500/20">
+                            <i class="fa-solid fa-trophy"></i>
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2.5 py-1 rounded-full bg-gold-100/90 text-gold-900 text-[10px] font-extrabold">Auto-Update</span>
+                            <span class="px-2.5 py-1 rounded-full bg-sapphire-100/90 text-sapphire-900 text-[10px] font-extrabold">Multi-Kategori</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-[#0d1833] tracking-tight">Hasil Live Real-Time &amp; Podium Juara</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Grafik perbandingan suara, filter per kategori lomba, serta pengumuman otomatis <strong>Juara Terfavorit &amp; Podium 1, 2, 3</strong> tepat saat voting berakhir.
+                    </p>
+                </div>
+
+                <!-- Embedded Mini Live Leaderboard Preview UI -->
+                <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 space-y-2.5">
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px] font-bold">
+                            <span class="text-[#0d1833] inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-crown text-gold-500 text-[10px]"></i>
+                                <span>#1 Juara Terfavorit</span>
+                            </span>
+                            <span class="font-mono text-gold-700 font-extrabold">52%</span>
+                        </div>
+                        <div class="h-2 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                            <div class="h-full w-[52%] rounded-full bg-gradient-to-r from-gold-400 to-gold-600"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px] font-bold">
+                            <span class="text-slate-700">#2 Peringkat Kedua</span>
+                            <span class="font-mono text-sapphire-700 font-extrabold">31%</span>
+                        </div>
+                        <div class="h-2 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                            <div class="h-full w-[31%] rounded-full bg-gradient-to-r from-sapphire-500 to-sapphire-700"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px] font-bold">
+                            <span class="text-slate-600">#3 Peringkat Ketiga</span>
+                            <span class="font-mono text-emerald-700 font-extrabold">17%</span>
+                        </div>
+                        <div class="h-2 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                            <div class="h-full w-[17%] rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact Bento Card 3 -->
+            <div class="lg:col-span-4 rgb-glow-card rounded-3xl p-6 flex flex-col justify-between gap-4 group">
+                <div class="space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sapphire-500 to-sapphire-700 text-white flex items-center justify-center text-base shadow-md shadow-sapphire-500/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h3 class="text-base font-extrabold text-[#0d1833]">Studio Poster &amp; QR per Tim</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Generate poster &amp; barcode QR Code khusus untuk tiap kandidat lengkap dengan link langsung ke modal vote tim tersebut.
+                    </p>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-sapphire-700">
+                    <span>Siap Cetak &amp; Bagikan</span>
+                    <i class="fa-solid fa-qrcode opacity-75"></i>
+                </div>
+            </div>
+
+            <!-- Compact Bento Card 4 -->
+            <div class="lg:col-span-4 rgb-glow-card rounded-3xl p-6 flex flex-col justify-between gap-4 group">
+                <div class="space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center text-base shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="text-base font-extrabold text-[#0d1833]">Keamanan &amp; Audit Transparan</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Setiap transaksi tercatat dengan ID unik, verifikasi server-to-server, proteksi anti-bot, dan bukti invoice PNG resmi.
+                    </p>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-emerald-700">
+                    <span>Invoice PNG per Transaksi</span>
+                    <i class="fa-solid fa-file-shield opacity-75"></i>
+                </div>
+            </div>
+
+            <!-- Compact Bento Card 5 -->
+            <div class="lg:col-span-4 rgb-glow-card rounded-3xl p-6 flex flex-col justify-between gap-4 group">
+                <div class="space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-700 text-white flex items-center justify-center text-base shadow-md shadow-violet-500/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-file-export"></i>
+                    </div>
+                    <h3 class="text-base font-extrabold text-[#0d1833]">Panel Panitia &amp; Ekspor Laporan</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Akun monitor khusus panitia event, rekap suara otomatis, serta ekspor hasil ke Excel dan cetak laporan PDF sekali klik.
+                    </p>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-violet-700">
+                    <span>Excel &amp; Cetak PDF</span>
+                    <i class="fa-solid fa-chart-pie opacity-75"></i>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -419,7 +627,7 @@
         @if(isset($latestArticles) && $latestArticles->isNotEmpty())
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 @foreach($latestArticles as $idx => $article)
-                    <article class="surface-card surface-card-hover rounded-3xl overflow-hidden flex flex-col group" data-reveal data-reveal-delay="{{ ($idx % 3) * 80 }}">
+                    <article class="rgb-glow-card rounded-3xl overflow-hidden flex flex-col group" data-reveal data-reveal-delay="{{ ($idx % 3) * 80 }}">
                         <a href="{{ route('news.show', $article->slug) }}" class="relative h-52 w-full bg-slate-100 overflow-hidden block flex-shrink-0">
                             @if($article->image)
                                 <img
@@ -493,20 +701,24 @@
         @endif
     </section>
 
-    <!-- ==================== ORGANIZER CTA BANNER ==================== -->
+    <!-- ==================== ORGANIZER CTA BANNER (EXECUTIVE MIDNIGHT NAVY) ==================== -->
     <section data-reveal>
-        <div class="surface-card rounded-[2rem] p-8 sm:p-12 bg-gradient-to-r from-gold-50/90 via-white to-sapphire-50/60 border-gold-200/70 relative overflow-hidden">
+        <div class="rounded-[2.25rem] p-8 sm:p-12 bg-gradient-to-br from-[#0d1833] via-[#162750] to-[#1e3875] text-white border border-gold-400/25 shadow-2xl relative overflow-hidden">
+            <div class="absolute inset-x-0 top-0 h-[3px] rgb-hairline"></div>
+            <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gold-400/15 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-sapphire-500/20 blur-3xl pointer-events-none"></div>
+
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative z-10">
                 <div class="space-y-3 max-w-2xl">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white text-gold-800 border border-gold-200 shadow-2xs">
-                        <i class="fa-solid fa-handshake text-gold-600"></i>
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-white/10 text-gold-200 border border-gold-300/30">
+                        <i class="fa-solid fa-handshake text-gold-300"></i>
                         <span>Solusi Penyelenggara Event</span>
                     </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                        Ingin Menyelenggarakan Pemilihan atau Kompetisi Voting?
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        Ingin Menyelenggarakan Pemilihan atau Kompetisi Voting Online?
                     </h2>
-                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                        Konsultasikan kebutuhan pemilihan ketua organisasi, ajang penghargaan, festival musik/marching band, atau pemilihan internal instansi Anda bersama tim teknis kami.
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        Konsultasikan kebutuhan voting lomba marching band, pemilihan duta, ketua organisasi, ajang penghargaan, atau event instansi Anda bersama tim teknis <strong class="text-white">e-Voters.id</strong>.
                     </p>
                 </div>
 
@@ -520,9 +732,9 @@
                         <i class="fa-brands fa-whatsapp text-base"></i>
                         <span>Konsultasi via WhatsApp</span>
                     </a>
-                    <a href="{{ route('contact') }}" class="btn-soft px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+                    <a href="{{ route('contact') }}" class="px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors">
                         <span>Informasi Kontak</span>
-                        <i class="fa-solid fa-arrow-right text-xs text-slate-400"></i>
+                        <i class="fa-solid fa-arrow-right text-xs text-gold-300"></i>
                     </a>
                 </div>
             </div>

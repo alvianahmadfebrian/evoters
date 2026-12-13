@@ -309,7 +309,7 @@
                     <article
                         data-candidate-category="{{ $candidate->category ? $candidate->category->slug : 'uncategorized' }}"
                         data-candidate-search="{{ strtolower($candidate->name . ' ' . sprintf('%02d', $candidate->candidate_number) . ' ' . $candidate->candidate_number) }}"
-                        class="candidate-ballot-card bg-white border border-slate-200/90 hover:border-gold-300 rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-transform duration-200 group"
+                        class="candidate-ballot-card rgb-glow-card rounded-3xl overflow-hidden flex flex-col justify-between group"
                     >
                         <!-- Candidate Photo / Auto Typographic Cover -->
                         <div class="relative aspect-square w-full bg-slate-100 overflow-hidden flex-shrink-0">

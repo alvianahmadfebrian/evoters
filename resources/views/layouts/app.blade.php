@@ -11,7 +11,7 @@
     @php
         $seoTitle = trim($__env->yieldContent('title', 'e-Voters.id (eVoters) — Platform E-Voting & Voting Online Terpercaya #1 di Indonesia'));
         $seoDescription = trim($__env->yieldContent('meta_description', 'e-Voters.id (eVoters) adalah platform e-voting dan voting online terpercaya di Indonesia untuk kompetisi, marching band, sekolah, kampus, dan event resmi dengan hasil real-time dan pembayaran QRIS otomatis.'));
-        $seoKeywords = trim($__env->yieldContent('meta_keywords', 'e-voters, e-voters.id, evoters, evoters.id, platform voting online, e-voting indonesia, voting digital, voting qris, voting lomba online, hasil voting real-time'));
+        $seoKeywords = trim($__env->yieldContent('meta_keywords', 'e-voters, e-voters.id, evoters, evoters.id, voting online, platform voting online, voting online berbayar, voting online qris, polling online, e-voting indonesia, voting digital, voting lomba online, jasa voting online, pemungutan suara online, hasil voting real-time'));
         $seoRobots = trim($__env->yieldContent('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'));
         $seoCanonical = trim($__env->yieldContent('canonical', url()->current()));
         $seoOgType = trim($__env->yieldContent('og_type', 'website'));
@@ -126,26 +126,26 @@
 </head>
 <body class="bg-app-canvas text-slate-900 min-h-screen flex flex-col antialiased selection:bg-gold-200/60 selection:text-gold-900">
 
-    <!-- Subtle Executive Top Accent Line -->
-    <div class="h-1 w-full bg-gradient-to-r from-slate-900 via-gold-500 to-sapphire-700"></div>
+    <!-- Subtle Executive Iridescent Top Accent Line -->
+    <div class="h-1 w-full rgb-hairline"></div>
 
     <!-- Sticky Glass Navbar -->
     <header id="main-navbar" class="glass-nav sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-[74px] gap-4">
+            <div class="flex items-center justify-between h-[76px] gap-4">
 
                 <!-- Brand Logo -->
                 <a href="{{ route('home') }}" class="flex items-center group focus:outline-none flex-shrink-0">
                     <img
                         src="{{ asset('images/logo2.png') }}?v=20261207"
-                        alt="eVoters.id Logo"
+                        alt="e-Voters.id Logo"
                         decoding="async"
-                        class="h-12 sm:h-[52px] w-auto object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.02]"
+                        class="h-11 sm:h-[50px] w-auto object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.02]"
                     >
                 </a>
 
                 <!-- Desktop Navigation Pills -->
-                <nav class="hidden lg:flex items-center bg-slate-100/75 border border-slate-200/70 rounded-full p-1 gap-0.5">
+                <nav class="hidden lg:flex items-center bg-[#162750]/[0.04] border border-[#162750]/[0.08] rounded-full p-1 gap-0.5">
                     @php
                         $navLinks = [
                             ['label' => 'Beranda', 'route' => 'home', 'active' => Route::is('home')],
@@ -160,7 +160,7 @@
                     @foreach($navLinks as $item)
                         <a
                             href="{{ route($item['route']) }}"
-                            class="px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-200 {{ $item['active'] ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-900/5' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}"
+                            class="px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-200 {{ $item['active'] ? 'bg-[#162750] text-white shadow-sm' : 'text-slate-600 hover:text-[#162750] hover:bg-white/80' }}"
                         >
                             {{ $item['label'] }}
                         </a>
@@ -169,6 +169,17 @@
 
                 <!-- Desktop Right Actions -->
                 <div class="hidden md:flex items-center gap-2.5 flex-shrink-0">
+                    @guest
+                        @if(!Route::is('events.list') && !Route::is('event.*'))
+                            <a
+                                href="{{ route('events.list') }}"
+                                class="btn-navy inline-flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-full"
+                            >
+                                <span>Mulai Voting</span>
+                                <i class="fa-solid fa-arrow-right text-[10px] text-gold-300"></i>
+                            </a>
+                        @endif
+                    @endguest
                     @auth
                         @if(Auth::user()->canAccessCms())
                             <a
@@ -223,11 +234,11 @@
                 @foreach($navLinks as $item)
                     <a
                         href="{{ route($item['route']) }}"
-                        class="flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition-all {{ $item['active'] ? 'bg-gold-50 text-gold-800 border border-gold-200/70' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' }}"
+                        class="flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition-all {{ $item['active'] ? 'bg-[#162750] text-white shadow-xs' : 'text-slate-700 hover:bg-slate-50 hover:text-[#162750]' }}"
                     >
                         <span>{{ $item['label'] }}</span>
                         @if($item['active'])
-                            <span class="w-1.5 h-1.5 rounded-full bg-gold-600"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
                         @endif
                     </a>
                 @endforeach
@@ -322,75 +333,76 @@
         @yield('content')
     </main>
 
-    <!-- Executive Footer -->
-    <footer class="mt-auto bg-white border-t border-slate-200/80 relative overflow-hidden">
-        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/50 to-transparent"></div>
+    <!-- Executive Midnight Navy Footer -->
+    <footer class="mt-auto bg-gradient-to-b from-[#0f1c3b] via-[#132247] to-[#0a1328] text-white relative overflow-hidden">
+        <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-gold-400/80 to-transparent"></div>
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gold-400/[0.06] blur-3xl pointer-events-none"></div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
 
                 <!-- Column 1: Brand & Compliance -->
                 <div class="lg:col-span-4 space-y-4">
                     <a href="{{ route('home') }}" class="inline-block">
                         <img
-                            src="{{ asset('images/logo2.png') }}?v=20261207"
-                            alt="eVoters.id Logo"
+                            src="{{ asset('images/logo2-light.png') }}?v=20261207"
+                            alt="e-Voters.id Logo"
                             loading="lazy"
                             decoding="async"
-                            class="h-12 w-auto object-contain"
+                            class="h-11 w-auto object-contain"
                         >
                     </a>
-                    <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed max-w-sm">
-                        Platform pemungutan suara digital berintegritas tinggi. Menghadirkan ekosistem pemilihan yang cepat, terenkripsi, akuntabel, dan transparan untuk institusi, sekolah, komunitas, maupun korporasi.
+                    <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed max-w-sm">
+                        Platform voting online &amp; e-voting berintegritas tinggi di Indonesia. Menghadirkan ekosistem pemilihan yang cepat, terenkripsi, akuntabel, dan transparan untuk kompetisi, sekolah, komunitas, maupun korporasi.
                     </p>
-                    <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <span class="w-7 h-7 rounded-lg bg-gold-100 text-gold-700 flex items-center justify-center text-xs">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10">
+                        <span class="w-7 h-7 rounded-lg bg-gold-400/20 text-gold-300 flex items-center justify-center text-xs">
                             <i class="fa-solid fa-building-shield"></i>
                         </span>
                         <div class="text-[11px] leading-tight">
                             <span class="text-slate-400 font-medium block">Dikelola Resmi Oleh</span>
-                            <span class="font-bold text-slate-800">{{ config('company.name') }}</span>
+                            <span class="font-bold text-white">{{ config('company.name') }}</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Column 2: Navigasi -->
                 <div class="lg:col-span-2 space-y-3.5">
-                    <h4 class="text-[11px] font-extrabold uppercase tracking-widest text-slate-900">Platform</h4>
-                    <ul class="space-y-2.5 text-[13px] text-slate-600 font-medium">
-                        <li><a href="{{ route('home') }}" class="hover:text-gold-700 transition-colors">Beranda Utama</a></li>
-                        <li><a href="{{ route('events.list') }}" class="hover:text-gold-700 transition-colors">Daftar Event Voting</a></li>
-                        <li><a href="{{ route('news.index') }}" class="hover:text-gold-700 transition-colors">Berita & Edukasi</a></li>
-                        <li><a href="{{ route('about') }}" class="hover:text-gold-700 transition-colors">Tentang Kami</a></li>
-                        <li><a href="{{ route('faq') }}" class="hover:text-gold-700 transition-colors">Pusat Bantuan (FAQ)</a></li>
+                    <h4 class="text-[11px] font-extrabold uppercase tracking-widest text-gold-300">Platform</h4>
+                    <ul class="space-y-2.5 text-[13px] text-slate-300 font-medium">
+                        <li><a href="{{ route('home') }}" class="hover:text-gold-300 transition-colors">Beranda Utama</a></li>
+                        <li><a href="{{ route('events.list') }}" class="hover:text-gold-300 transition-colors">Daftar Event Voting</a></li>
+                        <li><a href="{{ route('news.index') }}" class="hover:text-gold-300 transition-colors">Berita &amp; Edukasi</a></li>
+                        <li><a href="{{ route('about') }}" class="hover:text-gold-300 transition-colors">Tentang Kami</a></li>
+                        <li><a href="{{ route('faq') }}" class="hover:text-gold-300 transition-colors">Pusat Bantuan (FAQ)</a></li>
                     </ul>
                 </div>
 
                 <!-- Column 3: Legalitas -->
                 <div class="lg:col-span-3 space-y-3.5">
-                    <h4 class="text-[11px] font-extrabold uppercase tracking-widest text-slate-900">Legal & Kepatuhan</h4>
-                    <ul class="space-y-2.5 text-[13px] text-slate-600 font-medium">
+                    <h4 class="text-[11px] font-extrabold uppercase tracking-widest text-gold-300">Legal &amp; Kepatuhan</h4>
+                    <ul class="space-y-2.5 text-[13px] text-slate-300 font-medium">
                         <li>
-                            <a href="{{ route('terms') }}" class="hover:text-gold-700 transition-colors inline-flex items-center gap-2">
-                                <i class="fa-solid fa-scale-balanced text-[11px] text-gold-600 w-4"></i>
-                                <span>Syarat & Ketentuan</span>
+                            <a href="{{ route('terms') }}" class="hover:text-gold-300 transition-colors inline-flex items-center gap-2">
+                                <i class="fa-solid fa-scale-balanced text-[11px] text-gold-400 w-4"></i>
+                                <span>Syarat &amp; Ketentuan</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('refund') }}" class="hover:text-gold-700 transition-colors inline-flex items-center gap-2">
-                                <i class="fa-solid fa-receipt text-[11px] text-gold-600 w-4"></i>
+                            <a href="{{ route('refund') }}" class="hover:text-gold-300 transition-colors inline-flex items-center gap-2">
+                                <i class="fa-solid fa-receipt text-[11px] text-gold-400 w-4"></i>
                                 <span>Kebijakan Refund</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('terms') }}#privasi" class="hover:text-gold-700 transition-colors inline-flex items-center gap-2">
-                                <i class="fa-solid fa-user-shield text-[11px] text-gold-600 w-4"></i>
+                            <a href="{{ route('terms') }}#privasi" class="hover:text-gold-300 transition-colors inline-flex items-center gap-2">
+                                <i class="fa-solid fa-user-shield text-[11px] text-gold-400 w-4"></i>
                                 <span>Kebijakan Privasi Data</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('contact') }}" class="hover:text-gold-700 transition-colors inline-flex items-center gap-2">
-                                <i class="fa-solid fa-headset text-[11px] text-gold-600 w-4"></i>
+                            <a href="{{ route('contact') }}" class="hover:text-gold-300 transition-colors inline-flex items-center gap-2">
+                                <i class="fa-solid fa-headset text-[11px] text-gold-400 w-4"></i>
                                 <span>Hubungi Layanan Resmi</span>
                             </a>
                         </li>
@@ -399,25 +411,25 @@
 
                 <!-- Column 4: Kontak & Alamat Usaha -->
                 <div class="lg:col-span-3 space-y-3.5">
-                    <h4 class="text-[11px] font-extrabold uppercase tracking-widest text-slate-900">Kontak & Operasional</h4>
-                    <div class="space-y-3 text-xs text-slate-600">
+                    <h4 class="text-[11px] font-extrabold uppercase tracking-widest text-gold-300">Kontak &amp; Operasional</h4>
+                    <div class="space-y-3 text-xs text-slate-300">
                         <div class="flex items-start gap-2.5">
-                            <i class="fa-solid fa-location-dot text-gold-600 mt-1 flex-shrink-0"></i>
+                            <i class="fa-solid fa-location-dot text-gold-400 mt-1 flex-shrink-0"></i>
                             <span class="leading-relaxed">{{ config('company.address') }}</span>
                         </div>
                         <div class="flex items-center gap-2.5">
-                            <i class="fa-brands fa-whatsapp text-emerald-600 text-sm flex-shrink-0"></i>
-                            <a href="https://wa.me/{{ config('company.whatsapp') }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 hover:text-gold-700 transition-colors">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 text-sm flex-shrink-0"></i>
+                            <a href="https://wa.me/{{ config('company.whatsapp') }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-white hover:text-gold-300 transition-colors">
                                 {{ config('company.phone') }}
                             </a>
                         </div>
                         <div class="flex items-center gap-2.5">
-                            <i class="fa-regular fa-envelope text-gold-600 flex-shrink-0"></i>
-                            <a href="mailto:{{ config('company.email') }}" class="hover:text-gold-700 transition-colors truncate">
+                            <i class="fa-regular fa-envelope text-gold-400 flex-shrink-0"></i>
+                            <a href="mailto:{{ config('company.email') }}" class="hover:text-gold-300 transition-colors truncate">
                                 {{ config('company.email') }}
                             </a>
                         </div>
-                        <div class="flex items-center gap-2.5 text-[11px] text-slate-500 pt-0.5">
+                        <div class="flex items-center gap-2.5 text-[11px] text-slate-400 pt-0.5">
                             <i class="fa-regular fa-clock text-slate-400 flex-shrink-0"></i>
                             <span>{{ config('company.hours') }}</span>
                         </div>
@@ -426,8 +438,8 @@
             </div>
 
             <!-- Bottom Bar -->
-            <div class="pt-6 text-center text-xs text-slate-500">
-                <p>&copy; {{ date('Y') }} <strong class="font-semibold text-slate-700">eVoters.id</strong> &mdash; {{ config('company.name') }}. Seluruh hak cipta dilindungi.</p>
+            <div class="pt-6 text-center text-xs text-slate-400">
+                <p>&copy; {{ date('Y') }} <strong class="font-semibold text-white">e-Voters.id</strong> &mdash; {{ config('company.name') }}. Seluruh hak cipta dilindungi.</p>
             </div>
         </div>
     </footer>

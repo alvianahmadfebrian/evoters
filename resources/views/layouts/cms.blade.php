@@ -23,7 +23,7 @@
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
     @stack('styles')
 </head>
-<body class="bg-[#f4f6fb] text-slate-900 min-h-screen antialiased">
+<body class="bg-[#f3f6fb] text-slate-900 min-h-screen antialiased">
 
     @php
         $cmsUser = auth()->user();
@@ -43,8 +43,8 @@
     <div id="cms-sidebar-backdrop" onclick="toggleCmsSidebar()" class="fixed inset-0 bg-slate-950/50 z-40 hidden lg:hidden"></div>
 
     <div class="flex min-h-screen">
-        <!-- Brand-Colored Sidebar (Deep Executive Navy matching eVoters.id) -->
-        <aside id="cms-sidebar" class="fixed lg:sticky top-0 inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#162750] to-[#0f1b38] text-white flex flex-col h-screen -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out flex-shrink-0">
+        <!-- Brand-Colored Sidebar (Deep Executive Midnight Navy matching e-Voters.id) -->
+        <aside id="cms-sidebar" class="fixed lg:sticky top-0 inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#111f40] via-[#162750] to-[#0b152c] text-white flex flex-col h-screen -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out flex-shrink-0 border-r border-white/[0.06] shadow-xl">
 
             <!-- Brand Logo -->
             <div class="h-20 px-5 flex items-center justify-between lg:justify-center flex-shrink-0">

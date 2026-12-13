@@ -1,6 +1,43 @@
 @extends('layouts.app')
 
-@section('title', 'Pusat Bantuan (FAQ) — eVoters.id')
+@section('title', 'FAQ Voting Online & Panduan E-Voting QRIS — e-Voters.id')
+@section('meta_description', 'Pertanyaan yang sering diajukan tentang cara voting online, pembayaran QRIS, keamanan suara, hasil real-time, dan cara mengadakan event e-voting di e-Voters.id.')
+@section('meta_keywords', 'faq voting online, cara voting online, cara buat voting online qris, panduan e-voting, bantuan e-voters.id')
+
+@push('structured_data')
+<script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => [
+            [
+                '@type' => 'Question',
+                'name' => 'Bagaimana cara melakukan voting online di e-Voters.id?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Buka halaman event di e-Voters.id, pilih kandidat atau tim favorit, tentukan jumlah suara, lalu selesaikan pembayaran melalui QRIS (atau masukkan kode token untuk event gratis). Suara langsung masuk ke klasemen secara real-time.',
+                ],
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Apakah hasil voting online di e-Voters.id transparan dan real-time?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Ya, setiap suara yang terverifikasi langsung diperbarui secara otomatis pada grafik perbandingan kandidat, klasemen per kategori, dan pengumuman Juara Terfavorit.',
+                ],
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Bagaimana cara panitia mengadakan voting online berbayar untuk lomba atau event?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Panitia dapat menghubungi tim e-Voters.id melalui halaman Kontak untuk pembuatan event, pengelolaan kategori dan kandidat, generator poster QR Code per tim, serta laporan transaksi dan hasil lengkap.',
+                ],
+            ],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
 
 @push('styles')
 <style>
@@ -30,18 +67,24 @@
 @section('content')
 <div class="space-y-12 pb-16">
 
-    <!-- Header -->
-    <section class="text-center max-w-3xl mx-auto space-y-4 pt-4">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold-50 text-gold-800 border border-gold-200/80">
-            <i class="fa-regular fa-circle-question text-gold-600"></i>
-            <span>Pusat Bantuan Pengguna</span>
+    <!-- ==================== EXECUTIVE MIDNIGHT NAVY HERO ==================== -->
+    <section class="surface-dark rounded-3xl px-6 py-7 sm:px-9 sm:py-9 relative overflow-hidden">
+        <div class="absolute inset-x-0 top-0 h-[3px] rgb-hairline"></div>
+        <div class="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-gold-400/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-28 -left-16 w-72 h-72 rounded-full bg-sapphire-500/20 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-3xl mx-auto text-center space-y-3 relative z-10">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-gold-200 border border-gold-300/30">
+                <i class="fa-regular fa-circle-question text-gold-300"></i>
+                <span>Pusat Bantuan Pengguna</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                Pertanyaan yang <span class="text-gold-300">Sering Diajukan</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                Panduan lengkap mengenai cara voting online, pembayaran QRIS otomatis, keamanan suara, hingga penyelenggaraan event di e-Voters.id.
+            </p>
         </div>
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 leading-tight">
-            Pertanyaan yang <span class="text-gradient-gold">Sering Diajukan</span>
-        </h1>
-        <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Panduan lengkap mengenai mekanisme pemungutan suara, penggunaan token, hingga konfirmasi pembayaran QRIS di eVoters.id.
-        </p>
     </section>
 
     @php

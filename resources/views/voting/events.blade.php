@@ -6,70 +6,76 @@
 @section('content')
 <div class="space-y-10 pb-12">
 
-    <!-- Page Header & Search Box -->
-    <section class="relative text-center max-w-3xl mx-auto space-y-5 pt-4">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold-50 text-gold-800 border border-gold-200/80">
-            <i class="fa-solid fa-calendar-check text-gold-600"></i>
-            <span>Direktori Pemilihan Resmi</span>
-        </div>
+    <!-- ==================== EXECUTIVE MIDNIGHT NAVY DIRECTORY HERO ==================== -->
+    <section class="surface-dark rounded-3xl px-6 py-7 sm:px-9 sm:py-9 relative overflow-hidden">
+        <div class="absolute inset-x-0 top-0 h-[3px] rgb-hairline"></div>
+        <div class="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-gold-400/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-28 -left-16 w-72 h-72 rounded-full bg-sapphire-500/20 blur-3xl pointer-events-none"></div>
 
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-950 leading-tight">
-            Jelajahi Event <span class="text-gradient-gold">Pemungutan Suara</span>
-        </h1>
+        <div class="max-w-3xl mx-auto text-center space-y-3.5 relative z-10">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-gold-200 border border-gold-300/30">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Direktori Pemilihan Resmi e-Voters.id</span>
+            </div>
 
-        <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
-            Temukan sesi pemilihan yang sedang berlangsung maupun arsip hasil pemungutan suara yang telah resmi diselesaikan.
-        </p>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                Jelajahi Event <span class="text-gold-300">Voting Online</span>
+            </h1>
 
-        <!-- Search & Filter Bar -->
-        <div class="pt-2 space-y-4 max-w-2xl mx-auto">
-            <form action="{{ route('events.list') }}" method="GET" class="p-1.5 rounded-2xl bg-white border border-slate-200/90 shadow-md shadow-slate-900/[0.03] flex flex-col sm:flex-row gap-2 focus-within:border-gold-400 focus-within:ring-4 focus-within:ring-gold-500/10 transition-all">
-                @if(request('status'))
-                    <input type="hidden" name="status" value="{{ request('status') }}">
-                @endif
-                <div class="relative flex-grow flex items-center">
-                    <i class="fa-solid fa-magnifying-glass text-slate-400 pl-3.5 text-sm pointer-events-none"></i>
-                    <input
-                        type="text"
-                        name="search"
-                        value="{{ request('search') }}"
-                        placeholder="Cari berdasarkan judul atau deskripsi event..."
-                        class="w-full pl-3 pr-3 py-2.5 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
-                    >
-                    @if(request('search'))
-                        <a href="{{ route('events.list', array_filter(['status' => request('status')])) }}" class="text-slate-400 hover:text-slate-600 px-2" title="Hapus pencarian">
-                            <i class="fa-solid fa-circle-xmark"></i>
-                        </a>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+                Temukan event kompetisi yang sedang berlangsung untuk menyalurkan suara dukungan, atau lihat arsip hasil &amp; Juara Terfavorit.
+            </p>
+
+            <!-- Search & Filter Bar inside Hero -->
+            <div class="pt-2 space-y-4 max-w-2xl mx-auto">
+                <form action="{{ route('events.list') }}" method="GET" class="p-1.5 rounded-2xl bg-white shadow-2xl shadow-black/25 flex flex-col sm:flex-row gap-2 focus-within:ring-4 focus-within:ring-gold-400/30 transition-all">
+                    @if(request('status'))
+                        <input type="hidden" name="status" value="{{ request('status') }}">
                     @endif
-                </div>
-                <button type="submit" class="btn-gold font-bold text-sm px-6 py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
-                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                    <span>Cari Event</span>
-                </button>
-            </form>
+                    <div class="relative flex-grow flex items-center">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 pl-3.5 text-sm pointer-events-none"></i>
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ request('search') }}"
+                            placeholder="Cari nama event, lomba, atau sekolah..."
+                            class="w-full pl-3 pr-3 py-2.5 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                        >
+                        @if(request('search'))
+                            <a href="{{ route('events.list', array_filter(['status' => request('status')])) }}" class="text-slate-400 hover:text-slate-600 px-2" title="Hapus pencarian">
+                                <i class="fa-solid fa-circle-xmark"></i>
+                            </a>
+                        @endif
+                    </div>
+                    <button type="submit" class="btn-gold font-bold text-sm px-6 py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        <span>Cari Event</span>
+                    </button>
+                </form>
 
-            <!-- Status Filter Tabs -->
-            <div class="inline-flex items-center flex-wrap justify-center gap-1.5 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
-                <a
-                    href="{{ route('events.list', array_filter(['search' => request('search')])) }}"
-                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all {{ !request('status') ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}"
-                >
-                    Semua Event
-                </a>
-                <a
-                    href="{{ route('events.list', array_filter(['status' => 'active', 'search' => request('search')])) }}"
-                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 {{ request('status') === 'active' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}"
-                >
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>Sedang Aktif</span>
-                </a>
-                <a
-                    href="{{ route('events.list', array_filter(['status' => 'completed', 'search' => request('search')])) }}"
-                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 {{ request('status') === 'completed' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}"
-                >
-                    <i class="fa-solid fa-flag-checkered text-[10px] text-slate-400"></i>
-                    <span>Selesai</span>
-                </a>
+                <!-- Glass Status Filter Tabs -->
+                <div class="inline-flex items-center flex-wrap justify-center gap-1.5 p-1 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                    <a
+                        href="{{ route('events.list', array_filter(['search' => request('search')])) }}"
+                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all {{ !request('status') ? 'bg-white text-[#0d1833] shadow-sm' : 'text-slate-200 hover:text-white hover:bg-white/10' }}"
+                    >
+                        Semua Event
+                    </a>
+                    <a
+                        href="{{ route('events.list', array_filter(['status' => 'active', 'search' => request('search')])) }}"
+                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 {{ request('status') === 'active' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-200 hover:text-white hover:bg-white/10' }}"
+                    >
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Sedang Aktif</span>
+                    </a>
+                    <a
+                        href="{{ route('events.list', array_filter(['status' => 'completed', 'search' => request('search')])) }}"
+                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 {{ request('status') === 'completed' ? 'bg-white text-[#0d1833] shadow-sm' : 'text-slate-200 hover:text-white hover:bg-white/10' }}"
+                    >
+                        <i class="fa-solid fa-trophy text-[10px] {{ request('status') === 'completed' ? 'text-gold-600' : 'text-gold-300' }}"></i>
+                        <span>Selesai</span>
+                    </a>
+                </div>
             </div>
         </div>
     </section>
@@ -117,7 +123,7 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 @foreach($events as $idx => $event)
-                    <div class="surface-card surface-card-hover rounded-3xl overflow-hidden flex flex-col group" data-reveal data-reveal-delay="{{ ($idx % 3) * 70 }}">
+                    <div class="rgb-glow-card rounded-3xl overflow-hidden flex flex-col group" data-reveal data-reveal-delay="{{ ($idx % 3) * 70 }}">
                         <!-- Banner -->
                         <a href="{{ route('event.show', $event->slug) }}" class="relative h-52 w-full bg-slate-50 border-b border-slate-100 overflow-hidden flex items-center justify-center flex-shrink-0">
                             @if($event->banner_image)
@@ -138,15 +144,19 @@
 
                             <!-- Status Badge -->
                             <div class="absolute top-3.5 right-3.5">
-                                @if($event->status === 'active')
+                                @if($event->isOpen())
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/95 text-emerald-700 shadow-sm">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                         Aktif
                                     </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-900/90 text-slate-200 shadow-sm">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                @elseif($event->hasEnded())
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#162750]/95 text-gold-300 shadow-sm">
+                                        <i class="fa-solid fa-trophy text-[9px]"></i>
                                         Selesai
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-50 text-amber-800 shadow-sm">
+                                        Segera Mulai
                                     </span>
                                 @endif
                             </div>
@@ -220,7 +230,7 @@
 
                                 <!-- Actions -->
                                 <div class="flex items-center gap-2.5">
-                                    @if($event->status === 'active')
+                                    @if($event->isOpen())
                                         <a href="{{ route('event.show', $event->slug) }}" class="btn-gold flex-grow py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
                                             <i class="fa-solid fa-check-to-slot"></i>
                                             <span>Vote Sekarang</span>
@@ -233,9 +243,9 @@
                                             <span>Hasil Live</span>
                                         </a>
                                     @else
-                                        <a href="{{ route('event.results', $event->slug) }}" class="btn-soft flex-grow py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
-                                            <i class="fa-solid fa-chart-pie text-gold-600"></i>
-                                            <span>Lihat Hasil Akhir</span>
+                                        <a href="{{ route('event.results', $event->slug) }}" class="btn-navy flex-grow py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-trophy text-gold-300"></i>
+                                            <span>Lihat Hasil &amp; Juara</span>
                                         </a>
                                     @endif
                                 </div>

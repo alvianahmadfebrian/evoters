@@ -24,31 +24,31 @@ body {
     --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* Refined Executive Gold Palette (matching eVoters shield emblem) */
-    --color-gold-50: #fdfaf3;
-    --color-gold-100: #fbf2dd;
-    --color-gold-200: #f5e2b5;
-    --color-gold-300: #eccb83;
-    --color-gold-400: #e0af50;
-    --color-gold-500: #ce922c;
-    --color-gold-600: #b8791e;
-    --color-gold-700: #965c19;
-    --color-gold-800: #7b4a1a;
-    --color-gold-900: #663d19;
-    --color-gold-950: #3a1f0b;
+    /* Refined Executive Champagne Gold Palette (matching e-Voters.id shield emblem) */
+    --color-gold-50: #fefbf3;
+    --color-gold-100: #fcf3db;
+    --color-gold-200: #f7e3b0;
+    --color-gold-300: #efcc7a;
+    --color-gold-400: #e3b247;
+    --color-gold-500: #d19426;
+    --color-gold-600: #b57718;
+    --color-gold-700: #935b14;
+    --color-gold-800: #784816;
+    --color-gold-900: #633b15;
+    --color-gold-950: #391e09;
 
-    /* Executive Sapphire Accent (matching diamond accents in logo) */
-    --color-sapphire-50: #eff5ff;
-    --color-sapphire-100: #dbe8fe;
-    --color-sapphire-200: #bfd7fe;
-    --color-sapphire-300: #93bbfd;
-    --color-sapphire-400: #6096fa;
-    --color-sapphire-500: #3b72f6;
-    --color-sapphire-600: #2554eb;
-    --color-sapphire-700: #1d41d8;
-    --color-sapphire-800: #1e36af;
-    --color-sapphire-900: #1e328a;
-    --color-sapphire-950: #172054;
+    /* Executive Royal Sapphire & Midnight Navy Accent */
+    --color-sapphire-50: #eef4ff;
+    --color-sapphire-100: #dce8ff;
+    --color-sapphire-200: #c0d5ff;
+    --color-sapphire-300: #93b7ff;
+    --color-sapphire-400: #608efa;
+    --color-sapphire-500: #3867f4;
+    --color-sapphire-600: #224be3;
+    --color-sapphire-700: #1b3bc7;
+    --color-sapphire-800: #1b329f;
+    --color-sapphire-900: #162750;
+    --color-sapphire-950: #0d1833;
 }
 
 /* ==========================================================================
@@ -80,27 +80,27 @@ body {
    ========================================================================== */
 @layer components {
     .bg-app-canvas {
-        background-color: #f8fafc;
+        background-color: #f5f7fc;
         background-image:
-            radial-gradient(at 0% 0%, rgba(251, 242, 221, 0.65) 0px, transparent 48%),
-            radial-gradient(at 100% 0%, rgba(219, 232, 254, 0.5) 0px, transparent 45%),
-            radial-gradient(at 50% 100%, rgba(251, 242, 221, 0.35) 0px, transparent 50%);
+            radial-gradient(at 4% 0%, rgba(247, 227, 176, 0.52) 0px, transparent 42%),
+            radial-gradient(at 96% 2%, rgba(192, 213, 255, 0.48) 0px, transparent 44%),
+            radial-gradient(at 50% 62%, rgba(255, 255, 255, 0.85) 0px, transparent 58%);
         background-repeat: no-repeat;
     }
 
     .bg-grid-subtle {
         background-size: 32px 32px;
         background-image:
-            linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+            linear-gradient(to right, rgba(22, 39, 80, 0.03) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(22, 39, 80, 0.03) 1px, transparent 1px);
     }
 
     .surface-card {
         background-color: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.07);
+        border: 1px solid rgba(22, 39, 80, 0.08);
         box-shadow:
             0 1px 2px rgba(15, 23, 42, 0.03),
-            0 8px 24px -6px rgba(15, 23, 42, 0.04);
+            0 10px 28px -8px rgba(22, 39, 80, 0.06);
         transition:
             transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
             box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
@@ -108,43 +108,115 @@ body {
     }
 
     .surface-dark {
-        background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+        background: linear-gradient(145deg, #0d1833 0%, #162750 60%, #1d356b 100%);
         color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(239, 204, 122, 0.18);
         box-shadow:
-            0 4px 12px rgba(15, 23, 42, 0.12),
-            0 20px 40px -12px rgba(15, 23, 42, 0.32);
+            0 6px 16px rgba(13, 24, 51, 0.16),
+            0 24px 48px -12px rgba(13, 24, 51, 0.36);
     }
 
     .surface-card-hover:hover {
         transform: translateY(-4px);
-        border-color: rgba(184, 121, 30, 0.28);
+        border-color: rgba(209, 148, 38, 0.35);
         box-shadow:
-            0 4px 10px -2px rgba(15, 23, 42, 0.04),
-            0 20px 36px -10px rgba(15, 23, 42, 0.09),
-            0 0 0 1px rgba(184, 121, 30, 0.08);
+            0 4px 12px -2px rgba(22, 39, 80, 0.06),
+            0 22px 42px -12px rgba(22, 39, 80, 0.12),
+            0 0 0 1px rgba(209, 148, 38, 0.1);
     }
 
     .glass-nav {
-        background-color: rgba(255, 255, 255, 0.94);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+        background-color: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(22, 39, 80, 0.07);
         transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
     .glass-nav.is-scrolled {
-        background-color: rgba(255, 255, 255, 0.98);
-        border-bottom-color: rgba(15, 23, 42, 0.09);
-        box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.07);
+        background-color: rgba(255, 255, 255, 0.97);
+        border-bottom-color: rgba(22, 39, 80, 0.1);
+        box-shadow: 0 12px 32px -12px rgba(22, 39, 80, 0.1);
     }
 
     .text-gradient-gold {
-        background: linear-gradient(135deg, #c98821 0%, #965c19 55%, #b8791e 100%);
+        background: linear-gradient(135deg, #d19426 0%, #935b14 50%, #c4841b 100%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
         color: transparent;
+    }
+
+    .text-gradient-navy {
+        background: linear-gradient(135deg, #0d1833 0%, #162750 55%, #1b3bc7 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+    }
+
+    /* Refined Iridescent RGB-Gold-Sapphire Hover Border Card (Stripe/Linear luxury craft) */
+    .rgb-glow-card {
+        position: relative;
+        background-color: #ffffff;
+        border: 1px solid rgba(22, 39, 80, 0.08);
+        box-shadow:
+            0 1px 2px rgba(15, 23, 42, 0.03),
+            0 12px 30px -10px rgba(22, 39, 80, 0.07);
+        transition:
+            transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+            box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+            border-color 0.3s ease;
+    }
+
+    .rgb-glow-card::before {
+        content: '';
+        position: absolute;
+        inset: -1.5px;
+        border-radius: inherit;
+        padding: 1.5px;
+        background: linear-gradient(125deg, #e3b247, #3867f4, #8b5cf6, #10b981, #e3b247);
+        background-size: 260% 260%;
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .rgb-glow-card:hover {
+        transform: translateY(-5px);
+        border-color: transparent;
+        box-shadow:
+            0 18px 42px -14px rgba(56, 103, 244, 0.16),
+            0 10px 26px -10px rgba(209, 148, 38, 0.18);
+    }
+
+    .rgb-glow-card:hover::before {
+        opacity: 1;
+        animation: rgbBorderFlow 4s linear infinite;
+    }
+
+    /* Flagship Hero Stage with Subtle Aurora Mesh */
+    .hero-stage {
+        background:
+            radial-gradient(circle at 12% 18%, rgba(239, 204, 122, 0.28) 0%, transparent 45%),
+            radial-gradient(circle at 86% 20%, rgba(56, 103, 244, 0.18) 0%, transparent 44%),
+            radial-gradient(circle at 72% 85%, rgba(139, 92, 246, 0.12) 0%, transparent 42%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
+        border: 1px solid rgba(22, 39, 80, 0.08);
+        box-shadow:
+            0 2px 4px rgba(15, 23, 42, 0.02),
+            0 24px 60px -24px rgba(22, 39, 80, 0.12);
+    }
+
+    /* Animated Iridescent Hairline Strip */
+    .rgb-hairline {
+        background: linear-gradient(90deg, #162750, #e3b247, #3867f4, #8b5cf6, #10b981, #e3b247, #162750);
+        background-size: 250% 100%;
+        animation: rgbBorderFlow 7s linear infinite;
     }
 
     button:not(:disabled),
@@ -343,6 +415,12 @@ body {
 @keyframes flowArrowY {
     0%, 100% { transform: translateY(-2px); opacity: 0.75; }
     50% { transform: translateY(3px); opacity: 1; }
+}
+
+@keyframes rgbBorderFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
 /* Pure opacity fade on <main> so it NEVER creates a fixed-position containing block */
