@@ -70,7 +70,7 @@ class SitemapController extends Controller
             }
 
             // Published Articles
-            $articles = Article::where('is_published', true)
+            $articles = Article::published()
                 ->orderByDesc('updated_at')
                 ->get(['slug', 'updated_at']);
 
