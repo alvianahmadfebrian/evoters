@@ -10,7 +10,8 @@
 
     <title>@yield('title', 'Admin — eVoters.id')</title>
 
-    <link rel="shortcut icon" href="/images/logo2.png" type="image/png">
+    <link rel="icon" href="/images/favicon-icon.png?v=20261214" type="image/png">
+    <link rel="shortcut icon" href="/images/favicon-icon.png?v=20261214" type="image/png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -9,8 +9,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @php
-        $seoTitle = trim($__env->yieldContent('title', 'e-Voters.id (eVoters) — Platform E-Voting & Voting Online Terpercaya #1 di Indonesia'));
-        $seoDescription = trim($__env->yieldContent('meta_description', 'e-Voters.id (eVoters) adalah platform e-voting dan voting online terpercaya di Indonesia untuk kompetisi, marching band, sekolah, kampus, dan event resmi dengan hasil real-time dan pembayaran QRIS otomatis.'));
+        $seoTitle = html_entity_decode(trim($__env->yieldContent('title', 'e-Voters.id (eVoters) — Platform E-Voting & Voting Online Terpercaya #1 di Indonesia')), ENT_QUOTES, 'UTF-8');
+        $seoDescription = html_entity_decode(trim($__env->yieldContent('meta_description', 'e-Voters.id (eVoters) adalah platform e-voting dan voting online terpercaya di Indonesia untuk kompetisi, marching band, sekolah, kampus, dan event resmi dengan hasil real-time dan pembayaran QRIS otomatis.')), ENT_QUOTES, 'UTF-8');
         $seoKeywords = trim($__env->yieldContent('meta_keywords', 'e-voters, e-voters.id, evoters, evoters.id, voting online, platform voting online, voting online berbayar, voting online qris, polling online, e-voting indonesia, voting digital, voting lomba online, jasa voting online, pemungutan suara online, hasil voting real-time'));
         $seoRobots = trim($__env->yieldContent('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'));
         $seoCanonical = trim($__env->yieldContent('canonical', url()->current()));
@@ -40,10 +40,10 @@
     <meta name="twitter:description" content="{{ $seoDescription }}">
     <meta name="twitter:image" content="{{ $seoOgImage }}">
 
-    <!-- Favicon & App Icons -->
-    <link rel="icon" href="{{ asset('images/logo2.png') }}?v=20261207" type="image/png">
-    <link rel="shortcut icon" href="{{ asset('images/logo2.png') }}?v=20261207" type="image/png">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo2.png') }}?v=20261207">
+    <!-- Favicon & App Icons (Shield Emblem Only) -->
+    <link rel="icon" href="{{ asset('images/favicon-icon.png') }}?v=20261214" type="image/png">
+    <link rel="shortcut icon" href="{{ asset('images/favicon-icon.png') }}?v=20261214" type="image/png">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon-icon.png') }}?v=20261214">
 
     <!-- Structured Data (JSON-LD): Organization & WebSite Brand Identity -->
     <script type="application/ld+json">

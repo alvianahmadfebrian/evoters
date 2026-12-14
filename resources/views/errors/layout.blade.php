@@ -7,7 +7,8 @@
     <meta name="supported-color-schemes" content="light">
     <meta name="theme-color" content="#ffffff">
     <title>@yield('code') — @yield('title') | eVoters.id</title>
-    <link rel="shortcut icon" href="/images/logo2.png" type="image/png">
+    <link rel="icon" href="/images/favicon-icon.png?v=20261214" type="image/png">
+    <link rel="shortcut icon" href="/images/favicon-icon.png?v=20261214" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
