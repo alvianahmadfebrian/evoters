@@ -202,10 +202,10 @@
             <div class="space-y-1.5">
                 <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-gold-700">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Sedang Berlangsung</span>
+                    <span>Event Voting Resmi</span>
                 </div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">Event Pemungutan Suara Aktif</h2>
-                <p class="text-sm text-slate-500">Pilih event di bawah untuk melihat daftar kandidat dan memberikan dukungan suara Anda.</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">Event Pemungutan Suara</h2>
+                <p class="text-sm text-slate-500">Pilih event yang sedang berlangsung untuk memberikan suara, atau lihat hasil &amp; juara dari event yang telah selesai.</p>
             </div>
 
             <a href="{{ route('events.list') }}" class="btn-soft inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold self-start sm:self-auto">
@@ -260,12 +260,23 @@
                             @endif
                             <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-900/20 via-transparent to-transparent pointer-events-none"></div>
 
-                            <!-- Live Status Pill -->
+                            <!-- Live / Ended Status Pill -->
                             <div class="absolute top-3.5 right-3.5">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/95 text-emerald-700 border border-white/60 shadow-sm">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                    Aktif
-                                </span>
+                                @if($event->isOpen())
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/95 text-emerald-700 border border-white/60 shadow-sm">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        Aktif
+                                    </span>
+                                @elseif($event->hasEnded())
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#162750]/95 text-gold-300 shadow-sm">
+                                        <i class="fa-solid fa-trophy text-[9px]"></i>
+                                        Selesai
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-50 text-amber-800 shadow-sm">
+                                        Segera Mulai
+                                    </span>
+                                @endif
                             </div>
 
                             <!-- Pricing Tag -->
@@ -337,17 +348,24 @@
 
                                 <!-- Action Buttons -->
                                 <div class="flex items-center gap-2.5">
-                                    <a href="{{ route('event.show', $event->slug) }}" class="btn-gold flex-grow py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
-                                        <i class="fa-solid fa-check-to-slot"></i>
-                                        <span>Vote Sekarang</span>
-                                    </a>
-                                    <a
-                                        href="{{ route('event.results', $event->slug) }}"
-                                        class="btn-soft py-3 px-3.5 rounded-xl flex items-center justify-center gap-1.5 flex-shrink-0 text-xs font-bold text-slate-800 hover:text-gold-700 whitespace-nowrap"
-                                    >
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                        <span>Hasil Live</span>
-                                    </a>
+                                    @if($event->isOpen())
+                                        <a href="{{ route('event.show', $event->slug) }}" class="btn-gold flex-grow py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-check-to-slot"></i>
+                                            <span>Vote Sekarang</span>
+                                        </a>
+                                        <a
+                                            href="{{ route('event.results', $event->slug) }}"
+                                            class="btn-soft py-3 px-3.5 rounded-xl flex items-center justify-center gap-1.5 flex-shrink-0 text-xs font-bold text-slate-800 hover:text-gold-700 whitespace-nowrap"
+                                        >
+                                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                            <span>Hasil Live</span>
+                                        </a>
+                                    @else
+                                        <a href="{{ route('event.results', $event->slug) }}" class="btn-navy flex-grow py-3 px-4 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-trophy text-gold-300"></i>
+                                            <span>Lihat Hasil &amp; Juara</span>
+                                        </a>
+                                    @endif
                                 </div>
                             </div>
                         </div>

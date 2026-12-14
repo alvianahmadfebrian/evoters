@@ -31,7 +31,7 @@ class VotingController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Event::where('status', 'active')
+        $query = Event::whereIn('status', ['active', 'closed', 'completed'])
             ->select(['id', 'title', 'slug', 'description', 'banner_image', 'status', 'price', 'start_time', 'end_time', 'created_at'])
             ->withCount(['candidates', 'votes'])
             ->withSum('votes', 'quantity');
@@ -41,7 +41,11 @@ class VotingController extends Controller
             $query->where('title', 'like', "%{$search}%");
         }
 
-        $activeEvents = $query->orderBy('created_at', 'desc')->get();
+        $activeEvents = $query
+            ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+            ->orderBy('created_at', 'desc')
+            ->take(6)
+            ->get();
         $latestArticles = Article::published()
             ->select(['id', 'title', 'slug', 'excerpt', 'image', 'category', 'author_name', 'views_count', 'published_at', 'created_at'])
             ->orderBy('published_at', 'desc')
